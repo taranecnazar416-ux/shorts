@@ -1,0 +1,18 @@
+{
+  "title": "Never answer grandma's phone after midnight 📞 #shorts #scary",
+  "hook": "Never answer after midnight",
+  "description": "My grandmother had one rule... and I broke it. #scarystories #horror #shorts #creepy",
+  "tags": ["scary stories", "horror", "creepy", "short horror story", "shorts"],
+  "voice": "am_onyx",
+  "sentences": [
+    {"text": "My grandmother had one rule in her old farmhouse.", "scene": "house"},
+    {"text": "Never answer the kitchen phone after midnight.", "scene": "phone"},
+    {"text": "I thought it was a joke. Until the summer I turned sixteen... and it rang.", "scene": "moon"},
+    {"text": "Twelve oh three. I picked it up.", "scene": "phone"},
+    {"text": "Static. Then a tiny voice whispered: don't open the back door.", "scene": "hallway"},
+    {"text": "I laughed and hung up. A minute later... three slow knocks. On the back door.", "scene": "door"},
+    {"text": "The phone rang again. Same voice. Closer now. Good. You listened.", "scene": "eyes"},
+    {"text": "In the morning, I asked grandma who it was.", "scene": "window"},
+    {"text": "She went pale. That phone hasn't been connected in forty years.", "scene": "phone"}
+  ]
+}
