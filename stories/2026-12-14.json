@@ -1,18 +1,174 @@
 {
-  "title": "Never answer grandma's phone after midnight 📞 #shorts #scary",
-  "hook": "Never answer after midnight",
-  "description": "My grandmother had one rule... and I broke it. #scarystories #horror #shorts #creepy",
-  "tags": ["scary stories", "horror", "creepy", "short horror story", "shorts"],
-  "voice": "am_onyx",
-  "sentences": [
-    {"text": "My grandmother had one rule in her old farmhouse.", "scene": "house"},
-    {"text": "Never answer the kitchen phone after midnight.", "scene": "phone"},
-    {"text": "I thought it was a joke. Until the summer I turned sixteen... and it rang.", "scene": "moon"},
-    {"text": "Twelve oh three. I picked it up.", "scene": "phone"},
-    {"text": "Static. Then a tiny voice whispered: don't open the back door.", "scene": "hallway"},
-    {"text": "I laughed and hung up. A minute later... three slow knocks. On the back door.", "scene": "door"},
-    {"text": "The phone rang again. Same voice. Closer now. Good. You listened.", "scene": "eyes"},
-    {"text": "In the morning, I asked grandma who it was.", "scene": "window"},
-    {"text": "She went pale. That phone hasn't been connected in forty years.", "scene": "phone"}
-  ]
+ "title": "Never answer grandma's phone after midnight 📞 #shorts #scary",
+ "hook": "Never answer after midnight",
+ "description": "My grandmother had one rule... and I broke it. #scarystories #horror #shorts #animation",
+ "tags": [
+  "scary stories",
+  "horror",
+  "animated story",
+  "short horror story",
+  "shorts"
+ ],
+ "voice": "am_onyx",
+ "sentences": [
+  {
+   "text": "My grandmother had one rule in her old farmhouse.",
+   "scene": "yard",
+   "night": false,
+   "cam": "push",
+   "focus": 1,
+   "cast": [
+    {
+     "who": "kid",
+     "x": 0.36,
+     "expr": "happy",
+     "action": "wave"
+    },
+    {
+     "who": "grandma",
+     "x": 0.64,
+     "expr": "neutral",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "Never answer the kitchen phone after midnight.",
+   "scene": "kitchen",
+   "night": false,
+   "cam": "push",
+   "focus": 0,
+   "talk": "grandma",
+   "cast": [
+    {
+     "who": "grandma",
+     "x": 0.42,
+     "expr": "suspicious",
+     "action": "point"
+    }
+   ]
+  },
+  {
+   "text": "I thought it was a joke. Until the summer I turned sixteen... and it rang.",
+   "scene": "bedroom",
+   "night": true,
+   "cam": "pan_right",
+   "cast": [
+    {
+     "who": "kid",
+     "x": 0.62,
+     "expr": "shocked",
+     "action": "idle",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "Twelve oh three. I picked it up.",
+   "scene": "kitchen",
+   "night": true,
+   "cam": "push",
+   "focus": 0,
+   "cast": [
+    {
+     "who": "kid",
+     "x": 0.72,
+     "expr": "scared",
+     "action": "phone",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "text": "Static. Then a tiny voice whispered: don't open the back door.",
+   "scene": "kitchen",
+   "night": true,
+   "cam": "orbit",
+   "flicker": true,
+   "cast": [
+    {
+     "who": "kid",
+     "x": 0.6,
+     "expr": "shocked",
+     "action": "phone",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "text": "I laughed and hung up. A minute later... three slow knocks. On the back door.",
+   "scene": "hallway",
+   "night": true,
+   "cam": "push",
+   "shake": true,
+   "cast": [
+    {
+     "who": "kid",
+     "x": 0.34,
+     "expr": "scared",
+     "action": "hands_up",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "text": "The phone rang again. Same voice. Closer now. Good. You listened.",
+   "scene": "yard",
+   "night": true,
+   "cam": "pull",
+   "focus": 0,
+   "flicker": true,
+   "cast": [
+    {
+     "who": "shadow",
+     "x": 0.68,
+     "expr": "neutral"
+    }
+   ]
+  },
+  {
+   "text": "In the morning, I asked grandma who it was.",
+   "scene": "kitchen",
+   "night": false,
+   "cam": "pan_left",
+   "talk": "kid",
+   "cast": [
+    {
+     "who": "kid",
+     "x": 0.3,
+     "expr": "neutral",
+     "action": "idle"
+    },
+    {
+     "who": "grandma",
+     "x": 0.7,
+     "expr": "neutral",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "She went pale. That phone hasn't been connected in forty years.",
+   "scene": "kitchen",
+   "night": false,
+   "cam": "push",
+   "focus": 0,
+   "talk": "grandma",
+   "cast": [
+    {
+     "who": "grandma",
+     "x": 0.62,
+     "expr": "shocked",
+     "action": "cover_mouth",
+     "face": -1
+    },
+    {
+     "who": "kid",
+     "x": 0.32,
+     "expr": "shocked",
+     "action": "hold_head"
+    }
+   ]
+  }
+ ]
 }
