@@ -1,7 +1,7 @@
 # Daily Short routine (runs every day ~12:00 Europe/Madrid)
 
 Goal: one new 35–45 s English 2D cartoon horror/mystery mini-story Short, published on YouTube
-(Metricool brand 8676192, already-connected channel) at **17:00 Europe/Madrid the same day**.
+(Metricool brand 8629617 = trintics channel UCAHZsXZDzhFThYXzHloZ3gg; never post to any other brand) at **17:00 Europe/Madrid the same day**.
 
 Let D = today's date in Europe/Madrid (YYYY-MM-DD).
 
@@ -24,7 +24,7 @@ Let D = today's date in Europe/Madrid (YYYY-MM-DD).
      and not cut off, captions readable, nothing broken. Fix the story JSON and re-render if needed.
 5. **Publish files:** commit `stories/D.json` + `videos/D.mp4` to `main` and push.
    Public URL: `https://raw.githubusercontent.com/taranecnazar416-ux/shorts/main/videos/D.mp4` (verify HTTP 200).
-6. **Schedule** with Metricool `createScheduledPost`: blogId 8676192, date `D T17:00:00` Europe/Madrid,
+6. **Schedule** with Metricool `createScheduledPost`: blogId 8629617, date `D T17:00:00` Europe/Madrid,
    provider youtube, media = the raw URL, text = description,
    youtubeData `{title, type: "short", privacy: "public", tags, category: "ENTERTAINMENT", madeForKids: false, isAiGeneratedContent: true}`.
    If 17:00 has already passed, schedule for 15 minutes from now instead.
