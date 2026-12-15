@@ -1,0 +1,178 @@
+{
+ "title": "The scarecrow moved closer every night 🌽 #shorts #scary",
+ "hook": "It moved every night",
+ "description": "Every night the scarecrow got closer to the house... #scarystories #horror #shorts #animation",
+ "tags": [
+  "scary stories",
+  "horror",
+  "animated story",
+  "scarecrow",
+  "shorts"
+ ],
+ "voice": "am_onyx",
+ "sentences": [
+  {
+   "text": "Every summer, I stayed at my grandpa's farm. And every night, I looked out at the scarecrow.",
+   "scene": "yard",
+   "night": false,
+   "cam": "push",
+   "cast": [
+    {
+     "who": "girl",
+     "x": 0.38,
+     "expr": "happy",
+     "action": "wave"
+    },
+    {
+     "who": "grandpa",
+     "x": 0.64,
+     "expr": "happy",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "On Monday, it stood far away, at the edge of the cornfield.",
+   "scene": "yard",
+   "night": true,
+   "cam": "pan_right",
+   "cast": [
+    {
+     "who": "shadow",
+     "x": 0.7,
+     "scale": 0.55
+    }
+   ]
+  },
+  {
+   "text": "On Tuesday, it was by the old fence.",
+   "scene": "yard",
+   "night": true,
+   "cam": "push",
+   "focus": 0,
+   "cast": [
+    {
+     "who": "shadow",
+     "x": 0.6,
+     "scale": 0.8
+    }
+   ]
+  },
+  {
+   "text": "On Wednesday, it was right under my window. And its head was turned toward me.",
+   "scene": "bedroom",
+   "night": true,
+   "cam": "push",
+   "focus": 0,
+   "flicker": true,
+   "cast": [
+    {
+     "who": "girl",
+     "x": 0.45,
+     "expr": "shocked",
+     "action": "cover_mouth",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "text": "I ran to grandpa's room and whispered: the scarecrow keeps moving!",
+   "scene": "hallway",
+   "night": true,
+   "cam": "orbit",
+   "shake": true,
+   "talk": "girl",
+   "cast": [
+    {
+     "who": "girl",
+     "x": 0.4,
+     "expr": "scared",
+     "action": "hands_up",
+     "face": 1
+    }
+   ]
+  },
+  {
+   "text": "Grandpa didn't even open his eyes. He just said: go back to sleep. Don't look at it.",
+   "scene": "bedroom",
+   "night": true,
+   "cam": "pan_left",
+   "talk": "grandpa",
+   "cast": [
+    {
+     "who": "grandpa",
+     "x": 0.35,
+     "expr": "suspicious",
+     "action": "point"
+    },
+    {
+     "who": "girl",
+     "x": 0.66,
+     "expr": "scared",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "In the morning, I asked him why the scarecrow scared him so much.",
+   "scene": "kitchen",
+   "night": false,
+   "cam": "push",
+   "talk": "girl",
+   "cast": [
+    {
+     "who": "girl",
+     "x": 0.34,
+     "expr": "neutral",
+     "action": "idle"
+    },
+    {
+     "who": "grandpa",
+     "x": 0.66,
+     "expr": "neutral",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "He put down his coffee and went pale.",
+   "scene": "kitchen",
+   "night": false,
+   "cam": "push",
+   "focus": 0,
+   "cast": [
+    {
+     "who": "grandpa",
+     "x": 0.5,
+     "expr": "sad",
+     "action": "idle",
+     "face": -1
+    }
+   ]
+  },
+  {
+   "text": "Sweetheart... we don't have a scarecrow.",
+   "scene": "kitchen",
+   "night": false,
+   "cam": "pull",
+   "focus": 0,
+   "talk": "grandpa",
+   "shake": true,
+   "cast": [
+    {
+     "who": "grandpa",
+     "x": 0.62,
+     "expr": "scared",
+     "action": "hold_head",
+     "face": -1
+    },
+    {
+     "who": "girl",
+     "x": 0.34,
+     "expr": "shocked",
+     "action": "hold_head"
+    }
+   ]
+  }
+ ]
+}
