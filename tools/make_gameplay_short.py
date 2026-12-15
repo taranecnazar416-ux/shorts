@@ -98,11 +98,10 @@ def main(D):
     windows = pick_windows(clips, n, seg, r, usage)
 
     # questions: no repeats inside a video, avoid yesterday's order, always end on subscribe/like
-    # every Short ends on "¿YA ESTÁS SUSCRITO?" (user request) and has "¿PUSISTE LIKE?" or "¿TE SUSCRIBES?" in the middle
+    # user request: "¿YA ESTÁS SUSCRITO?" is always the 2nd or 3rd question; the Short ends on "¿PUSISTE LIKE?" / "¿TE SUSCRIBES?"
     pool = QUESTIONS[2:]; r.shuffle(pool)
     qs = pool[:n - 2] + [r.choice(QUESTIONS[:2])]
-    r.shuffle(qs)
-    qs.append("¿YA ESTÁS SUSCRITO?")
+    qs.insert(r.choice([1, 2]), "¿YA ESTÁS SUSCRITO?")
 
     tmp = tempfile.mkdtemp()
     parts = []
