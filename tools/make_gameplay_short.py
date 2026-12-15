@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily Roblox Rivals gameplay Short: vertical, original phonk beat, a new question + new clip on every beat drop.
+"""Daily Roblox Rivals gameplay Short (16-20 s): vertical, original phonk beat, a new question + new clip every ~4 s.
 
 Usage: .venv/bin/python tools/make_gameplay_short.py YYYY-MM-DD
 Reads clips/*.mp4, writes videos/D.mp4 and gameplay/D.json (title, description, tags, questions, segments used).
@@ -91,9 +91,9 @@ def main(D):
     up = os.path.join(ROOT, "clips", "usage.json")
     usage = json.load(open(up)) if os.path.exists(up) else {}
 
-    bpm = r.choice([126, 128, 130, 132, 135, 138])
-    seg = 8 * 60 / bpm                      # one question / clip every 2 bars
-    n = max(9, min(12, round(37 / seg)))
+    bpm = r.choice([118, 120, 122])
+    seg = 8 * 60 / bpm                      # one question / clip every 2 bars (~4 s)
+    n = r.choice([4, 5])                    # 16-20 s total
     dur = n * seg
     windows = pick_windows(clips, n, seg, r, usage)
 
@@ -132,11 +132,11 @@ def main(D):
     joined = os.path.join(tmp, "joined.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", joined], check=True)
 
-    beat, sr = make_phonk(r.randrange(10 ** 9), bars=2 * n + 1, bpm=bpm)
+    beat, sr = make_phonk(r.randrange(10 ** 9), bars=2 * n, bpm=bpm)
     mus = os.path.join(tmp, "phonk.wav"); sf.write(mus, beat, sr)
     out = os.path.join(ROOT, "videos", f"{D}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", joined, "-i", mus, "-filter_complex",
-                    f"[0:a]volume=0.22[g];[1:a]volume=0.95,afade=t=out:st={dur - 1.2:.2f}:d=1.2[m];"
+                    f"[0:a]volume=0.15[g];[1:a]volume=0.45,afade=t=out:st={dur - 0.6:.2f}:d=0.6[m];"
                     f"[g][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]",
                     "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
                     "-maxrate", "6M", "-bufsize", "12M", "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}",
