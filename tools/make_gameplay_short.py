@@ -81,7 +81,28 @@ def pick_windows(clips, n, seg, r, usage):
             chosen.append((c, s))
         if len(chosen) == n: break
     r.shuffle(chosen)
-    return chosen
+    # open with a bright, clear clip (sniper-scope / dark moments are fine later, not as the hook);
+    # also avoid two dark clips in a row
+    lum = {cs: brightness(*cs, seg) for cs in chosen}
+    chosen.sort(key=lambda cs: -lum[cs])  # brightest first
+    first, rest = chosen[0], chosen[1:]
+    r.shuffle(rest)
+    out = [first]
+    while rest:
+        nxt = next((cs for cs in rest if not (lum[out[-1]] < 135 and lum[cs] < 135)), rest[0])
+        rest.remove(nxt); out.append(nxt)
+    return out
+
+
+def brightness(clip, start, seg):
+    """Mean luma of 3 frames inside the window (0-255)."""
+    import subprocess as sp
+    vals = []
+    for f in (0.2, 0.5, 0.8):
+        raw = sp.check_output(["ffmpeg", "-loglevel", "error", "-ss", f"{start + seg * f:.2f}", "-i", clip, "-frames:v", "1",
+                               "-vf", "scale=32:18,format=gray", "-f", "rawvideo", "-"])
+        vals.append(sum(raw) / max(1, len(raw)))
+    return sum(vals) / len(vals)
 
 
 def main(D):
