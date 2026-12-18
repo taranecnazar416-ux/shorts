@@ -162,7 +162,11 @@ def main(D):
                     "-maxrate", "6M", "-bufsize", "12M", "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}",
                     "-movflags", "+faststart", out], check=True)
 
-    title = r.choice(TITLES) + " #roblox #rivals #shorts"
+    recent = set()
+    for f in sorted(glob.glob(os.path.join(ROOT, "gameplay", "*.json")))[-(len(TITLES) // 2):]:
+        if not f.endswith(D + ".json"):
+            recent.add(json.load(open(f))["title"].split(" #")[0])
+    title = r.choice([t for t in TITLES if t not in recent] or TITLES) + " #roblox #rivals #shorts"
     meta = {
         "date": D, "title": title[:100],
         "description": f"{qs[0][0]}{qs[0][1].upper()}{qs[0][2:].lower()} 👀 Comenta abajo 👇 #roblox #rivals #robloxrivals #shorts #phonk",
