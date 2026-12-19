@@ -61,6 +61,7 @@ Because now he saves everything. I had to ask the AI to make him a little bit wo
 [Before/after: flat pitch -> stadium, crowd, shadows, grass stripes]
 Okay, it plays well, but it looks like a game from 1995.
 So I asked for next-level 3D. A real stadium, grass stripes, shadows, a crowd, and lights.
+First, it built the whole stadium in grey, like a model. Then it painted everything.
 Look at the difference. Before... and after.
 That's the same game. Only a few messages later.
 
@@ -85,7 +86,8 @@ So now the crowd gets louder when you attack, there's a goal horn, and the comme
 It's not perfect, but it's alive.
 
 ## PART 12 – Full match
-[Full match highlights, score in corner]
+[Tunnel walkout, then full match highlights, score in corner]
+Before the final test, I asked for one last thing: a real walkout from the tunnel.
 Time for the real test. A full match against the AI on the hardest difficulty.
 Remember the rule: if I lose, the game gets deleted.
 First half... they score early. Of course they do.

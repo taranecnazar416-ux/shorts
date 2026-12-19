@@ -97,6 +97,9 @@ class Camera:
             return {"p": [lx - 4, 11, ly + 22], "l": [lx + 2, 0.8, ly], "fov": 34 / self.zoom}
         if mode == "low":
             return {"p": [bx - 13, 2.6, by + 7], "l": [bx + 6, 1.2, by - 1], "fov": 42 / self.zoom}
+        if mode == "goal":
+            gx = PW + 9 if (target or ball)[0] > PW / 2 else -9
+            return {"p": [gx, 4.5, PH / 2 + 5], "l": [float(ball[0]), 0.8, float(ball[1])], "fov": 38 / self.zoom}
         if mode == "orbit":
             a = t * 0.18
             r = 95

@@ -11,7 +11,7 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.5, 3000);
 const X = x => x - PW / 2, Z = y => y - PH / 2;
-let STYLE = null, players = [], ball, ballShadow, marker, rain, crowdTex = [], lights = {};
+let GRAY = false, STYLE = null, players = [], ball, ballShadow, marker, rain, crowdTex = [], lights = {};
 
 function canvasTex(w, h, draw, opts = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -61,6 +61,7 @@ function goal(side) {
   bar.rotation.x = Math.PI / 2; bar.position.set(X(gx), 2.44, 0); bar.castShadow = true; grp.add(bar);
   const net = canvasTex(256, 256, (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2; for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, { repeat: [6, 2] });
   const nm = new THREE.MeshBasicMaterial({ map: net, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  if (GRAY) return grp;
   const back = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.44), nm); back.rotation.y = Math.PI / 2; back.position.set(X(gx + d * 2.2), 1.22, 0); grp.add(back);
   const top = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 7.32), nm); top.rotation.x = -Math.PI / 2; top.position.set(X(gx + d * 1.1), 2.44, 0); grp.add(top);
   for (const s of [-1, 1]) { const sd = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.44), nm); sd.position.set(X(gx + d * 1.1), 1.22, s * 3.66); grp.add(sd); }
@@ -104,7 +105,7 @@ function stadium(night) {
   };
   const dep = 26, rise = 16, gap = 7;
   const s1 = mk(PW + 30, dep, rise, 0, -(PH / 2 + gap + dep / 2), 0);
-  const s2 = mk(PW + 30, dep, rise * 0.55, 0, (PH / 2 + gap + dep / 2), Math.PI);
+  const s2 = mk(PW + 30, dep, rise * 0.55, 0, (PH / 2 + gap + dep / 2), Math.PI); s2.position.y += 3.2;
   const s3 = mk(PH + 20, dep, rise, -(PW / 2 + gap + dep / 2), 0, Math.PI / 2);
   const s4 = mk(PH + 20, dep, rise, (PW / 2 + gap + dep / 2), 0, -Math.PI / 2);
   // remove the odd back boxes, build clean outer walls + roofs instead
@@ -123,6 +124,22 @@ function stadium(night) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(gap + dep, rise, gap + dep), wallMat);
     f.position.set(sx * (PW / 2 + (gap + dep) / 2), rise / 2, sz * (PH / 2 + (gap + dep) / 2)); grp.add(f);
   }
+  // podium wall under the near stand, with the tunnel opening in the middle
+  const zf = PH / 2 + gap, half = (PW + 30) / 2;
+  for (const sx of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(half - 3, 4.4, 0.6), wallMat); w.position.set(sx * (3 + (half - 3) / 2), 2.2, zf); w.receiveShadow = true; grp.add(w);
+  }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(6, 0.9, 0.6), wallMat); lintel.position.set(0, 3.95, zf); grp.add(lintel);
+  const tunMat = new THREE.MeshStandardMaterial({ color: night ? 0x1a1d24 : 0x3a3e46, roughness: 0.8 });
+  const tl = 40;
+  for (const sx of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.5, tl), tunMat); w.position.set(sx * 3, 1.75, zf + tl / 2); grp.add(w); }
+  const ceil = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.4, tl), tunMat); ceil.position.set(0, 3.7, zf + tl / 2); grp.add(ceil);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, tl), new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, zf + tl / 2); grp.add(floor);
+  const endw = new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 0.4), tunMat); endw.position.set(0, 1.75, zf + tl); grp.add(endw);
+  for (let k = 0; k < 6; k++) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.05, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); strip.position.set(0, 3.48, zf + 4 + k * 6); grp.add(strip);
+    if (k % 2 === 0) { const pl = new THREE.PointLight(0xfff3e0, 18, 14, 1.5); pl.position.set(0, 3.1, zf + 4 + k * 6); grp.add(pl); }
+  }
   // advertising boards
   const adTex = canvasTex(2048, 64, (g, w, h) => {
     g.fillStyle = '#121a4a'; g.fillRect(0, 0, w, h);
@@ -131,7 +148,7 @@ function stadium(night) {
     for (let i = 0, x = 20; x < w; i++, x += 360) { g.fillStyle = i % 2 ? '#ffd23c' : '#ffffff'; g.fillText(words[i % 3], x, h / 2); }
   }, { repeat: [2, 1] });
   const adMat = new THREE.MeshStandardMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.6 });
-  for (const [x, z, len, rot] of [[0, -(PH / 2 + 3.5), PW + 6, 0], [0, PH / 2 + 3.5, PW + 6, 0]]) {
+  for (const [x, z, len, rot] of [[0, -(PH / 2 + 3.5), PW + 6, 0], [-(PW + 6) / 4 - 2.5, PH / 2 + 3.5, (PW + 6) / 2 - 5, 0], [(PW + 6) / 4 + 2.5, PH / 2 + 3.5, (PW + 6) / 2 - 5, 0]]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(len, 0.9, 0.15), adMat); b.position.set(x, 0.45, z); grp.add(b);
   }
   // floodlight towers
@@ -198,6 +215,8 @@ function ballTexture() {
 
 // ------------------------------------------------------------------ setup
 window.setup = (style) => {
+  GRAY = style === 'graybox';
+  if (GRAY) style = 'pro';
   STYLE = style;
   const pro = style === 'pro' || style === 'night', night = style === 'night';
   renderer.shadowMap.enabled = style !== 'proto' && style !== 'empty';
@@ -223,6 +242,10 @@ window.setup = (style) => {
   scene.add(sun);
   if (night) for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const pl = new THREE.PointLight(0xfff0d0, 900, 160, 1.6); pl.position.set(sx * 60, 40, sz * 45); scene.add(pl);
+  }
+  if (GRAY) {
+    scene.overrideMaterial = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85 });
+    scene.background = new THREE.Color(0xa9c4e0); scene.fog = null;
   }
   if (style !== 'empty') {
     for (const tm of [0, 1]) for (let i = 0; i < 6; i++) { const p = makePlayer(tm, i, pro || style === 'basic'); players.push(p); scene.add(p.root); }
