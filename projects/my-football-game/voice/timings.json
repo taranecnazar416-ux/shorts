@@ -1,0 +1,345 @@
+{
+ "1": [
+  [
+   0.15,
+   2.557,
+   "This football game didn't exist one week ago."
+  ],
+  [
+   2.857,
+   4.911,
+   "I don't know how to code. Not even a little."
+  ],
+  [
+   5.211,
+   6.987,
+   "But I made it anyway, with AI."
+  ],
+  [
+   7.287,
+   11.936,
+   "And by the end of this video, you're going to tell me if it's better than FC 27."
+  ]
+ ],
+ "2": [
+  [
+   0.15,
+   5.903,
+   "So here's the challenge. I'm using Claude, an AI, to build my own football game from zero."
+  ],
+  [
+   6.203,
+   11.399,
+   "No game engine, no templates, no team of developers. Just me, typing what I want."
+  ],
+  [
+   11.699,
+   15.818,
+   "Rule number one: I'm not allowed to write a single line of code myself."
+  ],
+  [
+   16.118,
+   19.829,
+   "Rule number two: every feature has to come from a message I send."
+  ],
+  [
+   20.129,
+   25.756,
+   "And rule number three: at the end, I have to beat the hardest difficulty, or the game gets deleted."
+  ],
+  [
+   26.056,
+   27.408,
+   "Let's see how far this goes."
+  ]
+ ],
+ "3": [
+  [
+   0.15,
+   3.335,
+   "My first message was simple: \"Make me a football game.\""
+  ],
+  [
+   3.635,
+   7.993,
+   "I pressed enter, waited a few seconds, and it gave me... a green rectangle."
+  ],
+  [
+   8.293,
+   10.698,
+   "No players. No ball. No goals. Just grass."
+  ],
+  [
+   10.998,
+   13.896,
+   "Okay. Technically, that is a football pitch. I'll take it."
+  ]
+ ],
+ "4": [
+  [
+   0.15,
+   4.036,
+   "Next, I asked for players and a ball that actually moves like a ball."
+  ],
+  [
+   4.336,
+   8.588,
+   "Now we're talking. The ball rolls, it slows down, it bounces off the walls."
+  ],
+  [
+   8.888,
+   11.884,
+   "I can move my player with the keyboard and dribble around."
+  ],
+  [
+   12.184,
+   15.196,
+   "I spent way too long just running in circles with the ball."
+  ],
+  [
+   15.495,
+   17.446,
+   "It already feels better than I expected."
+  ]
+ ],
+ "5": [
+  [
+   0.15,
+   1.118,
+   "And then this happened."
+  ],
+  [
+   1.418,
+   4.785,
+   "The ball just... left. It left the stadium. It left the planet."
+  ],
+  [
+   5.085,
+   8.259,
+   "I told the AI, \"the ball is going to space, please fix it.\""
+  ],
+  [
+   8.559,
+   14.255,
+   "And somehow it understood exactly what I meant. One message later, the ball stayed on Earth."
+  ]
+ ],
+ "6": [
+  [
+   0.15,
+   2.566,
+   "Now the important part: passing and shooting."
+  ],
+  [
+   2.866,
+   6.374,
+   "I asked for a power bar, so the longer you hold, the harder you shoot."
+  ],
+  [
+   6.674,
+   8.752,
+   "Tap for a short pass, hold for a rocket."
+  ],
+  [
+   9.052,
+   12.06,
+   "And my first real goal in my own game... let's go!"
+  ],
+  [
+   12.51,
+   16.281,
+   "I'm not going to lie, I celebrated like I won the Champions League."
+  ]
+ ],
+ "7": [
+  [
+   0.15,
+   5.461,
+   "But a game with no opponent is boring, so I asked for an enemy team that actually plays."
+  ],
+  [
+   5.761,
+   10.923,
+   "At first they were terrible. All of them chased the ball at the same time, like kids at school."
+  ],
+  [
+   11.223,
+   16.528,
+   "So I asked the AI to give them positions. Defenders stay back, attackers push forward."
+  ],
+  [
+   16.828,
+   19.433,
+   "And the goalkeeper... the goalkeeper became a problem."
+  ],
+  [
+   19.733,
+   24.858,
+   "Because now he saves everything. I had to ask the AI to make him a little bit worse."
+  ]
+ ],
+ "8": [
+  [
+   0.15,
+   4.605,
+   "Okay, it plays well, but it looks like a game from 1995."
+  ],
+  [
+   4.905,
+   9.466,
+   "So I asked for a real stadium. Grass stripes, shadows, a crowd, and lights."
+  ],
+  [
+   9.766,
+   11.804,
+   "Look at the difference. Before... and after."
+  ],
+  [
+   12.104,
+   14.862,
+   "That's the same game. Only a few messages later."
+  ]
+ ],
+ "9": [
+  [
+   0.15,
+   3.523,
+   "Then I got greedy. I asked for night matches with floodlights."
+  ],
+  [
+   3.823,
+   7.951,
+   "Then rain. Then goal celebrations, where the whole team runs to the corner."
+  ],
+  [
+   8.251,
+   13.054,
+   "Every time I asked for something, it just appeared. It honestly felt like cheating."
+  ]
+ ],
+ "10": [
+  [
+   0.15,
+   3.121,
+   "You know what every football game needs? Player cards."
+  ],
+  [
+   3.421,
+   7.353,
+   "So I made my own players, with ratings for speed, shooting and passing."
+  ],
+  [
+   7.653,
+   11.417,
+   "And yes, I added pack openings. Because I have no self-control."
+  ],
+  [
+   11.717,
+   13.737,
+   "Let's open one... come on... come on..."
+  ],
+  [
+   14.187,
+   17.024,
+   "A ninety-one rated striker! That's my new captain."
+  ]
+ ],
+ "11": [
+  [
+   0.15,
+   2.157,
+   "A football game without sound feels dead."
+  ],
+  [
+   2.457,
+   8.608,
+   "So now the crowd gets louder when you attack, there's a goal horn, and the commentator reacts to what happens."
+  ],
+  [
+   8.908,
+   10.552,
+   "It's not perfect, but it's alive."
+  ]
+ ],
+ "12": [
+  [
+   0.15,
+   5.129,
+   "Time for the real test. A full match against the AI on the hardest difficulty."
+  ],
+  [
+   5.429,
+   8.24,
+   "Remember the rule: if I lose, the game gets deleted."
+  ],
+  [
+   8.54,
+   11.142,
+   "First half... they score early. Of course they do."
+  ],
+  [
+   11.442,
+   14.181,
+   "I need to come back. Pass, pass, shoot... GOAL! One-one!"
+  ],
+  [
+   14.631,
+   16.811,
+   "Second half. They hit the post. I'm sweating."
+  ],
+  [
+   17.111,
+   20.451,
+   "Last minute. One chance. If I miss this, everything is gone."
+  ],
+  [
+   20.751,
+   25.12,
+   "He shoots... and it's in! Two-one! I beat the hardest difficulty in my own game!"
+  ]
+ ],
+ "13": [
+  [
+   0.15,
+   6.566,
+   "So, is it better than FC 27? Honestly... no. They have hundreds of developers and years of work."
+  ],
+  [
+   6.866,
+   11.092,
+   "But I made this with zero coding skills, just by talking to an AI."
+  ],
+  [
+   11.392,
+   15.585,
+   "From a green rectangle, to a full match with a stadium, cards and a crowd."
+  ],
+  [
+   15.885,
+   18.048,
+   "A few years ago this would have been impossible."
+  ],
+  [
+   18.348,
+   19.774,
+   "And this is only version one."
+  ]
+ ],
+ "14": [
+  [
+   0.15,
+   6.833,
+   "If this video gets enough likes, I'll make part two: online multiplayer, career mode, maybe even a World Cup."
+  ],
+  [
+   7.133,
+   9.164,
+   "Write in the comments what I should add next."
+  ],
+  [
+   9.464,
+   12.402,
+   "And subscribe, because you don't want to miss what comes next."
+  ]
+ ]
+}
