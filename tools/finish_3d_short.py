@@ -134,7 +134,7 @@ caps = [
     (["6:47 PM.", "SOMETHING FELL", "FROM THE SKY..."], 92, 330, (255, 255, 255), 0.15, 2.55),
     (["THEN THE OCEAN", "STARTED GLOWING."], 92, 330, (120, 240, 255), 2.75, 5.75),
     (["IT WASN'T", "A METEOR."], 118, 300, (255, 255, 255), 6.0, 9.2),
-    (["PART 2?"], 120, 1460, (120, 240, 255), 9.25, 10.0),
+    (["PART 2?"], 110, 1690, (120, 240, 255), 9.25, 10.0),
 ]
 inputs, chain, last = [], [], "[bg]"
 for i, (lines, size, y, col, a, b) in enumerate(caps):
