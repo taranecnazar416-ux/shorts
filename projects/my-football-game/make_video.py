@@ -1603,10 +1603,13 @@ def mix_audio(starts, durs, sfx, out_wav):
     # duck under the voice (smooth, -10 dB)
     env = uniform_filter1d((np.abs(voice) > 0.02).astype(np.float32), int(0.3 * SR))
     duck = 1 - 0.68 * np.clip(env * 3, 0, 1)
-    music *= (0.3 * duck)[:, None]
-    crowd *= (1 - 0.4 * np.clip(env * 3, 0, 1))[:, None]
-    fxd = fx * (1 - 0.25 * np.clip(env * 3, 0, 1))[:, None]
-    mix = voice[:, None] * 0.95 + fxd * 0.8 + crowd + music
+    music *= (0.24 * duck)[:, None]
+    crowd *= (1 - 0.55 * np.clip(env * 3, 0, 1))[:, None]
+    fxd = fx * (1 - 0.78 * np.clip(env * 3, 0, 1))[:, None]
+    mix = voice[:, None] * 0.95 + fxd * 0.7 + crowd + music
+    on = env > 0.5
+    db = lambda a: 20 * np.log10(np.sqrt(np.mean(np.square(a[on]))) + 1e-9)
+    print(f"levels while talking: voice {db(voice[:, None] * 0.95):.1f}  fx {db(fxd * 0.7):.1f}  crowd {db(crowd):.1f}  music {db(music):.1f} dB", flush=True)
     fade = int(1.5 * SR); e = int(total * SR)
     mix[e - fade:e] *= np.linspace(1, 0, fade)[:, None]
     mix = mix[:e]
