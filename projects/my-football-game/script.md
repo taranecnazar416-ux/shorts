@@ -4,11 +4,11 @@ One voice file per PART: part01, part02 ... part14.
 Text in [brackets] is what appears on screen. It is not read.
 
 ## PART 1 – Hook
-[Final game: a goal from far away, slow motion]
-This football game didn't exist one week ago.
-I don't know how to code. Not even a little.
-But I made it anyway, with AI.
-And by the end of this video, you're going to tell me if it's better than FC 27.
+[Blurred shots of the final game: 3D stadium, cards, pack, match]
+I can't code. Not even one line.
+But I just made my own FC 27... using only AI.
+3D graphics, player cards, pack openings, and a legendary AI that almost destroyed me.
+And at the end, one match decides if this game lives... or gets deleted.
 
 ## PART 2 – The challenge
 [Title card: "PIXEL STRIKERS"]
@@ -60,7 +60,7 @@ Because now he saves everything. I had to ask the AI to make him a little bit wo
 ## PART 8 – Making it look good
 [Before/after: flat pitch -> stadium, crowd, shadows, grass stripes]
 Okay, it plays well, but it looks like a game from 1995.
-So I asked for a real stadium. Grass stripes, shadows, a crowd, and lights.
+So I asked for next-level 3D. A real stadium, grass stripes, shadows, a crowd, and lights.
 Look at the difference. Before... and after.
 That's the same game. Only a few messages later.
 
@@ -98,7 +98,7 @@ He shoots... and it's in! Two-one! I beat the hardest difficulty in my own game!
 [Side by side: start of the project vs final game]
 So, is it better than FC 27? Honestly... no. They have hundreds of developers and years of work.
 But I made this with zero coding skills, just by talking to an AI.
-From a green rectangle, to a full match with a stadium, cards and a crowd.
+From a green rectangle, to a full 3D match with a stadium, cards and a crowd.
 A few years ago this would have been impossible.
 And this is only version one.
 
