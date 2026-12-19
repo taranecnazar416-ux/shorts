@@ -27,7 +27,7 @@ REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 YEL, RED, GRN, WHITE, ORG = (255, 214, 40), (235, 55, 60), (60, 220, 110), (255, 255, 255), (217, 119, 87)
 
-SEQ = [1, 2, 3, 4, 5, "G1", 6, 7, 8, "G2", 9, 10, 11, "G3", 12, 13, 14]
+SEQ = [1, 2, 3, 4, "G1", 6, 7, 8, "G2", 9, 10, 11, "G3", 12, 13, 14]
 # one custom transition per part boundary (see trans_frame)
 TRANS = ["glitch", "whip_l", "zoom", "flash", "whip_u", "spin", "whip_r", "zoom", "glitch",
          "whip_l", "flash", "spin", "zoom", "whip_u", "glitch", "whip_r"]
@@ -42,7 +42,7 @@ def wav_dur(p):
 
 PAD = {1: 0.7, 6: 1.6, 9: 1.0, 10: 2.2, 12: 5.2, 14: 2.6}
 DUR = {n: LEAD + wav_dur(os.path.join(VOICE, f"part{n:02d}.wav")) + PAD.get(n, 0.9) for n in TIMINGS}
-DUR.update({"G1": 3.6, "G2": 4.0, "G3": 4.4, "TH": 1 / FPS})
+DUR.update({"G1": 3.4, "G2": 4.4, "G3": 4.2, "TH": 1 / FPS})
 
 
 def L(n, i, frac=0.0):
@@ -752,49 +752,34 @@ class P1(Scene):
 class P2(Scene):
     def setup(self):
         self.m, self.play = auto_match(21, self.D + 1)
-        self.at(L(2, 0, 0.35), "pop"); self.at(L(2, 5), "boom"); self.at(L(2, 5) - 0.05, "M:L2"); self.at(L(2, 5) - 1.6, "riser")
+        self.at(L(2, 0, 0.35), "pop"); self.at(L(2, 2), "boom"); self.at(L(2, 2) - 0.05, "M:L2"); self.at(L(2, 2) - 1.6, "riser")
         for j in range(3):
-            self.at(L(2, 1, 0.1 + 0.22 * j), "stamp"); self.at(L(2, 2 + j), "whoosh")
+            self.at(L(2, 1, 0.1 + 0.22 * j), "stamp")
 
     def draw(self, t, frame):
         g = self.game("pro", "orbit")
-        if t < L(2, 2):
-            img = blur(g, 5, 1.5, 0.35)
-            overlay(img, lambda d: d.rectangle([0, 0, 760, H], fill=(8, 10, 18, 200)))
-            paste_c(img, text_img("PIXEL STRIKERS", 86, YEL, 8, (20, 20, 60)), 380, 170, ease_back(t / 0.4))
-            items = ["PLAY MATCH", "PACKS", "CAREER", "SETTINGS"]
-            sel = 0 if t < L(2, 1) else int(t * 1.5) % 4
-            for j, s in enumerate(items):
-                u = ease_back((t - 0.2 - j * 0.1) / 0.35)
-                y = 330 + j * 120
-                on = j == sel
-                overlay(img, lambda d, y=y, on=on, s=s, u=u: (
-                    d.rounded_rectangle([80 - 400 * (1 - u), y - 45, 680 - 400 * (1 - u), y + 45], 16, fill=(255, 214, 40, 240) if on else (25, 28, 40, 220), outline=(255, 255, 255, 200), width=2),
-                    d.text((120 - 400 * (1 - u), y), s, font=font(48), fill=(15, 15, 15) if on else WHITE, anchor="lm")))
-            pill(img, t, L(2, 0, 0.3), "CLAUDE AI", 1300, 200, ORG)
-            pill(img, t, L(2, 0, 0.6), "BUILDS THE GAME", 1300, 330, YEL, 44)
-            if t > L(2, 1, 0.05):
-                for j, s in enumerate(["NO GAME ENGINE", "NO TEMPLATES", "NO DEVELOPERS"]):
-                    stamp(img, t, L(2, 1, 0.1 + 0.22 * j), s, 1320, 500 + j * 110, RED, 56, rot=-5 + j * 4)
-                pop(img, "JUST ME + AI", t, L(2, 1, 0.82), 1320, 860, 70, GRN, 7)
-            return img
-        img = blur(g, 8, 2, 0.55)
-        paste_c(img, text_img("THE RULES", 110, YEL, 9), W / 2, 170, ease_back((t - L(2, 2)) / 0.3))
-        rules = [("#1", "I CAN'T WRITE ANY CODE"), ("#2", "EVERY FEATURE = ONE MESSAGE"), ("#3", "BEAT LEGENDARY OR DELETE IT")]
-        for j, (a, b_) in enumerate(rules):
-            t0 = L(2, 2 + j)
-            if t >= t0:
-                u = ease_back((t - t0) / 0.35)
-                yy = 380 + j * 160
-                x0 = 360 - 1200 * (1 - u)
-                panel(img, [x0, yy - 62, x0 + 1200, yy + 62], 26, (14, 16, 24, 235), RED + (255,) if j == 2 else ORG + (255,))
-                d = ImageDraw.Draw(img)
-                d.text((x0 + 40, yy), a, font=font(70), fill=YEL, anchor="lm")
-                d.text((x0 + 170, yy), b_, font=font(58), fill=WHITE, anchor="lm")
-        if t >= L(2, 5):
-            img = zoom(img, 1 + 0.15 * ease((t - L(2, 5)) / 0.6))
-            img = flash(img, t, L(2, 5), 0.2)
-            pop(img, "LET'S GO", t, L(2, 5), W / 2, 860, 150, YEL, 12)
+        img = blur(g, 5, 1.5, 0.35)
+        overlay(img, lambda d: d.rectangle([0, 0, 760, H], fill=(8, 10, 18, 200)))
+        paste_c(img, text_img("PIXEL STRIKERS", 86, YEL, 8, (20, 20, 60)), 380, 170, ease_back(t / 0.4))
+        items = ["PLAY MATCH", "PACKS", "CAREER", "SETTINGS"]
+        sel = 0 if t < L(2, 1) else int(t * 1.5) % 4
+        for j, s_ in enumerate(items):
+            u = ease_back((t - 0.2 - j * 0.1) / 0.35)
+            y = 330 + j * 120
+            on = j == sel
+            overlay(img, lambda d, y=y, on=on, s_=s_, u=u: (
+                d.rounded_rectangle([80 - 400 * (1 - u), y - 45, 680 - 400 * (1 - u), y + 45], 16, fill=(255, 214, 40, 240) if on else (25, 28, 40, 220), outline=(255, 255, 255, 200), width=2),
+                d.text((120 - 400 * (1 - u), y), s_, font=font(48), fill=(15, 15, 15) if on else WHITE, anchor="lm")))
+        pill(img, t, L(2, 0, 0.3), "CLAUDE AI", 1300, 200, ORG)
+        pill(img, t, L(2, 0, 0.6), "BUILDS THE GAME", 1300, 330, YEL, 44)
+        if t > L(2, 1, 0.05):
+            for j, s_ in enumerate(["NO GAME ENGINE", "NO TEMPLATES", "NO DEVELOPERS"]):
+                stamp(img, t, L(2, 1, 0.1 + 0.22 * j), s_, 1320, 500 + j * 110, RED, 56, rot=-5 + j * 4)
+            pop(img, "JUST ME + AI", t, L(2, 1, 0.82), 1320, 860, 70, GRN, 7)
+        if t >= L(2, 2):
+            img = blur(zoom(img, 1 + 0.15 * ease((t - L(2, 2)) / 0.6)), 8, 2.5, 0.45)
+            img = flash(img, t, L(2, 2), 0.2)
+            pop(img, "LET'S GO", t, L(2, 2), W / 2, 500, 220, YEL, 14)
         return img
 
 
@@ -853,48 +838,6 @@ class P4(Scene):
         if b:
             pop(img, "BOUNCE!", t, b[0], W / 2, 220, 80, YEL, 8, dur=1.3)
         pop(img, "ME, FOR 20 MINUTES:", t, L(4, 3), W / 2, 210, 64, WHITE, 7, dur=L(4, 4) - L(4, 3))
-        return img
-
-
-class P5(Scene):
-    ver, hud_on = "v0.3", False
-
-    def setup(self):
-        m = self.m = Match(51)
-        m.idle = True
-        m.frozen = {(1, i) for i in range(6)} | {(0, i) for i in (0, 1, 2, 3, 5)}
-        b = self.play = Play(m, 0, (60, 34), 0, 4)
-        b.drib(L(5, 0, 0.3), 4, 0)
-        self.kick = b.t
-        b.ev("kick", 1.0)
-        self.fix = L(5, 3, 0.45)
-        b._seg(self.fix - b.t, (75, 10), "space")
-        b.p = np.array((62.0, 34.0))
-        b._seg(1.0, (62, 34), "drop")
-        b.hold(self.D)
-        self.space0 = self.kick + 1.2
-        self.at(self.kick, "rocket"); self.at(self.space0, "glitch"); self.at(self.fix, "whoosh"); self.at(self.fix + 0.9, "stamp")
-        self.at(self.space0, "M:L0"); self.at(self.space0 + 0.1, "scratch"); self.at(self.fix, "M:L2"); self.at(self.fix + 0.9, "success")
-
-    def draw(self, t, frame):
-        if t < self.space0:
-            if t < self.kick:
-                img = self.game("basic", "tv", zoom=1.3, user=(0, 4))
-            else:
-                img = self.game("basic", "low", user=(0, 4), target=(62, 34))
-                img = glitch(img, (t - self.kick) / (self.space0 - self.kick) * 0.9, frame)
-            return img
-        if t < self.fix:
-            img = space_img(t - self.space0)
-            pop(img, "IT LEFT THE PLANET", t, L(5, 1, 0.45), W / 2, 200, 88, YEL, 8)
-            if t >= L(5, 2):
-                img = blur(img, 4, 1, 0.3)
-                chat(img, t, [(L(5, 2, 0.1), "you", "the ball is going to space, please fix it", "type"),
-                              (L(5, 3, 0.05), "ai", "Fixed! The ball now stays on Earth.", "text")])
-            return glitch(img, max(0, 1 - (t - self.space0) / 0.4), frame)
-        img = self.game("basic", "tv", zoom=1.3, user=(0, 4))
-        img = flash(img, t, self.fix, 0.2)
-        stamp(img, t, self.fix + 0.9, "FIXED", W / 2, 300, GRN, 120, rot=-6)
         return img
 
 
@@ -1324,14 +1267,14 @@ class P14(Scene):
 
 
 # ---------------------------------------------------------------- STEP grids + thumbnails
-STEPS = [("PITCH", "empty"), ("PLAYERS", "basic"), ("BALL TO SPACE", "SPACE"), ("PASS + SHOOT", "basic_close"), ("AI OPPONENTS", "basic_high"),
-         ("GRAYBOX", "graybox"), ("3D STADIUM", "pro_low"), ("NIGHT + RAIN", "night"), ("CARDS + PACKS", "CARD"), ("FINAL TEST", None)]
+STEPS = [("PITCH", "empty"), ("PLAYERS", "basic"), ("PASS + SHOOT", "basic_close"), ("AI OPPONENTS", "basic_high"),
+         ("GRAYBOX", "graybox"), ("3D STADIUM", "pro_low"), ("NIGHT + RAIN", "night"), ("CARDS + PACKS", "CARD"), ("CROWD + SOUND", "pro_tv"), ("FINAL TEST", None)]
 
 
 class TH(Scene):
     """One still per build step, rendered once and reused by the STEP grids."""
     SHOTS = [("empty", "empty", "high"), ("basic", "basic", "tv"), ("basic_close", "basic", "close"), ("basic_high", "basic", "high"),
-             ("graybox", "graybox", "orbit"), ("pro_low", "pro", "low"), ("night", "night", "close")]
+             ("graybox", "graybox", "orbit"), ("pro_low", "pro", "low"), ("night", "night", "close"), ("pro_tv", "pro", "tv")]
 
     def setup(self):
         self.m, self.play = auto_match(5, 12)
@@ -1361,7 +1304,7 @@ def step_img(j):
 
 class G(Scene):
     def __init__(self, n, mode):
-        self.upto = {"G1": (1, 4), "G2": (4, 7), "G3": (7, 10)}[n]
+        self.upto = {"G1": (0, 2), "G2": (2, 6), "G3": (6, 9)}[n]
         super().__init__(n, mode)
 
     def setup(self):
@@ -1409,7 +1352,7 @@ class G(Scene):
         return G._cache[j]
 
 
-SCENES = {1: P1, 2: P2, 3: P3, 4: P4, 5: P5, 6: P6, 7: P7, 8: P8, 9: P9, 10: P10, 11: P11, 12: P12, 13: P13, 14: P14, "G1": G, "G2": G, "G3": G, "TH": TH}
+SCENES = {1: P1, 2: P2, 3: P3, 4: P4, 6: P6, 7: P7, 8: P8, 9: P9, 10: P10, 11: P11, 12: P12, 13: P13, 14: P14, "G1": G, "G2": G, "G3": G, "TH": TH}
 
 
 # ======================================================================== passes
@@ -1450,7 +1393,7 @@ def run_scene(args):
 
 def render_layer(key):
     j = os.path.join(B3D, key + ".json")
-    h = hashlib.md5(open(j, "rb").read()).hexdigest()
+    h = hashlib.md5(open(j, "rb").read() + open(os.path.join(HERE, "web", "scene.js"), "rb").read()).hexdigest()
     hp = os.path.join(B3D, key + ".hash")
     if os.path.exists(hp) and open(hp).read() == h and os.path.exists(os.path.join(B3D, key + ".mp4")):
         return key, "cached"

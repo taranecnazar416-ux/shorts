@@ -14,9 +14,6 @@ And at the end, one match decides if this game lives... or gets deleted.
 [Title card: "PIXEL STRIKERS"]
 So here's the challenge. I'm using Claude, an AI, to build my own football game from zero.
 No game engine, no templates, no team of developers. Just me, typing what I want.
-Rule number one: I'm not allowed to write a single line of code myself.
-Rule number two: every feature has to come from a message I send.
-And rule number three: at the end, I have to beat the hardest difficulty, or the game gets deleted.
 Let's see how far this goes.
 
 ## PART 3 – First prompt
@@ -33,13 +30,6 @@ Now we're talking. The ball rolls, it slows down, it bounces off the walls.
 I can move my player with the keyboard and dribble around.
 I spent way too long just running in circles with the ball.
 It already feels better than I expected.
-
-## PART 5 – First bug
-[Bug clip: ball flies off the screen into space]
-And then this happened.
-The ball just... left. It left the stadium. It left the planet.
-I told the AI, "the ball is going to space, please fix it."
-And somehow it understood exactly what I meant. One message later, the ball stayed on Earth.
 
 ## PART 6 – Passing and shooting
 [Passing between teammates, power bar, shot into the goal]
@@ -89,7 +79,7 @@ It's not perfect, but it's alive.
 [Tunnel walkout, then full match highlights, score in corner]
 Before the final test, I asked for one last thing: a real walkout from the tunnel.
 Time for the real test. A full match against the AI on the hardest difficulty.
-Remember the rule: if I lose, the game gets deleted.
+Remember: if I lose, the game gets deleted.
 First half... they score early. Of course they do.
 I need to come back. Pass, pass, shoot... GOAL! One-one!
 Second half. They hit the post. I'm sweating.
