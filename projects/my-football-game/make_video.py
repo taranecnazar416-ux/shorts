@@ -28,8 +28,11 @@ MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 YEL, RED, GRN, WHITE, ORG = (255, 214, 40), (235, 55, 60), (60, 220, 110), (255, 255, 255), (217, 119, 87)
 
 SEQ = [1, 2, 3, 4, 5, "G1", 6, 7, 8, "G2", 9, 10, 11, "G3", 12, 13, 14]
-TRANS = ["hblur", "smoothleft", "circleopen", "fadewhite", "hblur", "smoothup", "pixelize", "radial", "hblur",
-         "smoothleft", "fadewhite", "circleopen", "hblur", "fadewhite", "smoothleft", "hblur"]
+# one custom transition per part boundary (see trans_frame)
+TRANS = ["glitch", "whip_l", "zoom", "flash", "whip_u", "spin", "whip_r", "zoom", "glitch",
+         "whip_l", "flash", "spin", "zoom", "whip_u", "glitch", "whip_r"]
+TRANS_SFX = {"glitch": ["glitch", "boom"], "whip_l": ["swoosh"], "whip_r": ["swoosh"], "whip_u": ["swoosh"],
+             "zoom": ["swoosh_big", "boom"], "spin": ["swoosh_big"], "flash": ["reveal_hit", "swoosh"]}
 
 
 def wav_dur(p):
@@ -137,6 +140,31 @@ def shake(img, t, t0, dur=0.45, amp=14):
     return zoom(img, 1.035, W / 2 + r.uniform(-a, a), H / 2 + r.uniform(-a, a))
 
 
+def mblur(img, amt, axis=0):
+    """Directional motion blur by squashing then stretching along one axis."""
+    k = 1 + amt
+    if k < 1.05:
+        return img
+    if axis == 0:
+        return img.resize((max(8, int(W / k)), H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+    return img.resize((W, max(8, int(H / k))), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+
+
+def roll(img, dx, dy=0):
+    a = np.asarray(img)
+    return Image.fromarray(np.roll(a, (int(dy), int(dx)), axis=(0, 1)))
+
+
+def cut_fx(img, u, dirn):
+    """Whip-in after a camera cut: fast settle from a motion-blurred, shifted, zoomed frame."""
+    s = (1 - min(1, u)) ** 2
+    img = roll(mblur(img, 40 * s), dirn * 220 * s)
+    img = zoom(img, 1 + 0.1 * s)
+    if u < 0.2:
+        img = Image.blend(img, Image.new("RGB", (W, H), (255, 255, 255)), 0.35 * (1 - u / 0.2))
+    return img
+
+
 def blur(img, f=8, r=2.0, dark=0.3):
     sm = img.resize((W // f, H // f), Image.BILINEAR).filter(ImageFilter.GaussianBlur(r)).resize((W, H), Image.BICUBIC)
     return Image.blend(sm, Image.new("RGB", (W, H), (0, 0, 0)), dark) if dark else sm
@@ -165,7 +193,11 @@ def pill(img, t, t0, text, cx, cy, dot=ORG, size=54):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 0, w - 1, h - 1], 22, fill=(255, 255, 255, 255))
-    d.ellipse([28, h / 2 - 18, 64, h / 2 + 18], fill=dot)
+    if dot == ORG:
+        ic = claude_icon(h - 34, (t - t0) * 60)
+        im.alpha_composite(ic, (22, 17))
+    else:
+        d.ellipse([28, h / 2 - 18, 64, h / 2 + 18], fill=dot)
     d.text((86, h / 2), text, font=f, fill=(20, 20, 20), anchor="lm")
     paste_c(img, im, cx, cy, ease_back((t - t0) / 0.3))
 
@@ -224,43 +256,112 @@ def big_words(img, n, t):
                 return
 
 
+_icons = {}
+_CUR = [None]
+
+
+def claude_icon(size, rot=0.0, col=ORG):
+    """Orange starburst mark (drawn here: 12 tapered rays of slightly different length)."""
+    key = (int(size), int(rot) % 360, col)
+    if key not in _icons:
+        k = 4
+        S = int(size) * k
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        c = S / 2
+        lens = [1.0, 0.82, 0.95, 0.78, 0.98, 0.85, 0.93, 0.8, 1.0, 0.84, 0.9, 0.79]
+        for j in range(12):
+            a = math.radians(rot + j * 30 + (j % 3 - 1) * 3)
+            r1 = c * 0.96 * lens[j]
+            w0, w1 = S * 0.075, S * 0.03
+            px, py = -math.sin(a), math.cos(a)
+            ex, ey = c + math.cos(a) * r1, c + math.sin(a) * r1
+            sx, sy = c + math.cos(a) * S * 0.08, c + math.sin(a) * S * 0.08
+            d.polygon([(sx + px * w0, sy + py * w0), (ex + px * w1, ey + py * w1), (ex - px * w1, ey - py * w1), (sx - px * w0, sy - py * w0)], fill=col)
+            d.ellipse([ex - w1, ey - w1, ex + w1, ey + w1], fill=col)
+        d.ellipse([c - S * 0.12, c - S * 0.12, c + S * 0.12, c + S * 0.12], fill=col)
+        _icons[key] = im.resize((int(size), int(size)), Image.LANCZOS)
+    return _icons[key]
+
+
+def sfx_once(t, kind):
+    sc = _CUR[0]
+    if sc is not None:
+        sc.once(t, kind)
+
+
 def toast(img, t, t0, text, dur=3.2):
+    """Prompt card: you type to Claude, Claude thinks (spinning mark), then Done."""
     if t < t0 or t > t0 + dur:
         return
     u = t - t0
-    n = int(min(len(text), u * 32))
-    a = min(1, u / 0.2, (t0 + dur - t) / 0.3)
-    f = font(36, "mono")
-    w = f.getlength("> " + text) + 150
-    x0 = W / 2 - w / 2
-
-    def fn(d):
-        d.rounded_rectangle([x0, 30, x0 + w, 110], 20, fill=(14, 16, 22, int(235 * a)), outline=ORG + (int(255 * a),), width=3)
-        d.text((x0 + 30, 70), "YOU", font=font(22), fill=ORG + (int(255 * a),), anchor="lm")
-        cur = "_" if (int(t * 3) % 2 == 0 and n < len(text)) else ""
-        d.text((x0 + 90, 70), "> " + text[:n] + cur, font=f, fill=(240, 240, 240, int(255 * a)), anchor="lm")
-    overlay(img, fn)
+    ttype = min(len(text) / 34, dur * 0.45)
+    tsend = t0 + ttype + 0.12
+    tdone = t0 + dur - 0.85
+    sfx_once(t0, "typing"); sfx_once(tsend, "send"); sfx_once(tdone, "success")
+    n = int(min(len(text), u / ttype * len(text)))
+    f = font(34, "mono")
+    w = int(max(f.getlength("> " + text) + 200, 860))
+    h = 190
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 26, fill=(28, 27, 26, 240), outline=ORG + (255,), width=3)
+    d.ellipse([22, 22, 70, 70], fill=(70, 68, 64)); d.text((46, 46), "ME", font=font(20), fill=WHITE, anchor="mm")
+    cur = "|" if (int(t * 3) % 2 == 0 and n < len(text)) else ""
+    d.text((88, 46), text[:n] + cur, font=f, fill=(245, 243, 238), anchor="lm")
+    d.line([22, 92, w - 22, 92], fill=(60, 58, 55), width=2)
+    if t >= tsend:
+        done = t >= tdone
+        ic = claude_icon(54, 0 if done else (t - tsend) * 220)
+        im.alpha_composite(ic, (20, 112))
+        if done:
+            d.text((90, 140), "Claude", font=font(30), fill=ORG, anchor="lm")
+            d.text((210, 140), "Done \u2713  feature added", font=font(30, "reg"), fill=(120, 220, 140), anchor="lm")
+        else:
+            d.text((90, 140), "Claude", font=font(30), fill=ORG, anchor="lm")
+            d.text((210, 140), "is building" + "." * (1 + int(t * 4) % 3), font=font(30, "reg"), fill=(185, 182, 175), anchor="lm")
+            bw = (w - 470) * min(1, (t - tsend) / max(0.1, tdone - tsend))
+            d.rounded_rectangle([430, 132, w - 30, 148], 8, fill=(55, 53, 50))
+            d.rounded_rectangle([430, 132, 430 + bw, 148], 8, fill=ORG)
+    else:
+        d.text((90, 140), "Message Claude...", font=font(30, "reg"), fill=(120, 118, 112), anchor="lm")
+        im.alpha_composite(claude_icon(54, 0), (20, 112))
+    a = min(1, (t0 + dur - t) / 0.25)
+    sc = ease_back(u / 0.3) * (0.92 + 0.08 * a)
+    if a < 1:
+        im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
+    paste_c(img, im, W / 2, 36 + h / 2 * sc * 1.15, sc * 1.15)
 
 
 def badge(img, ver):
-    overlay(img, lambda d: (d.rounded_rectangle([W - 290, 30, W - 40, 88], 29, fill=(10, 12, 20, 210), outline=YEL + (255,), width=2),
-                            d.text((W - 165, 59), f"BUILD {ver}", font=font(30), fill=YEL, anchor="mm")))
+    overlay(img, lambda d: (d.rounded_rectangle([W - 330, 30, W - 40, 88], 29, fill=(10, 12, 20, 210), outline=YEL + (255,), width=2),
+                            d.text((W - 170, 59), f"BUILD {ver}", font=font(30), fill=YEL, anchor="mm")))
+    ic = claude_icon(40)
+    img.paste(ic, (W - 318, 39), ic)
 
 
-def chat(img, t, msgs, title="Chat with Claude"):
+def chat(img, t, msgs, title="Claude"):
     d = ImageDraw.Draw(img)
     x0, y0, x1, y1 = 360, 110, 1560, 880
     d.rounded_rectangle([x0 + 8, y0 + 12, x1 + 8, y1 + 12], 28, fill=(0, 0, 0))
     d.rounded_rectangle([x0, y0, x1, y1], 28, fill=(31, 31, 30))
     d.rounded_rectangle([x0, y0, x1, y0 + 80], 28, fill=(42, 42, 40))
     d.rectangle([x0, y0 + 50, x1, y0 + 80], fill=(42, 42, 40))
-    d.ellipse([x0 + 30, y0 + 28, x0 + 54, y0 + 52], fill=ORG)
-    d.text((x0 + 70, y0 + 40), title, font=font(30, "reg"), fill=(235, 235, 230), anchor="lm")
+    img.paste(claude_icon(44), (x0 + 24, y0 + 18), claude_icon(44))
+    d.text((x0 + 80, y0 + 40), title, font=font(32), fill=(235, 235, 230), anchor="lm")
+    d.rounded_rectangle([x1 - 250, y0 + 20, x1 - 30, y0 + 60], 14, fill=(58, 57, 54))
+    d.text((x1 - 140, y0 + 40), "AI model \u25be", font=font(24, "reg"), fill=(220, 218, 212), anchor="mm")
+    if not any(t >= ts for ts, *_ in msgs):
+        ic = claude_icon(150)
+        img.paste(ic, (int((x0 + x1) / 2 - 75), y0 + 230), ic)
+        d.text(((x0 + x1) / 2, y0 + 440), "How can I help you today?", font=font(46, "reg"), fill=(235, 235, 230), anchor="mm")
     y = y0 + 120
     for (ts, who, text, kind) in msgs:
         if t < ts:
             continue
         if who == "you":
+            if kind == "type":
+                sfx_once(ts, "typing"); sfx_once(ts + len(text) / 22 + 0.1, "send")
             n = len(text) if kind == "show" else int(min(len(text), (t - ts) * 22))
             s = text[:n] + ("|" if n < len(text) and int(t * 3) % 2 == 0 else "")
             f = font(40, "reg")
@@ -270,11 +371,15 @@ def chat(img, t, msgs, title="Chat with Claude"):
             y += 110
         else:
             if kind == "think":
-                d.text((x0 + 50, y + 30), "Thinking" + "." * (1 + int(t * 4) % 3), font=font(36, "reg"), fill=(160, 160, 155), anchor="lm")
+                ic = claude_icon(48, (t - ts) * 240)
+                img.paste(ic, (x0 + 36, y + 6), ic)
+                d.text((x0 + 100, y + 30), "Thinking" + "." * (1 + int(t * 4) % 3), font=font(36, "reg"), fill=(160, 160, 155), anchor="lm")
             else:
+                sfx_once(ts, "ui_pop")
                 n = int(min(len(text), (t - ts) * 45))
-                d.ellipse([x0 + 40, y + 12, x0 + 72, y + 44], fill=ORG)
-                d.text((x0 + 90, y + 28), text[:n], font=font(38, "reg"), fill=(235, 235, 230), anchor="lm")
+                ic = claude_icon(48)
+                img.paste(ic, (x0 + 36, y + 4), ic)
+                d.text((x0 + 100, y + 28), text[:n], font=font(38, "reg"), fill=(235, 235, 230), anchor="lm")
             y += 90
 
 
@@ -407,6 +512,7 @@ class Scene:
         self.rate = lambda t: 1.0
         self.sim_t, self.dt, self.base, self.scr = 0.0, 0.0, None, None
         self.last_pass = self.last_shot = -9
+        self._once, self._fk, self._main, self.cut_t, self.cut_dir = set(), [], None, -9, 1
         self.setup()
         if self.m is not None:
             self.tr = Tracker(self.m)
@@ -416,6 +522,12 @@ class Scene:
 
     def at(self, t, kind):
         self.sfx.append((t, kind))
+
+    def once(self, t, kind):
+        k = (round(t, 2), kind)
+        if k not in self._once:
+            self._once.add(k)
+            self.sfx.append((t, kind))
 
     # -------------------------------------------------- per-frame
     def tick(self, t, dt, frame):
@@ -437,8 +549,17 @@ class Scene:
                             self.last_pass = t
                 self.sfx.append((t, kind))
             self.base = self.tr.state(self.sim_t, sdt, t, None)
+        _CUR[0] = self
+        self._fk = []
         img = self.draw(t, frame)
+        if self._fk:
+            if self._main is not None and self._fk[0] != self._main and frame > 0:
+                self.cut_t, self.cut_dir = t, -self.cut_dir
+                self.once(t - 0.12, "whip")
+            self._main = self._fk[0]
         if self.mode == "comp":
+            if t - self.cut_t < 0.3:
+                img = cut_fx(img, (t - self.cut_t) / 0.3, self.cut_dir)
             if self.hud_on:
                 self.hud(img, t)
             if self.ver:
@@ -458,6 +579,7 @@ class Scene:
     def game(self, style="pro", cam="tv", zoom=1.0, user="auto", rain=0.0, hype=0.0, key=None, target=None, src=None):
         key = key or f"{style}_{cam if isinstance(cam, str) else 'custom'}"
         key = f"{self.n}_{key}"
+        self._fk.append(key)
         if src is None:
             base = self.base or {"t": self.t}
             ball = self.m.ball(self.sim_t)[0] if self.m else (PW / 2, PH / 2)
@@ -570,7 +692,7 @@ class P1(Scene):
         b.auto(4, seed=1); b.attack(8.5, gy=31); b.celebrate(2.5); b.kickoff(1); b.auto(self.D + 1, seed=2)
         for i in range(4):
             self.at(L(1, i), "boom")
-        self.at(L(1, 3, 0.2), "riser")
+        self.at(L(1, 3, 0.2), "riser"); self.at(L(1, 3), "braam"); self.at(L(1, 3) - 0.05, "M:L0")
         self.cards = card(*STAR, special=True)
 
     def draw(self, t, frame):
@@ -630,7 +752,7 @@ class P1(Scene):
 class P2(Scene):
     def setup(self):
         self.m, self.play = auto_match(21, self.D + 1)
-        self.at(L(2, 0, 0.35), "pop"); self.at(L(2, 5), "boom")
+        self.at(L(2, 0, 0.35), "pop"); self.at(L(2, 5), "boom"); self.at(L(2, 5) - 0.05, "M:L2"); self.at(L(2, 5) - 1.6, "riser")
         for j in range(3):
             self.at(L(2, 1, 0.1 + 0.22 * j), "stamp"); self.at(L(2, 2 + j), "whoosh")
 
@@ -681,7 +803,7 @@ class P3(Scene):
 
     def setup(self):
         self.cut = L(3, 1, 0.62)
-        self.at(self.cut, "boom")
+        self.at(self.cut, "boom"); self.at(self.cut, "M:CUT"); self.at(L(3, 2), "scratch"); self.at(L(3, 3), "M:L0")
         for j in range(3):
             self.at(L(3, 2, 0.05 + 0.3 * j), "stamp")
 
@@ -691,7 +813,7 @@ class P3(Scene):
             msgs = ([(L(3, 0, 0.12), "you", "Make me a football game.", "type"), (L(3, 1, 0.1), "ai", "", "think")] if t < L(3, 1, 0.45)
                     else [(0, "you", "Make me a football game.", "show"), (L(3, 1, 0.45), "ai", "Done! Here is your football game:", "text")])
             chat(img, t, msgs)
-            return zoom(img, 1 + 0.35 * ease(t / self.cut), 1200, 300)
+            return zoom(img, 1 + 0.3 * ease(t / self.cut), 960, 330)
         img = self.game("empty", "high", zoom=1 + 0.04 * (t - self.cut))
         img = flash(img, t, self.cut, 0.25)
         for j, s in enumerate(["NO PLAYERS", "NO BALL", "NO GOALS"]):
@@ -751,7 +873,8 @@ class P5(Scene):
         b._seg(1.0, (62, 34), "drop")
         b.hold(self.D)
         self.space0 = self.kick + 1.2
-        self.at(self.kick, "whoosh"); self.at(self.space0, "glitch"); self.at(self.fix, "whoosh"); self.at(self.fix + 0.9, "stamp")
+        self.at(self.kick, "rocket"); self.at(self.space0, "glitch"); self.at(self.fix, "whoosh"); self.at(self.fix + 0.9, "stamp")
+        self.at(self.space0, "M:L0"); self.at(self.space0 + 0.1, "scratch"); self.at(self.fix, "M:L2"); self.at(self.fix + 0.9, "success")
 
     def draw(self, t, frame):
         if t < self.space0:
@@ -863,6 +986,7 @@ class P8(Scene):
         self.paint = L(8, 2, 0.62)
         for c in self.cuts:
             self.at(c, "boom")
+        self.at(self.cuts[0] - 0.05, "M:L2"); self.at(L(8, 2) - 0.05, "M:L0"); self.at(self.paint - 0.05, "M:L2")
         self.at(self.paint, "whoosh"); self.at(L(8, 3, 0.45), "whoosh")
 
     def draw(self, t, frame):
@@ -943,9 +1067,10 @@ class P10(Scene):
         self.cards = [card(n, p, r, s) for n, p, r, s in CARDS]
         self.star = card(*STAR, special=True)
         self.open = L(10, 4, 0.05)
-        self.at(self.open, "reveal"); self.at(L(10, 2), "riser")
+        self.at(self.open, "reveal"); self.at(self.open, "drum_roll"); self.at(self.open, "boom")
+        self.at(L(10, 2) - 0.05, "M:L1"); self.at(L(10, 3), "M:CUT"); self.at(self.open - 0.05, "M:L2")
         for j in range(3):
-            self.at(L(10, 0, 0.5) + j * 0.25, "pop")
+            self.at(L(10, 0, 0.5) + j * 0.25, "card")
 
     def draw(self, t, frame):
         img = blur(self.game("night", "orbit"), 8, 2, 0.45)
@@ -958,6 +1083,7 @@ class P10(Scene):
                 u = ease_back((t - t0) / 0.4)
                 hi = L(10, 1, 0.35 + 0.18 * j) <= t < L(10, 1, 0.53 + 0.18 * j)
                 paste_c(img, im, W / 2 + (j - 1) * 380, 540 + (1 - u) * 600, 1.15 + (0.12 if hi else 0), rot=(1 - j) * 6)
+            toast(img, t, 0.15, "add player cards with ratings", L(10, 0, 0.45) - 0.15)
             pop(img, "MY OWN PLAYER CARDS", t, L(10, 0, 0.5), W / 2, 130, 84, YEL, 8)
             return img
         if t < self.open:
@@ -988,7 +1114,7 @@ class P11(Scene):
         self.goal = L(11, 1, 0.45)
         b.attack(self.goal, gy=32.5)
         b.celebrate(self.D)
-        self.lines = [(0.4, "What a ball down the wing!"), (L(11, 1, 0.1), "He's through on goal..."), (self.goal, "GOAL! WHAT A FINISH!"), (L(11, 2, 0.2), "The crowd goes wild!")]
+        self.lines = [(2.5, "What a ball down the wing!"), (L(11, 1, 0.1), "He's through on goal..."), (self.goal, "GOAL! WHAT A FINISH!"), (L(11, 2, 0.2), "The crowd goes wild!")]
         self.at(self.goal, "horn")
 
     def draw(self, t, frame):
@@ -1000,6 +1126,7 @@ class P11(Scene):
         h = 520 * hype * (0.93 + 0.07 * math.sin(t * 13))
         d.rounded_rectangle([W - 114, 785 - h, W - 66, 785], 12, fill=GRN if hype < 0.5 else (YEL if hype < 0.85 else RED))
         d.text((W - 90, 225), "CROWD", font=font(28), fill=WHITE, anchor="mm")
+        toast(img, t, 0.1, "add a crowd, a goal horn and commentary", 2.35)
         line = [s for (ts, s) in self.lines if t >= ts]
         if line:
             panel(img, [460, 120, 1460, 200], 20, (10, 12, 30, 230), YEL + (255,))
@@ -1063,6 +1190,9 @@ class P12(Scene):
         self.ft = self.r1
         self.half = L(12, 5)
         self.at(self.ft, "whistle_end"); self.at(self.r0, "whoosh")
+        self.at(0.6, "chant"); self.at(self.wend - 0.05, "M:L2")
+        self.at(L(12, 6) - 0.05, "M:CUT"); self.at(L(12, 6), "heartbeat"); self.at(self.keys[3] - 0.05, "M:L2")
+        self.at(self.keys[3] + 0.1, "horn"); self.at(self.ft + 0.6, "applause"); self.at(self.ft + 0.3, "level_up")
         for k in self.keys:
             self.at(k - 1.6, "riser")
         self.at(0.2, "crowd_swell")
@@ -1082,7 +1212,8 @@ class P12(Scene):
         if t < self.wend:
             st, cam = walk_state(t, self.wend)
             img = self.game("pro", cam, key="walk", src=(st, (PW / 2, PH / 2)))
-            pop(img, "THE WALKOUT", t, L(12, 0, 0.5), W / 2, 200, 100, YEL, 9)
+            toast(img, t, 0.25, "add a real walkout from the tunnel", 2.9)
+            pop(img, "THE WALKOUT", t, 3.25, W / 2, 200, 100, YEL, 9)
             if t > self.wend - 0.3:
                 img = flash(img, t, self.wend - 0.3, 0.3)
             return img
@@ -1135,7 +1266,7 @@ class P12(Scene):
 class P13(Scene):
     def setup(self):
         self.m, self.play = auto_match(131, self.D + 1)
-        self.at(L(13, 0, 0.4), "stamp"); self.at(L(13, 2), "whoosh")
+        self.at(L(13, 0, 0.4), "stamp"); self.at(L(13, 2), "whoosh"); self.at(L(13, 2) - 0.05, "M:L1"); self.at(L(13, 4) - 0.05, "M:L2"); self.at(L(13, 4), "boom")
 
     def draw(self, t, frame):
         if t < L(13, 2):
@@ -1279,7 +1410,6 @@ class G(Scene):
 
 
 SCENES = {1: P1, 2: P2, 3: P3, 4: P4, 5: P5, 6: P6, 7: P7, 8: P8, 9: P9, 10: P10, 11: P11, 12: P12, 13: P13, 14: P14, "G1": G, "G2": G, "G3": G, "TH": TH}
-CROWD = {1: 0.4, 2: 0.3, 8: 0.3, 9: 0.6, 10: 0.2, 11: 0.8, 12: 0.75, 13: 0.4, 14: 0.3}
 
 
 # ======================================================================== passes
@@ -1336,6 +1466,59 @@ def render_layer(key):
 SR = 44100
 
 
+SFXDIR = os.path.join(HERE, "sfx")
+# event kind -> list of (sample name, gain); several entries = layered; "|" = pick one of
+SFX_MAP = {
+    "kick": [("kick_light", 0.5), ("ball_hit", 0.25)], "kick_hard": [("impact_hard", 0.8), ("kick_light", 0.6), ("boom_b", 0.35)],
+    "bounce": [("ball_hit", 0.45)],
+    "whistle": [("whistle", 0.45)], "whistle_end": [("whistle", 0.5)],
+    "goal": [("cheer_long", 1.0), ("boom_hit", 0.55), ("applause_big", 0.45)],
+    "whoosh": [("swoosh_a|swoosh_d", 0.6)], "swoosh": [("swoosh_b|swoosh_d", 0.7)], "swoosh_big": [("swoosh_e", 0.75), ("rev_whoosh", 0.4)],
+    "whip": [("whip_a|whip_b", 0.55)],
+    "pop": [("pop_big|pop_in", 0.55)], "ui_pop": [("msg_in", 0.4)], "card": [("card_slide", 0.6), ("pop_big", 0.3)],
+    "reveal": [("cine_drum", 0.8), ("choir", 0.6), ("shimmer", 0.6), ("confetti", 0.4)], "reveal_hit": [("reveal_hit", 0.55)],
+    "post": [("cine_metal", 0.6), ("ooh", 0.8)], "save": [("impact_med", 0.7), ("groan", 0.55)],
+    "boom": [("boom_a|cine_slam|boom_hit", 0.65)], "stamp": [("impact_hard|boom_c", 0.75)],
+    "riser": [("riser_b|riser_c", 0.45)], "glitch": [("glitch_b|glitch_c", 0.5)],
+    "power_on": [("boom_sub", 0.8), ("power_up", 0.4)], "crowd_swell": [("chant", 0.45)],
+    "typing": [("typing_a", 0.35)], "send": [("key_return", 0.5), ("msg_out", 0.4)], "success": [("success", 0.3)],
+    "scratch": [("fail", 0.7)], "heartbeat": [("heartbeat", 0.8)], "drum_roll": [("war_drum", 0.5)],
+    "level_up": [("fanfare", 0.4)], "choir": [("choir_aah", 0.5)], "error": [("fail", 0.4)],
+    "chant": [("chant", 0.55)], "rocket": [("riser_b", 0.5), ("swoosh_e", 0.6)],
+    "applause": [("applause", 0.5)], "sub_drop": [("sub_drop", 0.6)], "braam": [("cine_drum", 0.6), ("sub_drop", 0.5)],
+}
+ALIGN_PEAK = {"riser", "drum_roll"}         # these end on the event time instead of starting on it
+_samples = {}
+
+
+def sample(name):
+    """Load sfx/<name>.wav as stereo float32 at SR (None if missing)."""
+    if name not in _samples:
+        import soundfile as sf
+        p = os.path.join(SFXDIR, name + ".wav")
+        if not os.path.exists(p):
+            _samples[name] = None
+        else:
+            a, sr = sf.read(p, dtype="float32", always_2d=True)
+            if a.shape[1] == 1:
+                a = np.repeat(a, 2, axis=1)
+            a = a[:, :2]
+            if sr != SR:
+                x = np.arange(int(len(a) * SR / sr)) * sr / SR
+                a = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in range(2)], 1).astype(np.float32)
+            nz = np.where(np.abs(a).max(1) > 0.003)[0]
+            if len(nz):
+                a = a[max(0, nz[0] - 50):nz[-1] + 1]
+            a /= max(1e-6, np.abs(a).max())
+            _samples[name] = a
+    return _samples[name]
+
+
+def peak_time(a):
+    e = np.convolve(np.abs(a).mean(1), np.ones(2048) / 2048, "same")
+    return int(np.argmax(e))
+
+
 def load_voice(n):
     import soundfile as sf
     a, sr = sf.read(os.path.join(VOICE, f"part{n:02d}.wav"), dtype="float32")
@@ -1352,72 +1535,143 @@ def bandnoise(n, lo, hi, seed):
     return y / (np.abs(y).max() + 1e-9)
 
 
-def sfx_bank():
-    rng = np.random.default_rng(3)
+def synth_bank():
+    """Soft fallbacks for any sample that is missing."""
     T = lambda d: np.arange(int(d * SR)) / SR
     b = {}
-    t = T(0.12); b["kick"] = np.sin(2 * np.pi * (90 + 200 * np.exp(-t * 60)) * t) * np.exp(-t * 35) * 0.5 + rng.uniform(-1, 1, len(t)) * np.exp(-t * 120) * 0.25
-    b["kick_hard"] = b["kick"] * 1.7
-    t = T(0.08); b["bounce"] = np.sin(2 * np.pi * 140 * t) * np.exp(-t * 50) * 0.4
-    t = T(0.8); b["whistle"] = np.sin(2 * np.pi * (2900 + 120 * np.sin(2 * np.pi * 35 * t)) * t) * np.minimum(1, t * 30) * np.minimum(1, (0.8 - t) * 20) * 0.2
-    b["whistle_end"] = np.concatenate([b["whistle"][:int(0.35 * SR)], np.zeros(int(0.1 * SR)), b["whistle"][:int(0.35 * SR)], np.zeros(int(0.1 * SR)), b["whistle"]])
-    t = T(3.0); b["goal"] = bandnoise(len(t), 300, 2500, 1) * np.minimum(1, t * 3) * np.exp(-np.maximum(0, t - 1.0) * 1.5) * 0.6
-    t = T(1.6); b["horn"] = sum(np.sign(np.sin(2 * np.pi * fr * t)) for fr in (233, 293, 349)) / 3 * np.minimum(1, t * 20) * np.minimum(1, (1.6 - t) * 5) * 0.16
-    t = T(0.55); b["whoosh"] = bandnoise(len(t), 400, 6000, 2) * np.sin(np.pi * t / 0.55) ** 2 * 0.45
-    t = T(0.12); b["pop"] = np.sin(2 * np.pi * (600 + 900 * t) * t) * np.exp(-t * 30) * 0.35
-    t = T(1.2); b["reveal"] = (np.sin(2 * np.pi * 523 * t) + np.sin(2 * np.pi * 659 * t) + np.sin(2 * np.pi * 784 * t)) / 3 * np.exp(-t * 2) * 0.4
-    t = T(0.1); b["post"] = np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 25) * 0.4
-    t = T(0.2); b["save"] = rng.uniform(-1, 1, len(t)) * np.exp(-t * 30) * 0.35
-    t = T(1.1); b["boom"] = np.sin(2 * np.pi * (38 + 60 * np.exp(-t * 6)) * t) * np.exp(-t * 3.5) * 0.85 + bandnoise(len(t), 40, 400, 4) * np.exp(-t * 12) * 0.3
-    t = T(0.25); b["stamp"] = np.sin(2 * np.pi * 70 * t) * np.exp(-t * 18) * 0.6 + bandnoise(len(t), 200, 3000, 5) * np.exp(-t * 40) * 0.3
-    t = T(1.6); nz = bandnoise(len(t), 500, 8000, 6)
-    b["riser"] = nz * (t / 1.6) ** 2 * 0.35 + np.sin(2 * np.pi * (200 + 600 * (t / 1.6) ** 2) * t) * (t / 1.6) ** 2 * 0.12
-    t = T(0.6); b["glitch"] = np.sign(np.sin(2 * np.pi * 90 * t)) * (rng.random(len(t)) > 0.5) * 0.25 * np.exp(-t * 3)
-    t = T(0.8); b["power_on"] = np.sin(2 * np.pi * 55 * t) * np.minimum(1, t * 8) * np.exp(-t * 2) * 0.6
-    t = T(4.0); b["crowd_swell"] = bandnoise(len(t), 250, 2200, 7) * np.minimum(1, t / 3) * 0.35
-    return b
+    t = T(0.12); b["kick"] = np.sin(2 * np.pi * (90 + 200 * np.exp(-t * 60)) * t) * np.exp(-t * 35) * 0.5
+    t = T(0.8); b["whistle"] = np.sin(2 * np.pi * (2900 + 120 * np.sin(2 * np.pi * 35 * t)) * t) * np.minimum(1, t * 30) * np.minimum(1, (0.8 - t) * 20) * 0.15
+    t = T(0.55); b["whoosh"] = bandnoise(len(t), 400, 5000, 2) * np.sin(np.pi * t / 0.55) ** 2 * 0.35
+    t = T(0.12); b["pop"] = np.sin(2 * np.pi * (600 + 900 * t) * t) * np.exp(-t * 30) * 0.3
+    t = T(1.1); b["boom"] = np.sin(2 * np.pi * (38 + 60 * np.exp(-t * 6)) * t) * np.exp(-t * 3.5) * 0.8
+    t = T(1.6); b["riser"] = bandnoise(len(t), 500, 7000, 6) * (t / 1.6) ** 2 * 0.3
+    t = T(1.5)
+    hrn = sum(np.sin(2 * np.pi * fr * t + 0.8 * np.sin(2 * np.pi * fr * 2 * t)) for fr in (311, 392, 466)) / 3
+    b["horn"] = hrn * np.minimum(1, t * 25) * np.minimum(1, (1.5 - t) * 6) * 0.35
+    t = T(3.0); b["goal"] = bandnoise(len(t), 300, 2500, 1) * np.minimum(1, t * 3) * np.exp(-np.maximum(0, t - 1.0) * 1.5) * 0.5
+    return {k: np.repeat(v[:, None], 2, 1).astype(np.float32) for k, v in b.items()}
+
+
+# music sections: stem gains (kick, clap, hats, bass, mel, pad)
+MLEV = {"L0": (0, 0, 0.5, 0, 0.7, 1.0), "L1": (0.9, 0, 0.8, 0.9, 0.9, 0.8), "L2": (1, 1, 1, 1, 1, 0.8), "CUT": (0, 0, 0, 0, 0, 0.25),
+        "HOOK": (0.8, 0, 0.6, 1.0, 0.8, 1.0)}
+MUSIC_DEFAULT = {1: "HOOK", 2: "L0", 3: "L0", 4: "L1", 5: "L2", 6: "L2", 7: "L2", 8: "L1", 9: "L2", 10: "L0", 11: "L2", 12: "L1", 13: "L0", 14: "L2",
+                 "G1": "L2", "G2": "L2", "G3": "L2"}
+CROWD = {1: 0.4, 2: 0.3, 4: 0.15, 6: 0.25, 7: 0.25, 8: 0.35, 9: 0.6, 10: 0.2, 11: 0.9, 12: 0.8, 13: 0.4, 14: 0.3}
 
 
 def mix_audio(starts, durs, sfx, out_wav):
     import soundfile as sf
-    from phonk import make_phonk
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    from music import make_stems
     total = starts[SEQ[-1]] + durs[SEQ[-1]]
     N = int(total * SR) + SR
-    voice, fx, crowd = (np.zeros(N, np.float32) for _ in range(3))
-    bank = sfx_bank()
-    amb = bandnoise(int(4 * SR), 200, 1800, 9)
-    for n in SEQ:
+    voice = np.zeros(N, np.float32)
+    fx = np.zeros((N, 2), np.float32)
+    crowd = np.zeros((N, 2), np.float32)
+    syn = synth_bank()
+    rng = random.Random(5)
+
+    def put(buf, a, i, g, rate=1.0):
+        if a is None or i >= N:
+            return
+        if rate != 1.0:
+            x = np.arange(0, len(a) - 1, rate)
+            a = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in range(2)], 1)
+        if i < 0:
+            a = a[-i:]; i = 0
+        j = min(N, i + len(a))
+        buf[i:j] += a[:j - i] * g
+
+    def play(kind, t, g=1.0):
+        entries = SFX_MAP.get(kind)
+        if not entries:
+            put(fx, syn.get(kind), int(t * SR), g)
+            return
+        for name, eg in entries:
+            nm = rng.choice(name.split("|"))
+            a = sample(nm)
+            if a is None:
+                a = syn.get(kind) if kind in syn else syn.get({"swoosh": "whoosh", "swoosh_big": "whoosh", "whip": "whoosh", "kick_hard": "kick", "stamp": "boom"}.get(kind, ""), None)
+                if a is None:
+                    continue
+            i = int(t * SR)
+            if kind in ALIGN_PEAK:
+                i -= peak_time(a) - (int(1.6 * SR) if kind == "riser" else 0)
+            rate = 1.0
+            if kind in ("kick", "bounce", "pop", "stamp", "whip", "send"):
+                rate = 2 ** (rng.uniform(-1.5, 1.5) / 12)
+            put(fx, a, i, g * eg * (rng.uniform(0.8, 1.0) if kind == "kick" else 1.0), rate)
+
+    # ---- voice, crowd bed, sfx, music cues
+    cues = []
+    # stadium bed: crowd murmur + a soft roar wash (pink-ish band noise), crossfaded into a loop
+    mur = sample("murmur")
+    wash = np.stack([bandnoise(12 * SR, 250, 1600, 9 + c) for c in range(2)], 1).astype(np.float32)
+    if mur is not None:
+        L_ = min(len(mur), len(wash))
+        amb = mur[:L_] * 0.7 + wash[:L_] * 0.5
+    else:
+        amb = wash * 0.6
+    xf = SR
+    amb[:xf] = amb[:xf] * np.linspace(0, 1, xf)[:, None] + amb[-xf:] * np.linspace(1, 0, xf)[:, None]
+    amb = amb[:-xf]
+    for k, n in enumerate(SEQ):
         off = starts[n]
         if isinstance(n, int):
             v = load_voice(n)
             i = int((off + LEAD) * SR)
             voice[i:i + len(v)] += v[:N - i]
-        lvl = CROWD.get(n, 0.0) * 0.07
+        lvl = CROWD.get(n, 0.0)
         if lvl:
             a, b = int(off * SR), int((off + durs[n]) * SR)
-            crowd[a:b] += np.tile(amb, (b - a) // len(amb) + 1)[:b - a] * lvl
+            bed = amb
+            seg = np.tile(bed, ((b - a) // len(bed) + 2, 1))
+            o = rng.randrange(len(bed))
+            seg = seg[o:o + b - a]
+            ramp = np.minimum(1, np.minimum(np.arange(b - a), np.arange(b - a)[::-1]) / (0.3 * SR))[:, None]
+            crowd[a:b] += seg * lvl * 0.16 * ramp
+        cues.append((off, MUSIC_DEFAULT.get(n, "L1")))
         for (t, kind) in sfx.get(n, []):
-            s = bank.get(kind)
-            if s is None:
+            if kind.startswith("M:"):
+                cues.append((off + t, kind[2:]))
                 continue
-            i = int((off + t) * SR)
-            if i < 0:
+            if t < -0.5:
                 continue
-            j = min(N, i + len(s))
-            fx[i:j] += s[:j - i]
-        if n != SEQ[0]:
-            s = bank["whoosh"]; i = int(max(0, off - 0.1) * SR); fx[i:i + len(s)] += s * 0.8
-    music, seed = [], 4
-    while sum(len(m) for m in music) < N:
-        a, _ = make_phonk(seed, bars=8, bpm=118)
-        music.append(a.mean(axis=1)); seed += 1
-    music = np.concatenate(music)[:N]
-    env = np.convolve((np.abs(voice) > 0.02).astype(np.float32), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same")
-    music *= (0.17 - 0.11 * np.clip(env * 3, 0, 1))
-    mix = voice + fx * 0.9 + crowd + music
+            play(kind, off + t)
+        if k > 0:
+            for kind in TRANS_SFX[TRANS[(k - 1) % len(TRANS)]]:
+                play(kind, off - (0.25 if "swoosh" in kind else -0.15 if kind in ("boom", "reveal_hit") else 0.0), 0.9)
+    # ---- music: stems scaled by the section envelope
+    stems = make_stems(total + 1)
+    names = ("kick", "clap", "hats", "bass", "mel", "pad")
+    cues.sort()
+    music = np.zeros((N, 2), np.float32)
+    sm = int(0.12 * SR)
+    for si, nm in enumerate(names):
+        g = np.zeros(N, np.float32)
+        for (t0, lev), nxt in zip(cues, cues[1:] + [(total + 1, None)]):
+            a, b = int(t0 * SR), min(N, int(nxt[0] * SR))
+            g[a:b] = MLEV[lev][si]
+        g = uniform_filter1d(g, sm).astype(np.float32)
+        st = stems[nm][:N]
+        music[:len(st)] += st * g[:len(st), None] * {"kick": 0.9, "clap": 0.5, "hats": 0.33, "bass": 0.75, "mel": 0.5, "pad": 0.45}[nm]
+    music /= max(1e-6, np.percentile(np.abs(music), 99.9))
+    # duck under the voice (smooth, -10 dB)
+    env = uniform_filter1d((np.abs(voice) > 0.02).astype(np.float32), int(0.3 * SR))
+    duck = 1 - 0.68 * np.clip(env * 3, 0, 1)
+    music *= (0.3 * duck)[:, None]
+    crowd *= (1 - 0.4 * np.clip(env * 3, 0, 1))[:, None]
+    fxd = fx * (1 - 0.25 * np.clip(env * 3, 0, 1))[:, None]
+    mix = voice[:, None] * 0.95 + fxd * 0.8 + crowd + music
     fade = int(1.5 * SR); e = int(total * SR)
-    mix[e - fade:e] *= np.linspace(1, 0, fade)
-    sf.write(out_wav, np.tanh(mix[:e] * 1.1) * 0.95, SR)
+    mix[e - fade:e] *= np.linspace(1, 0, fade)[:, None]
+    mix = mix[:e]
+    # soft-knee peak limiter (no hard tanh distortion)
+    pk = np.abs(mix).max(1)
+    gr = uniform_filter1d(maximum_filter1d(np.maximum(1, pk / 0.9), int(0.01 * SR)), int(0.01 * SR))
+    mix = mix / np.maximum(1, gr)[:, None]
+    sf.write(out_wav, np.clip(mix, -1, 1), SR)
 
 
 # ======================================================================== main
@@ -1428,6 +1682,10 @@ def main():
         if a.startswith("--only="):
             only = [int(x) if x.isdigit() else x for x in a.split("=")[1].split(",")]
     seq = only or SEQ
+    if "--mix" in sys.argv:                   # re-mix + re-assemble from the rendered parts
+        res = [(n, d, s) for n, d, s in json.load(open(os.path.join(BUILD, "res.json")))]
+        res = [(int(n) if n.isdigit() else n, d, s) for n, d, s in [(str(a), b, c) for a, b, c in res]]
+        return finish(res)
     todo = ["TH"] + [n for n in seq]
     with Pool(4) as pool:
         exp = pool.map(run_scene, [(n, "export", False) for n in todo], chunksize=1)
@@ -1441,6 +1699,11 @@ def main():
         res = pool.map(run_scene, [(n, "comp", preview) for n in seq], chunksize=1)
     if preview or only:
         print("done (partial)"); return
+    json.dump(res, open(os.path.join(BUILD, "res.json"), "w"))
+    finish(res)
+
+
+def finish(res):
     durs = {n: d for n, d, _ in res}
     sfx = {n: s for n, _, s in res}
     clipd = {n: int(round(durs[n] * FPS)) / FPS for n in SEQ}
@@ -1450,20 +1713,100 @@ def main():
         acc += clipd[n] - XF
     wav = os.path.join(BUILD, "mix.wav")
     mix_audio(starts, clipd, sfx, wav)
-    tag = lambda n: n if isinstance(n, str) else f"{n:02d}"
-    inputs, fc, last, off = [], [], "0:v", 0.0
-    for k, n in enumerate(SEQ):
-        inputs += ["-i", os.path.join(BUILD, "parts", f"{tag(n)}.mp4")]
-    for k in range(1, len(SEQ)):
-        off += clipd[SEQ[k - 1]] - XF
-        out = f"v{k}"
-        fc.append(f"[{last}][{k}:v]xfade=transition={TRANS[(k - 1) % len(TRANS)]}:duration={XF}:offset={off:.3f}[{out}]")
-        last = out
     out = os.path.join(HERE, "..", "..", "videos", "my-football-game.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + inputs + ["-i", wav, "-filter_complex", ";".join(fc), "-map", f"[{last}]", "-map", f"{len(SEQ)}:a",
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
-                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+    assemble(clipd, wav, out)
     print("done", out, f"{(acc + XF) / 60:.2f} min")
+
+
+def trans_frame(A, B, u, kind):
+    """One frame of a custom transition. A, B are PIL frames; u runs 0 -> 1."""
+    if kind.startswith("whip"):
+        ax = {"whip_l": (-1, 0), "whip_r": (1, 0), "whip_u": (0, -1)}[kind]
+        axis = 0 if ax[0] else 1
+        span = W if axis == 0 else H
+        if u < 0.5:
+            v = (u * 2) ** 2
+            img = mblur(A, 70 * v, axis)
+            off = v * span * 0.45
+        else:
+            v = (1 - (u - 0.5) * 2) ** 2
+            img = mblur(B, 70 * v, axis)
+            off = -v * span * 0.45
+        return roll(img, ax[0] * off, ax[1] * off)
+    if kind == "zoom":
+        if u < 0.5:
+            v = (u * 2) ** 2
+            img = A
+            z = 1 + 1.6 * v
+        else:
+            v = (1 - (u - 0.5) * 2) ** 2
+            img = B
+            z = 1 + 1.6 * v
+        frames = [zoom(img, z * (1 + 0.06 * j * v)) for j in range(3)]
+        out = Image.blend(Image.blend(frames[0], frames[1], 0.5), frames[2], 0.33)
+        return out
+    if kind == "spin":
+        if u < 0.5:
+            v = (u * 2) ** 2; img, ang = A, 45 * v
+        else:
+            v = (1 - (u - 0.5) * 2) ** 2; img, ang = B, -45 * v
+        sm = img.resize((W // 4, H // 4), Image.BILINEAR)
+        bg = sm.filter(ImageFilter.GaussianBlur(8))
+        rot = sm.rotate(ang, Image.BILINEAR, expand=False).filter(ImageFilter.GaussianBlur(5 * v))
+        mask = Image.new("L", sm.size, 255).rotate(ang, Image.BILINEAR, expand=False)
+        bg.paste(rot, (0, 0), mask)
+        return zoom(bg.resize((W, H), Image.BILINEAR), 1 + 0.6 * v)
+    if kind == "glitch":
+        img = A if u < 0.5 else B
+        amt = 1 - abs(u - 0.5) * 2
+        out = glitch(img, amt, int(u * 100))
+        if 0.42 < u < 0.58:
+            out = Image.blend(out, Image.new("RGB", (W, H), (255, 255, 255)), 0.5)
+        return out
+    if kind == "flash":
+        a = ease(min(1, max(0, (u - 0.3) / 0.4)))
+        img = Image.blend(A, B, a)
+        g = math.sin(math.pi * u)
+        leak = Image.new("RGB", (W, H), (255, 190, 120))
+        img = Image.blend(img, leak, 0.7 * g ** 1.5)
+        return zoom(img, 1 + 0.06 * g)
+    return Image.blend(A, B, u)
+
+
+def assemble(clipd, wav, out):
+    """Concatenate the parts with custom transitions, decoding/encoding through pipes."""
+    tag = lambda n: n if isinstance(n, str) else f"{n:02d}"
+    X = int(round(XF * FPS))
+    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                            "-i", wav, "-map", "0:v", "-map", "1:a",
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p",
+                            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out],
+                           stdin=subprocess.PIPE)
+    tail = None
+    fs = W * H * 3
+    for k, n in enumerate(SEQ):
+        dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", os.path.join(BUILD, "parts", f"{tag(n)}.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                               stdout=subprocess.PIPE, bufsize=fs * 2)
+        nf = int(round(clipd[n] * FPS))
+        new_tail = []
+        last = None
+        for i in range(nf):
+            buf = dec.stdout.read(fs)
+            if len(buf) < fs:
+                buf = last
+            last = buf
+            if k > 0 and i < X:
+                A = Image.frombytes("RGB", (W, H), tail[min(i, len(tail) - 1)])
+                B = Image.frombytes("RGB", (W, H), buf)
+                enc.stdin.write(trans_frame(A, B, (i + 0.5) / X, TRANS[(k - 1) % len(TRANS)]).tobytes())
+            elif k < len(SEQ) - 1 and i >= nf - X:
+                new_tail.append(buf)
+            else:
+                enc.stdin.write(buf)
+        dec.stdout.close(); dec.wait()
+        tail = new_tail
+        print("  assembled", n, flush=True)
+    enc.stdin.close(); enc.wait()
 
 
 if __name__ == "__main__":
