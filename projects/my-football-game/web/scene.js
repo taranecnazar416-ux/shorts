@@ -267,18 +267,20 @@ function makePlayer(team, i, detailed) {
   const jaw = add(head, new THREE.SphereGeometry(0.075, 16, 12), skin, 0, 0.045, 0.03); jaw.scale.set(1.05, 0.9, 1.0);
   for (const s of [-1, 1]) {
     const ear = add(head, new THREE.SphereGeometry(0.025, 8, 6), skin, s * 0.1, 0.1, -0.005); ear.scale.set(0.5, 1, 0.8);
-    add(head, new THREE.SphereGeometry(0.012, 8, 6), Mt(0x111111, 0.2), s * 0.037, 0.125, 0.095);
-    const brow = add(head, new THREE.BoxGeometry(0.04, 0.008, 0.01), hairM, s * 0.038, 0.15, 0.1); brow.rotation.z = s * -0.12;
+    const eyeW = add(head, new THREE.SphereGeometry(0.017, 10, 8), Mt(0xf4f1ea, 0.3), s * 0.037, 0.122, 0.098); eyeW.scale.set(1, 0.7, 0.5);
+    add(head, new THREE.SphereGeometry(0.009, 8, 6), Mt(0x1a120c, 0.2), s * 0.037, 0.122, 0.106);
+    const brow = add(head, new THREE.BoxGeometry(0.04, 0.009, 0.012), hairM, s * 0.038, 0.148, 0.104); brow.rotation.z = s * -0.12;
   }
+  const mouth = add(head, new THREE.SphereGeometry(0.02, 12, 8), Mt(0x4a1c1a, 0.5), 0, 0.052, 0.098); mouth.scale.set(1.3, 0.7, 0.4);
   const nose = add(head, new THREE.ConeGeometry(0.016, 0.045, 8), skin, 0, 0.1, 0.11); nose.rotation.x = Math.PI / 2;
   const style = Math.floor(r() * 5);
-  if (style === 0) { const h = add(head, new THREE.SphereGeometry(0.118, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairM, 0, 0.115, -0.006); h.scale.set(0.95, 1.12, 1.03); }
-  else if (style === 1) { const h = add(head, new THREE.SphereGeometry(0.113, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), hairM, 0, 0.12, -0.002); h.scale.set(0.95, 1.1, 1.02); }
-  else if (style === 2) { const h = add(head, new THREE.IcosahedronGeometry(0.15, 2), hairM, 0, 0.17, -0.02); h.scale.set(1.0, 0.85, 1.0); }
+  if (style === 0) { const h = add(head, new THREE.SphereGeometry(0.118, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairM, 0, 0.115, -0.006); h.scale.set(0.95, 1.12, 1.03); h.rotation.x = -0.55; }
+  else if (style === 1) { const h = add(head, new THREE.SphereGeometry(0.113, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), hairM, 0, 0.12, -0.002); h.scale.set(0.95, 1.1, 1.02); h.rotation.x = -0.5; }
+  else if (style === 2) { const h = add(head, new THREE.IcosahedronGeometry(0.15, 2), hairM, 0, 0.19, -0.035); h.scale.set(1.0, 0.8, 0.95); }
   else if (style === 3) {
-    const h = add(head, new THREE.SphereGeometry(0.118, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), hairM, 0, 0.115, -0.006); h.scale.set(0.95, 1.12, 1.03);
+    const h = add(head, new THREE.SphereGeometry(0.118, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), hairM, 0, 0.115, -0.006); h.scale.set(0.95, 1.12, 1.03); h.rotation.x = -0.55;
     const q = add(head, new THREE.BoxGeometry(0.12, 0.05, 0.09), hairM, 0, 0.23, 0.04); q.rotation.x = -0.35;
-  } else { const h = add(head, new THREE.SphereGeometry(0.115, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.35), hairM, 0, 0.125, -0.01); h.scale.set(0.95, 1.1, 1.0); }
+  } else { const h = add(head, new THREE.SphereGeometry(0.115, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.35), hairM, 0, 0.125, -0.01); h.scale.set(0.95, 1.1, 1.0); h.rotation.x = -0.4; }
   if (gk) { const cap = add(head, new THREE.SphereGeometry(0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.3), hairM, 0, 0.13, -0.01); }
   // arms
   const arms = [];
