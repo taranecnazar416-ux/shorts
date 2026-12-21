@@ -41,13 +41,15 @@ OV[1] = ov1
 
 # ======================================================================== P2 promises
 b2 = L(2, 2) - 0.12
-SC[2] = [B(0, b2, lambda t: stage(t)), R(b2, DUR[2], "sunset", CAST22, lambda t: drone(t, DUR[2] - b2, 0.5, 0.95, smoke=1, hype=0.8))]
+SC[2] = [V(0, W_(2, 0, 'online') - 0.35, O('12_pro_tv'), 0.4), B(W_(2, 0, 'online') - 0.35, b2, lambda t: stage(t)), R(b2, DUR[2], "sunset", CAST22, lambda t: drone(t, DUR[2] - b2, 0.5, 0.95, smoke=1, hype=0.8))]
 
 
 def ov2(img, t, scr, once):
     ts = [W_(2, 0, "online"), W_(2, 0, "career"), W_(2, 0, "and")]; e = b2
     if t < b2:
-        title(img, t, 0.5, "3 PROMISES", 120, 110, GOLD, e - 0.5); once(0.5, "swoosh")
+        if t < ts[0] - 0.35:
+            title(img, t, 0.3, "LAST TIME...", 150, 120, WHITE, ts[0]); once(0.3, "swoosh"); return img
+        title(img, t, ts[0] - 0.3, "3 PROMISES", 120, 110, GOLD, e); once(ts[0] - 0.35, "whip")
         for j in range(3):
             once(ts[j], "stamp")
             if t >= ts[j] - 0.12:
@@ -409,10 +411,10 @@ def ov8(img, t, scr, once):
                 x, y = 290 + (g % 4) * 450, 290 + (g // 4) * 320; d.text((x + 80, y - 82), f"GROUP {'ABCDEFGH'[g]}", font=font(28, "t"), fill=CYAN, anchor="mm")
         return img
     if t < gs8:
-        once(tr8, "sparkle"); title(img, t, W_(8, 1, "designed") - 0.1, "DESIGNED BY CLAUDE", 830, 100, WHITE, 3); ic = claude_icon(120, t * 60); paste_c(img, ic, W / 2, 660) if t > W_(8, 1, "designed") else None; return img
+        once(tr8, "sparkle"); title(img, t, W_(8, 1, "designed") - 0.1, "DESIGNED BY CLAUDE", 830, 100, WHITE, 3); ic = claude_icon(120, t * 60); paste_c(img, ic, W / 2 - 660, 830) if t > W_(8, 1, "designed") else None; return img
     if t < qf8:
         once(gs8, "swoosh"); paste_c(img, text_img("GROUP STAGE", 92, GOLD), W / 2, 120)
-        for j, (nm, a, b) in enumerate((("JAPAN", 3, 0), ("PERU", 4, 1), ("SWEDEN", 2, 0))):
+        for j, (nm, a, b) in enumerate((("GABON", 3, 0), ("UKRAINE", 4, 1), ("NETHERLANDS", 2, 0))):
             t0 = gs8 + 0.12 + j * 0.27; once(t0, "pop"); x = W / 2 + (1 - ease_back((t - t0) / 0.25)) * 900
             if t > t0:
                 im = Image.new("RGBA", (1100, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.polygon([(36, 0), (1100, 0), (1064, 160), (0, 160)], fill=(8, 14, 40, 235)); im.paste(_flag("PIXELIA"), (90, 30)); im.paste(_flag(nm), (850, 30)); d.text((550, 82), f"{a} - {b}", font=font(96, "t"), fill=LIME, anchor="mm"); paste_c(img, im, x, 320 + j * 200)
@@ -538,6 +540,9 @@ def ov12(img, t, scr, once):
         for j, (nm, ic, col) in enumerate((("STREET FOOTBALL", "street", (232, 96, 30)), ("BUILD A STADIUM", "build", (22, 104, 232)), ("MANAGER MODE", "board", (30, 160, 96)))):
             once(o12[j], "stamp")
             if t < o12[j]:
+                k_ = ease_back((t - 0.5 - j * 0.1) / 0.3)
+                if k_ > 0:
+                    gh = Image.new("RGBA", (470, 490), (0, 0, 0, 0)); d_ = ImageDraw.Draw(gh); d_.rounded_rectangle([4, 4, 466, 486], 34, fill=(255, 255, 255, 22), outline=(255, 255, 255, 120), width=5); d_.text((235, 240), "?", font=font(200, "t"), fill=(255, 255, 255, 150), anchor="mm"); paste_c(img, gh, W / 2 + (j - 1) * 560, 450, k_)
                 continue
             im = Image.new("RGBA", (500, 520), (0, 0, 0, 0)); d = ImageDraw.Draw(im); on = pick == j; d.rounded_rectangle([8, 8, 492, 512], 34, fill=shade_col(col, 1.2 if on else 0.85) + (255,), outline=(GOLD if on else WHITE) + (255,), width=12 if on else 7); im.alpha_composite(ico(ic, 230), (135, 80)); d.text((250, 395), nm, font=font(42, "t"), fill=WHITE, anchor="mm"); d.text((250, 455), f"OPTION {j + 1}", font=font(30, "t"), fill=GOLD, anchor="mm")
             paste_c(img, im, W / 2 + (j - 1) * 560, 470, ease_back((t - o12[j]) / 0.25) * (1.05 if on else 1))
