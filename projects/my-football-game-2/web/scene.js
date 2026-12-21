@@ -11,11 +11,11 @@ const rng = s => { s >>>= 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0
 const X = x => x - PW / 2, Z = y => y - PH / 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); document.body.append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, W / H, .15, 900);
-let ST, sun, ball, marker, cast = [], blobs = [], blades, snow, conf, trophy, dayl, CFG, nets = [];
+let ST, sun, fill, ball, marker, cast = [], blobs = [], blades, snow, conf, trophy, dayl, CFG, nets = [];
 const LOOK = {
   day: { hdr: 'kloofendal_48d_partly_cloudy_puresky', env: .75, bg: .9, sun: 0xfff0d8, si: 3.4, off: [-38, 62, 44], hemi: .25, exp: .82, fog: 0xb9d3ec, crowd: [.95, .93, .9], sat: 1.12, tint: [1.0, 1.0, .98] },
   sunset: { hdr: 'belfast_sunset_puresky', env: .62, bg: .85, sun: 0xffa45c, si: 2.9, off: [-70, 30, 26], hemi: .28, exp: .95, fog: 0xd99a78, crowd: [.9, .66, .52], sat: 1.14, tint: [1.05, .98, .94] },
-  night: { hdr: 'dikhololo_night', env: .22, bg: .35, sun: 0xf4f6ff, si: 2.7, off: [-14, 70, 30], hemi: .3, exp: .95, fog: 0x0a0f1e, crowd: [.27, .29, .38], sat: 1.14, tint: [.98, 1.0, 1.05] },
+  night: { hdr: 'dikhololo_night', env: .22, bg: .35, sun: 0xf4f6ff, si: 2.6, off: [-14, 70, 30], hemi: .3, exp: .88, fog: 0x0a0f1e, crowd: [.27, .29, .38], sat: 1.14, tint: [.98, 1.0, 1.05] },
   snow: { hdr: 'kloofendal_overcast_puresky', env: .95, bg: .75, sun: 0xeaf0ff, si: 1.5, off: [-30, 70, 40], hemi: .4, exp: .8, fog: 0xc4ceda, crowd: [.72, .75, .8], sat: .98, tint: [.97, 1.0, 1.04] },
 };
 // ------------------------------------------------------------------ pitch
@@ -44,7 +44,7 @@ function pitch(style, grass, nor, snowT) {
 }
 // 3D grass blades in a patch around the point of interest (low cameras only)
 function grassBlades(style) {
-  const N = 42000, S = 9, g = new THREE.InstancedBufferGeometry(), r = rng(4); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, 0, 1, 0], 3)); const a = new Float32Array(N * 4); for (let i = 0; i < N; i++) a.set([r() * S, r() * S, r() * 6.283, .5 + r() * .7], i * 4); g.setAttribute('ig', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = N;
+  const N = 64000, S = 8, g = new THREE.InstancedBufferGeometry(), r = rng(4); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, 0, 1, 0], 3)); const a = new Float32Array(N * 4); for (let i = 0; i < N; i++) a.set([r() * S, r() * S, r() * 6.283, .5 + r() * .7], i * 4); g.setAttribute('ig', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = N;
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Vector2() }, t: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) }, S: { value: S } },
     vertexShader: `attribute vec4 ig; uniform vec2 c; uniform float t, S; varying vec3 col; void main(){ vec2 q = ig.xy + floor((c - ig.xy)/S + .5)*S; float e = 1.0 - smoothstep(S*.36, S*.5, distance(q, c)); float h = .032*ig.w*e; vec3 p = vec3(cos(ig.z),0.0,sin(ig.z))*position.x*.007; p.y = position.y*h; p.xz += position.y*h*.55*vec2(cos(ig.z*3.0), sin(ig.z*5.0)) + position.y*.004*sin(t*2.0+q.x*3.0);
       float st = step(.5, fract((q.x+52.5)/(105.0/9.0))); col = mix(vec3(.024,.078,.013), vec3(.070,.195,.036), position.y)*mix(1.18,.78,st)*(.75+.5*fract(ig.z*3.7)); gl_Position = projectionMatrix*viewMatrix*vec4(q.x+p.x, p.y+.002, q.y+p.z, 1.0); }`,
@@ -89,10 +89,11 @@ function post() {
   const T = () => ({ value: null }); Q.down = M('uniform sampler2D s; uniform vec2 px; varying vec2 u; void main(){ gl_FragColor = min(vec4(12.0), .25*(texture2D(s,u+px*vec2(-.5,-.5))+texture2D(s,u+px*vec2(.5,-.5))+texture2D(s,u+px*vec2(-.5,.5))+texture2D(s,u+px*vec2(.5,.5)))); }', { s: T(), px: { value: new THREE.Vector2() } });
   Q.blur = M('uniform sampler2D s; uniform vec2 d; varying vec2 u; void main(){ vec4 c = texture2D(s,u)*.196; c += (texture2D(s,u+d*1.41)+texture2D(s,u-d*1.41))*.297; c += (texture2D(s,u+d*3.29)+texture2D(s,u-d*3.29))*.0945; c += (texture2D(s,u+d*5.2)+texture2D(s,u-d*5.2))*.0105; gl_FragColor = c; }', { s: T(), d: { value: new THREE.Vector2() } });
   Q.bright = M('uniform sampler2D s; uniform float th; varying vec2 u; void main(){ vec3 c = texture2D(s,u).rgb; float l = max(c.r,max(c.g,c.b)); gl_FragColor = vec4(c*smoothstep(th, th+.8, l), 1.0); }', { s: T(), th: { value: 1.2 } });
+  Q.wt = M('uniform sampler2D s, dz; uniform float fd, fa; varying vec2 u; void main(){ float z = .15*900.0/(900.0 - texture2D(dz,u).x*899.85), k = smoothstep(0.0,.7,clamp(abs(z-fd)/max(z,.1)*fa - .08, 0.0, 1.0)) + .002; gl_FragColor = vec4(texture2D(s,u).rgb*k, k); }', { s: T(), dz: T(), fd: { value: 10 }, fa: { value: 0 } });   // sharp things must not bleed into the blur
   Q.fin = M(`uniform sampler2D s, dz, bl, gl; uniform float near, far, fd, fa, ex, sat, vig, bloom, time, fade; uniform vec3 tint; varying vec2 u;
     float lz(float z){ return near*far/(far - z*(far-near)); }
     vec3 aces(vec3 x){ const mat3 A = mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777), B = mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x = A*x; x = (x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081); return clamp(B*x, 0.0, 1.0); }
-    void main(){ vec3 c = texture2D(s,u).rgb; float z = lz(texture2D(dz,u).x); if (fa > 0.0) { float k = clamp(abs(z-fd)/max(z,.1)*fa - .08, 0.0, 1.0); vec3 b = texture2D(bl,u).rgb; c = mix(c, b, smoothstep(0.0,.7,k)); }
+    void main(){ vec3 c = texture2D(s,u).rgb; float z = lz(texture2D(dz,u).x); if (fa > 0.0) { float k = clamp(abs(z-fd)/max(z,.1)*fa - .08, 0.0, 1.0); vec4 bb = texture2D(bl,u); vec3 b = bb.rgb/max(bb.a,.0001); c = mix(c, b, smoothstep(0.0,.7,k)); }
       c += texture2D(gl,u).rgb*bloom; c = aces(c*ex*tint*1.5); float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, sat); vec2 d = u-.5; c *= 1.0 - vig*dot(d,d)*1.25; c = mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4))-.055, step(.0031308, c)); 
       c += (fract(sin(dot(u*vec2(1920.,1080.)+time*60.0, vec2(12.9898,78.233)))*43758.5)-.5)*.012; gl_FragColor = vec4(c, 1.0); }`, { s: T(), dz: T(), bl: T(), gl: T(), near: { value: .15 }, far: { value: 900 }, fd: { value: 10 }, fa: { value: 0 }, ex: { value: 1 }, sat: { value: 1.1 }, vig: { value: .55 }, bloom: { value: .5 }, time: { value: 0 }, fade: { value: 0 }, tint: { value: new THREE.Vector3(1, 1, 1) } });
 }
@@ -100,9 +101,9 @@ function pass(m, to) { tri.material = m; renderer.setRenderTarget(to); renderer.
 function draw(s) {
   const L = LOOK[CFG.style], F = Q.fin.uniforms; renderer.setRenderTarget(RT); renderer.render(scene, camera); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
   const dn = (a, b, w, h) => { Q.down.uniforms.s.value = a.texture; Q.down.uniforms.px.value.set(1 / w, 1 / h); pass(Q.down, b); }, bl = (a, b, w, h) => { const U = Q.blur.uniforms; U.s.value = a.texture; U.d.value.set(1 / w, 0); pass(Q.blur, b); U.s.value = b.texture; U.d.value.set(0, 1 / h); pass(Q.blur, a); };
-  dn(RT, Q.h1, W, H); dn(Q.h1, Q.a, W / 2, H / 2); Q.bright.uniforms.s.value = Q.a.texture; Q.bright.uniforms.th.value = CFG.style === 'night' ? 1.0 : 1.7; pass(Q.bright, Q.c); bl(Q.c, Q.d, W / 8, H / 8); bl(Q.c, Q.d, W / 16, H / 16);
-  const fa = s.dof ? s.dof[1] : 0; if (fa) { bl(Q.a, Q.b, W / 4, H / 4); if (fa > .8) bl(Q.a, Q.b, W / 6, H / 6); }
-  F.s.value = RT.texture; F.dz.value = RT.depthTexture; F.bl.value = Q.a.texture; F.gl.value = Q.c.texture; F.fd.value = s.dof ? s.dof[0] : 10; F.fa.value = fa; F.ex.value = L.exp * (s.ex || 1); F.sat.value = L.sat; F.tint.value.set(...L.tint); F.time.value = s.t % 7; F.bloom.value = CFG.style === 'night' ? .55 : .3; pass(Q.fin, null); renderer.shadowMap.autoUpdate = sh;
+  dn(RT, Q.h1, W, H); dn(Q.h1, Q.a, W / 2, H / 2); Q.bright.uniforms.s.value = Q.a.texture; Q.bright.uniforms.th.value = CFG.style === 'night' ? 1.5 : 1.7; pass(Q.bright, Q.c); bl(Q.c, Q.d, W / 8, H / 8); bl(Q.c, Q.d, W / 16, H / 16);
+  const fa = s.dof ? s.dof[1] : 0; if (fa) { const w = Q.wt.uniforms; w.s.value = Q.a.texture; w.dz.value = RT.depthTexture; w.fd.value = s.dof[0]; w.fa.value = fa; pass(Q.wt, Q.b); bl(Q.b, Q.a, W / 4, H / 4); if (fa > .8) bl(Q.b, Q.a, W / 6, H / 6); }
+  F.s.value = RT.texture; F.dz.value = RT.depthTexture; F.bl.value = Q.b.texture; F.gl.value = Q.c.texture; F.fd.value = s.dof ? s.dof[0] : 10; F.fa.value = fa; F.ex.value = L.exp * (s.ex || 1); F.sat.value = L.sat; F.tint.value.set(...L.tint); F.time.value = s.t % 7; F.bloom.value = CFG.style === 'night' ? .42 : .3; pass(Q.fin, null); renderer.shadowMap.autoUpdate = sh;
 }
 // ------------------------------------------------------------------ setup
 window.setup = async cfg => {
@@ -112,7 +113,7 @@ window.setup = async cfg => {
   scene.add(pitch(cfg.style, await T('grass_diff.jpg', 1), await T('grass_nor.jpg'), await T('snow_diff.jpg', 1)));
   const gc = new THREE.Mesh(new THREE.PlaneGeometry(200, 160), new THREE.MeshStandardMaterial({ color: cfg.style === 'snow' ? 0xb8c0c8 : 0x20303a, roughness: .9 })); gc.rotation.x = -Math.PI / 2; gc.position.y = -.03; gc.receiveShadow = true; scene.add(gc); scene.add(goal(0), goal(1));
   ST = buildStadium(cfg.style, cfg.dim); ST.crowd.uniforms.map.value = await T('crowd.png'); ST.crowd.uniforms.map.value.wrapS = THREE.ClampToEdgeWrapping; ST.light(new THREE.Color(...L.crowd)); scene.add(ST.group);
-  scene.add(new THREE.HemisphereLight(cfg.style === 'night' ? 0xb4c6ff : 0xdfeaff, cfg.style === 'night' ? 0x1c3a1c : 0x3a5a2a, L.hemi * 3)); sun = new THREE.DirectionalLight(L.sun, L.si); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0002; sun.shadow.normalBias = .02; sun.shadow.radius = 3; scene.add(sun, sun.target);
+  scene.add(new THREE.HemisphereLight(cfg.style === 'night' ? 0xb4c6ff : 0xdfeaff, cfg.style === 'night' ? 0x1c3a1c : 0x3a5a2a, L.hemi * 3)); sun = new THREE.DirectionalLight(L.sun, L.si); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0002; sun.shadow.normalBias = .02; sun.shadow.radius = 3; scene.add(sun, sun.target); fill = new THREE.DirectionalLight(0xfff1e2, { day: .35, sunset: .55, night: 1.35, snow: .3 }[cfg.style]); scene.add(fill, fill.target);
   if (cfg.style === 'night') for (const [x, z] of [[60, -50], [-60, -50], [60, 50]]) { const l = new THREE.DirectionalLight(0xe8eeff, .75); l.position.set(x, 38, z); scene.add(l); }
   blades = grassBlades(); blades.material.uniforms.light.value.setRGB(...{ day: [2.1, 2.05, 1.7], sunset: [2.2, 1.5, 1.0], night: [1.55, 1.65, 1.6], snow: [1.2, 1.3, 1.35] }[cfg.style]); if (cfg.style !== 'snow') scene.add(blades);
   // players: far and close-up versions share the code but not the mesh
@@ -132,6 +133,7 @@ window.renderFrame = s => {
   const c = s.cam; camera.position.set(X(c.p[0]), c.p[1], Z(c.p[2])); camera.up.set(0, 1, 0); camera.lookAt(X(c.l[0]), c.l[1], Z(c.l[2])); if (c.roll) camera.rotateZ(c.roll * Math.PI / 180); camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
   const tx = clamp(X(c.l[0]), -PW / 2, PW / 2), tz = clamp(Z(c.l[2]), -PH / 2, PH / 2 + 8), dist = Math.hypot(camera.position.x - tx, camera.position.y, camera.position.z - tz), half = clamp(dist * .62 * Math.tan(c.fov * Math.PI / 360) * 3, 4.5, 62), L = LOOK[CFG.style];
   sun.target.position.set(tx, 0, tz); sun.position.set(tx + L.off[0], L.off[1], tz + L.off[2]); Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 5, far: 170 }); sun.shadow.camera.updateProjectionMatrix();
+  v.set(-2.2, 2.6, 0).applyQuaternion(camera.quaternion).add(camera.position); fill.position.copy(v); fill.target.position.set(X(c.l[0]), c.l[1], Z(c.l[2]));
   const low = c.p[1] < 4.5; blades.visible = low; if (low) { v.set(X(c.l[0]) - camera.position.x, 0, Z(c.l[2]) - camera.position.z); const D = v.length(), f = Math.min(D, 4.2); v.normalize(); blades.material.uniforms.c.value.set(camera.position.x + v.x * f, camera.position.z + v.z * f); blades.material.uniforms.t.value = s.t; }
   const scr = { a: {}, b: null }; cast.forEach((p, i) => { p.root.visible = false; blobs[i].visible = false; });
   let lift = null;

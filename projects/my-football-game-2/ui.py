@@ -1,5 +1,4 @@
-"""2D overlay style for the BLOCKLANDS video: chunky extruded titles, block buttons, captions,
-Claude prompt cards (light theme), game HUD (hearts, hotbar, boss bar), item icons."""
+"""2D overlay helpers: slanted TV-style titles, buttons, Claude prompt cards, transitions."""
 import math, os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -7,13 +6,13 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H = 1920, 1080
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 FONTS = {
-    "t": os.path.join(ROOT, "tools", "assets", "LuckiestGuy-Regular.ttf"),
-    "c": os.path.join(ROOT, "tools", "assets", "LilitaOne-Regular.ttf"),
+    "t": os.path.join(ROOT, "tools", "assets", "InterDisplay-Black.otf"),
+    "c": os.path.join(ROOT, "tools", "assets", "InterDisplay-Black.otf"),
     "b": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
     "reg": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
     "mono": "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Medium.ttf",
 }
-WHITE, INK = (255, 255, 255), (28, 22, 48)
+WHITE, INK = (255, 255, 255), (8, 14, 40)
 LIME, SKY, GOLD, RED, PURP, ORG = (130, 230, 80), (90, 195, 255), (255, 206, 52), (244, 72, 72), (176, 110, 255), (217, 119, 87)
 CREAM = (250, 249, 245)
 
@@ -29,8 +28,8 @@ def font(size, kind="t"):
 
 def text_img(text, size, fill=WHITE, stroke=None, sfill=INK, kind="t", depth=None):
     """Chunky title text: thick outline + a solid extrusion down-right (toy-block look)."""
-    stroke = int(size * 0.07) if stroke is None else stroke
-    depth = int(size * 0.075) if depth is None else depth
+    stroke = int(size * 0.05) if stroke is None else stroke
+    depth = int(size * 0.05) if depth is None else depth
     k = (text, size, fill, stroke, sfill, kind, depth)
     if k not in _tc:
         f = font(size, kind)
@@ -41,7 +40,9 @@ def text_img(text, size, fill=WHITE, stroke=None, sfill=INK, kind="t", depth=Non
         for j in range(depth, 0, -1):
             d.text((pad - l + j, pad - t + j), text, font=f, fill=sfill, stroke_width=stroke, stroke_fill=sfill)
         d.text((pad - l, pad - t), text, font=f, fill=fill, stroke_width=stroke, stroke_fill=sfill)
-        _tc[k] = im
+        sh = 0.16                                   # slant everything like a TV sports graphic
+        w2 = im.width + int(im.height * sh)
+        _tc[k] = im.transform((w2, im.height), Image.AFFINE, (1, sh, -im.height * sh, 0, 1, 0), Image.BICUBIC)
     return _tc[k]
 
 
@@ -92,21 +93,16 @@ def shade_col(c, k):
 
 
 def button_img(text, col, size=54, icon=None, tcol=INK, kind="c", pad=48):
-    """Block-style button: flat top colour, darker 'side' below, light top edge."""
-    f = font(size, kind)
-    iw = int(size * 1.25) if icon is not None else 0
-    w = int(f.getlength(text)) + 2 * pad + iw
-    h = int(size * 1.75)
-    dep = max(8, size // 6)
-    im = Image.new("RGBA", (w, h + dep), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, dep, w - 1, h + dep - 1], 18, fill=shade_col(col, 0.62) + (255,))
-    d.rounded_rectangle([0, 0, w - 1, h - 1], 18, fill=col + (255,))
-    d.rounded_rectangle([6, 5, w - 7, h * 0.42], 14, fill=shade_col(col, 1.12) + (255,))
-    d.rounded_rectangle([0, 0, w - 1, h - 1], 18, outline=INK + (255,), width=4)
+    """Slanted TV plate with a bright edge."""
+    f = font(size, kind); iw = int(size * 1.25) if icon is not None else 0
+    w, h = int(f.getlength(text)) + 2 * pad + iw, int(size * 1.6); sl = int(h * 0.22)
+    k = 2; im = Image.new("RGBA", (w * k + sl * k, h * k), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    P = lambda x0, x1, y0, y1: [((x0 + sl * (1 - y0 / h)) * k, y0 * k), ((x1 + sl * (1 - y0 / h)) * k, y0 * k), ((x1 + sl * (1 - y1 / h)) * k, y1 * k), ((x0 + sl * (1 - y1 / h)) * k, y1 * k)]
+    d.polygon(P(0, w, 0, h), fill=INK + (235,)); d.polygon(P(4, w - 4, 4, h - 4), fill=col + (255,)); d.polygon(P(4, w - 4, 4, h * 0.45), fill=shade_col(col, 1.1) + (255,)); d.polygon(P(4, 16, 4, h - 4), fill=INK + (255,))
+    im = im.resize((w + sl, h), Image.LANCZOS); d = ImageDraw.Draw(im)
     if icon is not None:
-        im.alpha_composite(icon.resize((int(size * 1.05), int(size * 1.05)), Image.LANCZOS), (pad - 10, int(h / 2 - size * 0.52)))
-    d.text((pad + iw, h / 2 + 2), text, font=f, fill=tcol, anchor="lm")
+        im.alpha_composite(icon.resize((int(size * 1.05), int(size * 1.05)), Image.LANCZOS), (pad - 4 + sl // 2, int(h / 2 - size * 0.52)))
+    d.text((pad + iw + sl // 2 + 4, h / 2 + 1), text, font=f, fill=tcol, anchor="lm")
     return im
 
 
@@ -118,7 +114,7 @@ def tag(img, t, t0, text, cx, cy, col=WHITE, size=54, icon=None, dur=None, tcol=
     paste_c(img, button_img(text, col, size, ic, tcol), cx, cy, ease_back((t - t0) / 0.3), a)
 
 
-def stamp(img, t, t0, text, cx, cy, col=RED, size=68, rot=-7):
+def stamp(img, t, t0, text, cx, cy, col=RED, size=68, rot=-5):
     """Slammed label: coloured block with white text, drops in big and settles."""
     if t < t0:
         return
@@ -334,133 +330,6 @@ BLOCK_COLS = {"grass": ((120, 205, 80), (140, 92, 58)), "dirt": ((150, 100, 64),
               "log": ((182, 140, 86), (110, 75, 44)), "planks": ((200, 146, 88), (200, 146, 88)), "crystal": ((130, 240, 255), (120, 90, 220)),
               "torch": None, "sand": ((232, 214, 155), (232, 214, 155)), "leaves": ((70, 160, 60), (60, 140, 50))}
 _ic = {}
-
-
-def item_icon(kind, size=80):
-    k = (kind, size)
-    if k in _ic:
-        return _ic[k]
-    S = size * 4
-    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    if kind in BLOCK_COLS and BLOCK_COLS[kind]:
-        top, side = BLOCK_COLS[kind]
-        c, r = S / 2, S * 0.42
-        T = [(c, c - r), (c + r * 0.87, c - r / 2), (c, c), (c - r * 0.87, c - r / 2)]
-        Lf = [(c - r * 0.87, c - r / 2), (c, c), (c, c + r), (c - r * 0.87, c + r / 2)]
-        Rt = [(c, c), (c + r * 0.87, c - r / 2), (c + r * 0.87, c + r / 2), (c, c + r)]
-        d.polygon(Lf, fill=shade_col(side, 0.78)); d.polygon(Rt, fill=shade_col(side, 0.6)); d.polygon(T, fill=top)
-        if kind == "grass":
-            d.polygon([(c - r * 0.87, c - r / 2), (c, c), (c, c + r * 0.25), (c - r * 0.87, c - r * 0.25)], fill=shade_col(top, 0.85))
-            d.polygon([(c, c), (c + r * 0.87, c - r / 2), (c + r * 0.87, c - r * 0.25), (c, c + r * 0.25)], fill=shade_col(top, 0.7))
-        if kind == "crystal":
-            for (a, b) in ((0.45, 0.62), (0.58, 0.45), (0.38, 0.4)):
-                d.polygon([(S * a, S * b - 30), (S * a + 18, S * b), (S * a, S * b + 30), (S * a - 18, S * b)], fill=(230, 255, 255))
-        for poly in (T, Lf, Rt):
-            d.line(poly + [poly[0]], fill=INK, width=10, joint="curve")
-    elif kind in ("pick", "cpick", "sword", "stick", "torch"):
-        d.line([(S * 0.25, S * 0.8), (S * 0.68, S * 0.37)], fill=INK, width=int(S * 0.12))
-        d.line([(S * 0.25, S * 0.8), (S * 0.68, S * 0.37)], fill=(150, 100, 55), width=int(S * 0.07))
-        if kind in ("pick", "cpick"):
-            hc = (130, 240, 255) if kind == "cpick" else (200, 206, 215)
-            d.arc([S * 0.2, S * 0.12, S * 0.95, S * 0.85], 200, 330, fill=INK, width=int(S * 0.14))
-            d.arc([S * 0.2, S * 0.12, S * 0.95, S * 0.85], 202, 328, fill=hc, width=int(S * 0.09))
-        elif kind == "sword":
-            d.line([(S * 0.42, S * 0.6), (S * 0.85, S * 0.15)], fill=INK, width=int(S * 0.15))
-            d.line([(S * 0.42, S * 0.6), (S * 0.85, S * 0.15)], fill=(215, 222, 232), width=int(S * 0.09))
-            d.line([(S * 0.3, S * 0.5), (S * 0.52, S * 0.72)], fill=(255, 200, 50), width=int(S * 0.08))
-        elif kind == "torch":
-            d.ellipse([S * 0.58, S * 0.2, S * 0.8, S * 0.42], fill=(255, 200, 80), outline=INK, width=10)
-    elif kind == "heart":
-        pts = [(S * 0.5, S * 0.88)]
-        for a in range(0, 361, 6):
-            th = math.radians(a)
-            x = 16 * math.sin(th) ** 3
-            y = 13 * math.cos(th) - 5 * math.cos(2 * th) - 2 * math.cos(3 * th) - math.cos(4 * th)
-            pts.append((S / 2 + x * S / 38, S * 0.45 - y * S / 38))
-        d.polygon(pts, fill=(240, 60, 70), outline=INK, width=12)
-        d.ellipse([S * 0.27, S * 0.25, S * 0.4, S * 0.36], fill=(255, 170, 170))
-    elif kind == "heart_e":
-        im = item_icon("heart", size).copy().resize((S, S))
-        im.putalpha(im.getchannel("A").point(lambda v: int(v * 0.35)))
-        g = Image.new("RGBA", (S, S), (40, 30, 40, 0)); im = Image.blend(g, im, 1.0)
-    _ic[k] = im.resize((size, size), Image.LANCZOS)
-    return _ic[k]
-
-
-def hearts(img, n, maxn=10, t=0.0, x0=40, y0=36, blink=False):
-    for i in range(maxn):
-        full = i < n
-        if blink and full and i == n - 1 and int(t * 6) % 2:
-            full = False
-        ic = item_icon("heart" if full else "heart_e", 50)
-        img.paste(ic, (x0 + i * 52, y0), ic)
-
-
-HOTBAR = ["grass", "dirt", "stone", "planks", "log", "pick", "sword", "torch", "crystal"]
-
-
-HUD_ON = [False]                       # set when a hotbar was drawn this frame, so captions move above it
-
-
-def hotbar(img, sel, items=HOTBAR):
-    HUD_ON[0] = True
-    n = len(items)
-    w = n * 96 + 20
-    x0, y0 = W / 2 - w / 2, H - 140
-    if True:
-        overlay(img, lambda d: d.rounded_rectangle([x0, y0, x0 + w, y0 + 108], 20, fill=(20, 18, 36, 200), outline=(255, 255, 255, 120), width=3))
-    d = ImageDraw.Draw(img)
-    for i, it in enumerate(items):
-        x = x0 + 12 + i * 96
-        if i == sel:
-            d.rounded_rectangle([x - 4, y0 + 6, x + 92, y0 + 102], 16, outline=GOLD, width=6)
-        if it:
-            ic = item_icon(it, 74)
-            img.paste(ic, (int(x + 10), int(y0 + 17)), ic)
-
-
-def bossbar(img, frac, name="STONE TITAN", t=0.0, hit=-9, col=(230, 60, 60)):
-    w = 900
-    x0, y0 = W / 2 - w / 2, 70
-    paste_c(img, text_img(name, 46, WHITE, kind="t"), W / 2, 46)
-    flashing = 0 <= t - hit < 0.25
-    overlay(img, lambda d: (d.rounded_rectangle([x0 - 6, y0 - 6, x0 + w + 6, y0 + 42], 14, fill=INK + (235,)),
-                            d.rounded_rectangle([x0, y0, x0 + w * max(0, frac), y0 + 36], 10, fill=(255, 255, 255, 255) if flashing else col + (255,)),
-                            d.rounded_rectangle([x0, y0, x0 + w * max(0, frac), y0 + 12], 6, fill=(255, 255, 255, 70))))
-
-
-def logo_img():
-    """BLOCKLANDS wordmark: each letter on its own coloured toy block."""
-    if "logo" in _ic:
-        return _ic["logo"]
-    word = "BLOCKLANDS"
-    cols = [(110, 200, 70), (150, 100, 64), (90, 195, 255), (255, 200, 52), (176, 110, 255), (110, 200, 70), (244, 92, 72), (90, 195, 255), (255, 200, 52), (150, 100, 64)]
-    s = 150
-    im = Image.new("RGBA", (len(word) * (s + 6) + 40, s + 80), (0, 0, 0, 0))
-    for i, ch in enumerate(word):
-        b = Image.new("RGBA", (s + 20, s + 20), (0, 0, 0, 0))
-        d = ImageDraw.Draw(b)
-        d.rounded_rectangle([4, 16, s + 4, s + 16], 22, fill=shade_col(cols[i], 0.55))
-        d.rounded_rectangle([0, 0, s, s], 22, fill=cols[i], outline=INK, width=6)
-        d.rounded_rectangle([10, 8, s - 10, s * 0.4], 16, fill=shade_col(cols[i], 1.15))
-        d.text((s / 2, s / 2 + 8), ch, font=font(118, "t"), fill=WHITE, stroke_width=7, stroke_fill=INK, anchor="mm")
-        b = b.rotate((i % 3 - 1) * 5, Image.BICUBIC, expand=False)
-        im.alpha_composite(b, (20 + i * (s + 6), 30 + (i % 2) * 14))
-    _ic["logo"] = im
-    return im
-
-
-def mouse_icon(left_on, right_on, size=120):
-    im = Image.new("RGBA", (size, int(size * 1.4)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    w, h = size, size * 1.4
-    d.rounded_rectangle([4, 4, w - 4, h - 4], int(w * 0.45), fill=(245, 245, 250), outline=INK, width=6)
-    d.pieslice([4, 4, w - 4, w], 180, 270, fill=GOLD if left_on else (245, 245, 250))
-    d.pieslice([4, 4, w - 4, w], 270, 360, fill=GOLD if right_on else (245, 245, 250))
-    d.line([w / 2, 4, w / 2, w / 2], fill=INK, width=6); d.line([4, w / 2, w - 4, w / 2], fill=INK, width=6)
-    d.rounded_rectangle([4, 4, w - 4, h - 4], int(w * 0.45), outline=INK, width=6)
-    return im
 
 
 def thumbs_up(size=90, col=WHITE):

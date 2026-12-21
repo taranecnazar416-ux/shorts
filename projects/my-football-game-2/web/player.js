@@ -65,12 +65,12 @@ function shirtTex(k, S = 2048) {
     g.fillRect(0, H - 34, w, 14);                 // hem line
     // sleeves (lower half): cuff at the end
     g.fillStyle = hex(k.base); g.fillRect(0, H, w, H); 
-    g.fillStyle = hex(k.trim); g.fillRect(0, H + H * .885, w, H * .075);
+    g.fillStyle = hex(k.trim); g.fillRect(0, H + H * .415, w, H * .06);
   });
 }
 const eyeTex = c => canvasTex(256, 256, (g, w) => {
-  g.fillStyle = '#e9e4de'; g.fillRect(0, 0, w, w); const m = w / 2; const G = g.createRadialGradient(m, m, 4, m, m, 40); G.addColorStop(0, '#050403'); G.addColorStop(.42, '#050403'); G.addColorStop(.46, c); G.addColorStop(.85, c); G.addColorStop(1, '#140d08');
-  g.fillStyle = G; g.beginPath(); g.arc(m, m, 40, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(m + 13, m - 15, 7, 0, 7); g.fill();
+  g.fillStyle = '#a8a29b'; g.fillRect(0, 0, w, w); const m = w / 2; const G = g.createRadialGradient(m, m, 4, m, m, 40); G.addColorStop(0, '#050403'); G.addColorStop(.42, '#050403'); G.addColorStop(.46, c); G.addColorStop(.85, c); G.addColorStop(1, '#140d08');
+  g.fillStyle = G; g.beginPath(); g.arc(m, m, 40, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(m + 13, m - 15, 7, 0, 7); g.fill();
 });
 const bootTex = (c, a) => canvasTex(256, 128, (g, w, h) => {
   g.fillStyle = hex(c); g.fillRect(0, 0, w, h); g.fillStyle = hex(a); g.fillRect(0, h * .84, w, h * .16);
@@ -113,7 +113,7 @@ function hairMesh(style, color, layers) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
     const h = RIG.bones.find(b => b.name === 'head').pos; g.translate(-h[0], -h[1], -h[2]); return g;
   });
-  const m = new THREE.MeshStandardMaterial({ color, map: strands(S.curl, 1), alphaMap: strands(S.curl), alphaTest: .5, vertexColors: true, roughness: .62, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ color, map: strands(S.curl, 1), alphaMap: strands(S.curl), alphaTest: .5, vertexColors: true, roughness: .95, envMapIntensity: .5, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh;
 }
 // ------------------------------------------------------------------ player

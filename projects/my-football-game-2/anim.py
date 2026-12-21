@@ -155,8 +155,8 @@ class TvCam:
         self.l, self.f, self.h, self.b = None, fov, h, back
 
     def __call__(self, ball, dt=1 / 30, zoom=1.0):
-        x, y = cl(ball[0], 20, PW - 16), cl(ball[1], 16, PH - 18)
+        x, y = cl(ball[0] + 2.5, 20, PW - 9), cl(ball[1], 16, PH - 18)
         t = np.array([x, y, self.f / zoom])
-        self.l = t if self.l is None else self.l + (t - self.l) * (1 - math.exp(-dt * 2.6))
+        self.l = t if self.l is None else self.l + (t - self.l) * (1 - math.exp(-dt * 3.6))
         x, y, f = self.l
         return cam([x * 0.86 + PW * 0.07, self.h, PH + self.b], [x, 0.5, y + 0.5], f)

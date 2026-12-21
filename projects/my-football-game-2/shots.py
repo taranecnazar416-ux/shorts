@@ -1,6 +1,7 @@
 """All 3D shots of the video. Each shot is a function t -> frame state (t = seconds since the shot starts, always called in order)."""
 import math, random
 from anim import *
+from game import FORM
 
 BOOTS = [0x15161a, 0xf2f2f2, 0xff5a1f, 0x19d3ff, 0xd6ff3a, 0xff3d8b]
 K_PIX = dict(base=0x1f5fe8, second=0x35c8ff, trim=0xffffff, shorts=0xf6f6f6, socks=0x1f5fe8, pattern="pixel", word="PIXELIA")
@@ -33,7 +34,8 @@ TRIO = [VOLTA, DUBOIS, MURO, PEET, man(0, 2), man(1, 4), man(0, 7), man(1, 9)]  
 SIM_T = {}
 
 
-def st(t, c, a, b=None, **k):
+def st(t, c, a, b=None, _k=None, **k):
+    k.update(_k or {})
     d = dict(t=round(t + k.pop("t0", 3.0), 3), cam=c, a=a, b=b, u=-1, hype=0.4, scr=dict(s=[0, 0], time="12'"))
     d.update(k)
     return d
@@ -52,7 +54,7 @@ def hero_run(t, dur=2.0, x0=58, y=33, v=6.6, **k):
     a = [[0, x, y, 0, v, ph, None, 0, 1], [1, x - 2.6, y + 1.5, -0.05, v * 1.02, ph + 0.4, None, 0, 1], [5, x - 4.6, y - 2.0, 0.05, v, ph + 0.7, None, 0, 1], [6, x - 7, y + 4.4, 0, v, ph + .2, None, 0, 1]]
     u = t / dur
     c = shaky(cam([x + lerp(5.4, 3.5, ss(u)), lerp(0.55, 1.35, ss(u)), y + lerp(2.6, 1.0, ss(u))], [x + 0.1, lerp(0.95, 1.4, ss(u)), y + 0.05], lerp(40, 30, u), lerp(-4, 2, u)), t, 0.008)
-    return st(t, c, a, dribble(x, y, 0, ph, v), dof=[lerp(5.8, 3.6, ss(u)), 0.6], hype=0.7, **k)
+    return st(t, c, a, dribble(x, y, 0, ph, v), dof=[lerp(5.8, 3.6, ss(u)), 0.6], hype=0.7, _k=k)
 
 
 def duel(t, dur=1.6, x0=60, y=36, v=6.8, **k):
@@ -60,7 +62,7 @@ def duel(t, dur=1.6, x0=60, y=36, v=6.8, **k):
     x = x0 + v * t; ph = v * t / stride(v)
     a = [[0, x, y, 0.02, v, ph, None, 0, 1], [1, x - 0.7, y - 0.95, 0.03, v, ph + 0.45, None, 0, 1]]
     c = shaky(cam([x + 1.4, 0.8, y + 6.0 - 0.8 * t], [x + 0.2, 1.0, y], 30), t)
-    return st(t, c, a, dribble(x, y, 0, ph, v), dof=[5.8, 0.5], hype=0.6, **k)
+    return st(t, c, a, dribble(x, y, 0, ph, v), dof=[5.8, 0.5], hype=0.6, _k=k)
 
 
 def portraits(t, dur, slots, z=36, gap=1.25, **k):
@@ -68,20 +70,20 @@ def portraits(t, dur, slots, z=36, gap=1.25, **k):
     a = [[s, 52.5 + (j - (len(slots) - 1) / 2) * gap, z - (j % 2) * 0.45, PI / 2 + (0.10 if j % 2 else -0.10), 0, 0, "crossed" if j % 3 == 1 else None, 0.4 + 0.3 * math.sin(t), 1] for j, s in enumerate(slots)]
     w = (len(slots) - 1) / 2 * gap
     x = 52.5 + lerp(-w, w, cl(t / dur))
-    return st(t, cam([x + 0.35, 1.68, z + 2.5], [x, 1.62, z - 0.2], 27), a, dof=[2.6, 0.75], **k)
+    return st(t, cam([x + 0.35, 1.68, z + 2.5], [x, 1.62, z - 0.2], 27), a, dof=[2.6, 0.75], _k=k)
 
 
 def trophy_spin(t, dur, z=44, **k):
     u = t / dur
     a = 0.9 + 0.5 * u
     r = lerp(2.0, 1.25, ss(u))
-    return st(t, cam([52.5 + r * math.cos(a), lerp(1.0, 1.35, u), z + r * math.sin(a)], [52.5, 1.24, z], 27, lerp(-3, 1, u)), [], trophy=dict(p=[52.5, 1.0, z], r=t * 1.3, s=1.25), dof=[r, 0.7], **k)
+    return st(t, cam([52.5 + r * math.cos(a), lerp(1.0, 1.35, u), z + r * math.sin(a)], [52.5, 1.24, z], 27, lerp(-3, 1, u)), [], trophy=dict(p=[52.5, 1.0, z], r=t * 1.3, s=1.25), dof=[r, 0.7], _k=k)
 
 
 def kit_show(t, dur, slot=0, z=40, act="crossed", r0=3.6, r1=2.7, smoke=1, **k):
     u = cl(t / dur)
     r = lerp(r0, r1, ss(u)); an = PI / 2 + lerp(0.5, -0.25, u)
-    return st(t, orbit(52.5, z, r, lerp(1.0, 1.55, u), an, lerp(1.15, 1.42, u), 30), [[slot, 52.5, z, PI / 2, 0, 0, act, cl(t / 1.1), 1]], smoke=smoke, dof=[r, 0.6], **k)
+    return st(t, orbit(52.5, z, r, lerp(1.0, 1.55, u), an, lerp(1.15, 1.42, u), 30), [[slot, 52.5, z, PI / 2, 0, 0, act, cl(t / 1.1), 1]], smoke=smoke, dof=[r, 0.6], _k=k)
 
 
 # ------------------------------------------------------------------ penalties
@@ -128,7 +130,7 @@ def pen(t, team=0, gy=36.6, gz=1.0, result="goal", view="behind", tk=1.45, right
         c = cam([97.6, 0.5, 34.9], [92.4, 1.2, 33.3], 26); dof = [5, 0.6]
     elif view == "tv":
         c = cam([84, 9, 60], [99.5, 0.9, 34], 21); dof = None
-    d = st(t, shaky(c, t, 0.004), [pt, kp], b, hype=0.35 if t < tk + 0.5 else (1.0 if result == "goal" else 0.6), **k)
+    d = st(t, shaky(c, t, 0.004), [pt, kp], b, hype=0.35 if t < tk + 0.5 else (1.0 if result == "goal" else 0.6), _k=k)
     if dof:
         d["dof"] = dof
     return d
@@ -152,7 +154,7 @@ def slide_tackle(t, **k):
     u = cl((t - tc + 0.45) / 1.7)
     a1 = [1, px, py, d, 6.5 if t < tc - 0.45 else 0, px / 3.6, "slide" if u > 0 else None, u, cl(u / 0.06)]
     b = dribble(x, y, 0, x / stride(v), v) if t < tc else [cx - 0.3 - 7 * hit * math.exp(-hit * 0.6), y - 5.5 * hit * math.exp(-hit * 0.6), 0.25 * abs(math.sin(hit * 5)) * math.exp(-hit * 2), hit * 40, d]
-    return st(t, shaky(cam([cx + 1.6, 0.55, y + 5.6], [lerp(x, cx, 0.6), 0.75, y], 36), t, 0.006), [a0, a1], b, dof=[5.8, 0.4], **k)
+    return st(t, shaky(cam([cx + 1.6, 0.55, y + 5.6], [lerp(x, cx, 0.6), 0.75, y], 36), t, 0.006), [a0, a1], b, dof=[5.8, 0.4], _k=k)
 
 
 def diving_header(t, tc=0.85, **k):
@@ -166,7 +168,7 @@ def diving_header(t, tc=0.85, **k):
         q = min(1, (t - tc) / 0.42); w = max(0, t - tc - 0.42); b = [lerp(97.45, 106.3, q), lerp(32.75, 36.4, q), max(0, lerp(1.12, 0.9, q) - 4.9 * w * w), 40 + q * 20, 0.3]
     kp = [3, 104.3, 33.6, PI, 0, 0, "bounce" if t < tc else "dive", t if t < tc else cl((t - tc) / 0.9), 1]
     df = [1, x - 1.5, y - 1.4, 0.2, 3.5, t * 1.2, None, 0, 1]
-    return st(t, shaky(cam([92.4, 0.75, 38.6], [98.6, 1.0, 33.2], 40), t, 0.005), [a, kp, df], b, dof=[7, 0.25], hype=0.9 if t > tc + .4 else .5, **k)
+    return st(t, shaky(cam([92.4, 0.75, 38.6], [98.6, 1.0, 33.2], 40), t, 0.005), [a, kp, df], b, dof=[7, 0.25], hype=0.9 if t > tc + .4 else .5, _k=k)
 
 
 def knee_slide(t, dur=2.0, act=True, **k):
@@ -177,7 +179,7 @@ def knee_slide(t, dur=2.0, act=True, **k):
     for j, sl in enumerate((4, 6)):
         r = max(0, t - 0.15) * 5.8
         a.append([sl, 90.5 + j * 1.2 + r * 0.70, 53.5 - j * 2.2 + r * 0.6, d, 5.8, r / 3.4 + j * .4, None, 0, 1])
-    return st(t, shaky(cam([x + 3.6, 0.45, y + 2.1], [x - 0.1, 0.9, y], 36), t, 0.008), a, None, hype=1, smoke=1, dof=[4.2, 0.5], **k)
+    return st(t, shaky(cam([x + 3.6, 0.45, y + 2.1], [x - 0.1, 0.9, y], 36), t, 0.008), a, None, hype=1, smoke=1, dof=[4.2, 0.5], _k=k)
 
 
 def bicycle(t, view=0, tc=1.25, **k):
@@ -199,7 +201,7 @@ def bicycle(t, view=0, tc=1.25, **k):
         an = lerp(1.9, 1.05, cl((t - tc + 0.7) / 1.3)); c = cam([x + 5.6 * math.cos(an), 0.9, y + 5.6 * math.sin(an)], [x + 0.1, 1.65, y], 34); dof = [5.6, 0.55]
     else:                                                             # replay: from inside the goal
         c = cam([108.6, 1.35, 33.4], [96.4, 1.6, 33.7], 34); dof = None
-    d = st(t, shaky(c, t, 0.004), [a, kp, df, df2], b, hype=1.0 if t > tc + 0.45 else 0.55, **k)
+    d = st(t, shaky(c, t, 0.004), [a, kp, df] + ([df2] if view != 1 else []), b, hype=1.0 if t > tc + 0.45 else 0.55, _k=k)
     if dof:
         d["dof"] = dof
     return d
@@ -213,13 +215,13 @@ def walkout(t, dur, **k):
         for i in range(8):
             y = 77.5 + i * 1.7 - 1.7 * t; a.append([tm * 11 + (0 if i == 0 else i + 1), 51.4 + tm * 2.2, y, -PI / 2, 1.7, 1.7 * t / stride(1.7) + i * 0.27 + tm * 0.5, None, 0, 1])
     u = t / dur
-    return st(t, cam([lerp(50.2, 52.0, u), lerp(1.0, 1.5, u), lerp(70.8, 66.5, u)], [52.5, 1.35, 82], 36), a, smoke=1, hype=0.8, dof=[8, 0.25], **k)
+    return st(t, cam([lerp(50.2, 52.0, u), lerp(1.0, 1.5, u), lerp(70.8, 66.5, u)], [52.5, 1.35, 82], 36), a, smoke=1, hype=0.8, dof=[8, 0.25], _k=k)
 
 
 def anthem(t, dur, slots=(2, 0, 6, 4), **k):
     a = [[s, 50.2 + j * 0.86, 40, PI / 2, 0, 0, "anthem", cl(t / 2), 1] for j, s in enumerate(slots)]
     x = lerp(50.6, 52.6, t / dur)
-    return st(t, cam([x + 1.4, 1.6, 42.4], [x - 0.35, 1.52, 40], 29), a, dof=[2.7, 0.7], smoke=1, hype=0.3, **k)
+    return st(t, cam([x + 1.4, 1.6, 42.4], [x - 0.35, 1.52, 40], 29), a, dof=[2.7, 0.7], smoke=1, hype=0.3, _k=k)
 
 
 def huddle_lift(t, dur, view=0, cf=1.0, **k):
@@ -234,7 +236,7 @@ def huddle_lift(t, dur, view=0, cf=1.0, **k):
         c = cam([lerp(51.0, 53.6, ss(q)), lerp(0.8, 1.6, q), lerp(47.2, 45.4, ss(q))], [52.5, lerp(1.35, 1.7, q), 40], 37); dof = [6, 0.25]
     else:
         an = PI / 2 + lerp(-0.9, 0.9, q); c = cam([52.5 + 9 * math.cos(an), lerp(2.2, 5.5, q), 40 + 9 * math.sin(an)], [52.5, 1.7, 40], 38); dof = None
-    d = st(t, c, a, trophy=dict(by=0), conf=[cf * cl(t * 3 + .1), max(0, t), 52.5, 40.5], smoke=1, hype=1, scr=dict(big="CHAMPIONS", hot=1), **k)
+    d = st(t, c, a, trophy=dict(by=0), conf=[cf * cl(t * 3 + .1), max(0, t), 52.5, 40.5], smoke=1, hype=1, scr=dict(big="CHAMPIONS", hot=1), _k=k)
     if dof:
         d["dof"] = dof
     return d
@@ -243,9 +245,19 @@ def huddle_lift(t, dur, view=0, cf=1.0, **k):
 TEAM = [VOLTA] + [man(0, i, 0) for i in (2, 7, 8, 5, 10, 6, 1, 3, 4)] + [man(0, 0, 0)]
 
 
+def FORM22(t):
+    """Everybody jogging around in formation (for the aerial shots)."""
+    a = []
+    for tm in (0, 1):
+        for i, (x, y) in enumerate(FORM):
+            x, y = (x, y) if tm == 0 else (PW - x, PH - y); s = tm * 11 + i; v = 0 if i == 0 else 2.4 + (s % 3) * 0.8; d = (s * 2.4) % 6.28
+            a.append([s, x + v * t * math.cos(d) * (1 if tm else 1), y + v * t * math.sin(d), d if i else (0 if tm == 0 else PI), v, (v * t / stride(max(v, 1.2)) + s * 0.31) % 1, None, 0, 1])
+    return a
+
+
 def drone(t, dur, a0=0.4, a1=0.9, r=62, h0=27, h1=21, fov=52, **k):
     an = lerp(a0, a1, t / dur)
-    return st(t, cam([52.5 + r * 0.78 * math.cos(an), lerp(h0, h1, t / dur), 34 + r * 0.60 * math.sin(an)], [52.5, 3.5, 34 - 6 * math.sin(an)], fov), [], hype=0.6, **k)
+    return st(t, cam([52.5 + r * 0.78 * math.cos(an), lerp(h0, h1, t / dur), 34 + r * 0.60 * math.sin(an)], [52.5, 3.5, 34 - 6 * math.sin(an)], fov), FORM22(t), hype=0.6, _k=k)
 
 
 # ------------------------------------------------------------------ matches (22 players)
@@ -274,7 +286,7 @@ def match(kind, dur, view="tv", seed=1, gy=36.5, tg=1.7, home=0, fov=13.5, zoom=
         elif view == "goal":
             gx = PW + 5.5 if home == 0 else -5.5; c = cam([gx, 2.2, 34 - (gy - 34) * 0.7], [cl(b[0], *( (88, 104) if home == 0 else (1, 17))), 1.1, lerp(34, b[1], 0.6)], 42)
         elif view == "low":
-            tv.f = 30; c0 = tv(b); c = shaky(cam([c0["l"][0] - 3, 1.7, PH + 2.2], [c0["l"][0], 1.0, c0["l"][2]], 21), t, 0.004)
+            tv.f = 30; c0 = tv(b); c = shaky(cam([c0["l"][0] - 3, 1.7, PH + 2.2], [c0["l"][0], 1.0, c0["l"][2]], 14), t, 0.004)
         elif view == "high":
             c = cam([52.5, 34, PH + 16], [lerp(52.5, b[0], 0.35), 0, 33], 44)
         us = -1

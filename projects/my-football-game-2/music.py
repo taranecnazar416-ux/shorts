@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Original upbeat adventure / pluck-house backing track, synthesised in numpy (no samples needed).
+"""Original trap / hype backing track, synthesised in numpy (no samples needed).
 
 make_stems(seconds) -> dict of stereo stems (n, 2) float32 at 44.1 kHz:
-    kick, clap, hats (shaker), bass (pluck), mel (marimba + pluck arp, ping-pong delay), pad (warm chords)
+    kick, clap, hats, bass (808), mel (FM bell + ping-pong delay), pad (soft detuned saw chords)
 The video mixer scales each stem over time to get calm / building / full sections.
 """
 import numpy as np
 from scipy import signal
 
 SR = 44100
-BPM = 116
+BPM = 140
 STEP = 60 / BPM / 4                     # one 16th note
 BAR = STEP * 16
-# C major: vi - IV - I - V  (Am, F, C, G)
-CHORDS = [(57, 60, 64), (53, 57, 60), (55, 60, 64), (55, 59, 62)]
-ROOTS = [33, 29, 36, 31]                # bass notes (MIDI)
+# F minor: i - VI - III - VII  (Fm, Db, Ab, Eb)
+CHORDS = [(53, 56, 60), (49, 53, 56), (56, 60, 63), (51, 55, 58)]
+ROOTS = [29, 37, 32, 27 + 12]           # 808 notes (MIDI)
 
 
 def hz(m):
@@ -87,19 +87,17 @@ def make_stems(seconds, seed=7):
 
     def eight08(m, dur):
         t = T(dur)
-        f = hz(m)
-        ph = (f * t) % 1.0
-        x = (2 * ph - 1) * 0.6 + np.sin(2 * np.pi * f * t)
-        x = lp(x, 900, 2)
-        env = np.minimum(1, t * 400) * np.exp(-t * 6) * np.minimum(1, np.maximum(0, dur - t) * 30)
-        return np.tanh(x * env * 1.6) * 0.7
+        f = hz(m) * (1 + 0.9 * np.exp(-t * 28))
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR)
+        env = np.minimum(1, t * 400) * np.exp(-t * 1.3) * np.minimum(1, (dur - t) * 30)
+        return np.tanh(x * env * 2.4) * 0.75
 
     def bell(m, dur=0.9):
         t = T(dur)
         f = hz(m)
-        idx = 1.2 * np.exp(-t * 30)
-        x = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * f * 4.0 * t)) * np.exp(-t * 7)
-        x += 0.3 * np.sin(2 * np.pi * f * 3.98 * t) * np.exp(-t * 20)
+        idx = 2.6 * np.exp(-t * 9)
+        x = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * f * 3.0 * t)) * np.exp(-t * 4.5)
+        x += 0.25 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 7)
         return x * np.minimum(1, t * 600)
 
     def pad(notes, dur):
@@ -114,9 +112,9 @@ def make_stems(seconds, seed=7):
         return x * env
 
     # ---- pattern
-    kick_steps = [0, 4, 8, 12]
-    kick_steps_b = [0, 4, 8, 12, 14]
-    arp = [(0, 0), (3, 1), (6, 2), (8, 1), (10, 2), (12, 0), (14, 1)]
+    kick_steps = [0, 7, 10]
+    kick_steps_b = [0, 3, 10, 13]
+    arp = [(0, 0), (2, 2), (4, 1), (6, 2), (8, 0), (10, 1), (11, 2), (14, 1)]
     nbars = int(seconds / BAR) + 2
     for b in range(nbars):
         t0 = b * BAR
@@ -125,13 +123,16 @@ def make_stems(seconds, seed=7):
         for s in ks:
             place(st["kick"], kick, t0 + s * STEP, 1.0)
         # 808 follows the kick, long notes with glides into the next chord
-        for s in (2, 6, 10, 14, 15):
-            m = ROOTS[ch] + (12 if s == 15 else 0)
-            place(st["bass"], eight08(m, STEP * 1.6), t0 + s * STEP, 0.9 if s != 15 else 0.6)
-        place(st["clap"], clap, t0 + 4 * STEP, 0.9); place(st["clap"], clap, t0 + 12 * STEP, 1.0)
+        for j, s in enumerate(ks):
+            nxt = ks[j + 1] if j + 1 < len(ks) else 16
+            m = ROOTS[ch] + (12 if (b % 4 == 3 and j == len(ks) - 1) else 0)
+            place(st["bass"], eight08(m, (nxt - s) * STEP), t0 + s * STEP, 0.9)
+        place(st["clap"], clap, t0 + 8 * STEP, 1.0)
+        if b % 4 == 3:
+            place(st["clap"], clap, t0 + 15 * STEP, 0.45)
         # hats: 8ths, with 16th/32nd rolls at the end of every second bar
-        for s in range(0, 16):
-            place(st["hats"], hats_c[s % 4], t0 + s * STEP, (0.5 if s % 2 else 0.3) + 0.15 * rng.random(), pan=0.25)
+        for s in range(0, 16, 2):
+            place(st["hats"], hats_c[s // 2 % 4], t0 + s * STEP, 0.55 + 0.2 * rng.random(), pan=0.25)
         if b % 2 == 1:
             for k in range(8):
                 place(st["hats"], hats_c[k % 4], t0 + 12 * STEP + k * STEP / 2, 0.35 + 0.05 * k, pan=0.25)
@@ -167,7 +168,7 @@ def make_stems(seconds, seed=7):
     # sidechain: pad, melody and bass breathe with the kick
     env = np.zeros(N)
     t = T(0.3)
-    sc = 1 - 0.35 * np.exp(-t * 14)
+    sc = 1 - 0.55 * np.exp(-t * 14)
     for b in range(nbars):
         for s in (kick_steps if b % 2 == 0 else kick_steps_b):
             i = int((b * BAR + s * STEP) * SR)

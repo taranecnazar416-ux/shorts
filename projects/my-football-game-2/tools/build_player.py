@@ -179,10 +179,10 @@ def relax(ids, fc, off, it, minoff):
 
 # ---- shirt
 ids, fc = sub(M_shirt); X, bv = relax(ids, fc, .016, 14, .010)
-arm = np.zeros(len(ids)); ta = np.zeros(len(ids))
+arm = np.zeros(len(ids)); ta = np.zeros(len(ids)); an = np.zeros(len(ids))
 for s in 'LR':
     iv = np.isin(ids, vs('ua' + s)); t = tpos(J['sho' + s], J['elb' + s], X); k = iv & (t > .15)
-    X[k] = radial(X[k], J['sho' + s], J['elb' + s], lambda t: 1 + .30 * np.clip((t - .15) / .5, 0, 1)); arm[iv & (t > .12) & (abs(V[ids][:, 0]) > .17)] = 1; ta[iv] = t[iv]
+    X[k] = radial(X[k], J['sho' + s], J['elb' + s], lambda t: 1 + .30 * np.clip((t - .15) / .5, 0, 1)); d_ = J['elb' + s] - J['sho' + s]; r_ = X - J['sho' + s] - np.outer(t, d_); sg = 1 if d_[0] + J['sho' + s][0] > 0 else -1; arm[iv & (t > .30) & (np.linalg.norm(r_, axis=1) < .125)] = 1; ta[iv] = t[iv]; an[iv] = np.abs(np.arctan2(r_[iv][:, 0] * sg, -r_[iv][:, 1]))
     e = iv & bv & (t > .5); d = J['elb' + s] - J['sho' + s]; X[e] += np.outer(SL - t[e], d)      # straight sleeve hem
 lo = np.clip((HB(1.22) - X[:, 2]) / .3, 0, 1) * (arm == 0); X[:, 0] *= 1 + .07 * lo; X[:, 1] = .0 + (X[:, 1]) * (1 + .13 * lo)
 hem = bv & (X[:, 2] < HB(.95)) & (arm == 0); X[hem, 2] = HB(.80)
@@ -191,15 +191,15 @@ collar = bv & (X[:, 2] > HB(1.3))
 cl = X[collar]; print('collar verts', collar.sum(), cl.min(0).round(3), cl.max(0).round(3))
 # uv: front half u in 0..0.5, back half 0.5..1, sleeves in a separate strip (v < 0)
 n2 = normals(X, fc); tf = tri(fc); fcen = X[tf].mean(1); front = n2[tf].mean(1)[:, 1] < 0; sl = arm[tf].mean(1) > .5
-def shirt_uv(p, fr, s_, tt):
-    if s_: return (abs(p[0]) * 2 % 1, -0.05 - .9 * np.clip(tt / SL, 0, 1))
+def shirt_uv(p, fr, s_, tt, a):      # sleeves: same texture density as the body, mirrored front/back so there is no seam
+    if s_: return (.03 + a / np.pi * .21, -.05 - .40 * np.clip(tt / SL, 0, 1))
     u = .25 + p[0] / .56 * .5 if fr else .75 - p[0] / .56 * .5; return (np.clip(u, 0 if fr else .5, .5 if fr else 1), (p[2] - HB(.78)) / .68)
 VV, UU, WW, TT = [], [], [], []; key = {}; wS = weights(ids, fc, 3)
 for ti, t in enumerate(tf):
     r = []
     for q in t:
         k = (q, bool(front[ti]) if not sl[ti] else 2)
-        if k not in key: key[k] = len(VV); VV.append(X[q]); UU.append(shirt_uv(X[q], front[ti], sl[ti], ta[q])); WW.append(wS[q])
+        if k not in key: key[k] = len(VV); VV.append(X[q]); UU.append(shirt_uv(X[q], front[ti], sl[ti], ta[q], an[q])); WW.append(wS[q])
         r.append(key[k])
     TT.append(r)
 G['shirt'] = dict(V=np.array(VV), F=np.array(TT), uv=np.array(UU), W=np.array(WW))

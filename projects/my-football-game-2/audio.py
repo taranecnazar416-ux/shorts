@@ -1,5 +1,4 @@
-"""Sound for the BLOCKLANDS video: CC0 samples (shared sfx folder) + small synths for block sounds,
-Gloops, the Titan, and nature ambience. Voice on top, music and effects ducked under it."""
+"""Sound for part 2: CC0 samples (shared sfx folder), a few synths and stadium ambience. Voice on top, everything else ducked under it."""
 import os, random
 import numpy as np
 
@@ -10,30 +9,23 @@ VOICE = os.path.join(HERE, "voice")
 
 # event kind -> [(sample or synth name, gain)]; "|" = pick one; names starting with "~" are synths
 SFX_MAP = {
-    "dig": [("~dig", 0.7), ("kick_light", 0.25)], "break": [("~crumble", 0.8), ("impact_med", 0.35)], "place": [("~place", 0.75), ("tom", 0.18)],
-    "jump": [("~jump", 0.35)], "gloop": [("~gloop", 0.7)], "poof": [("~poof", 0.6), ("pop_big", 0.35)], "sword": [("whip_b|whip_a", 0.6)],
-    "hurt": [("retro_hit", 0.5), ("~ouch", 0.4)], "death": [("fail", 0.6), ("sub_drop", 0.5)],
-    "roar": [("~roar", 0.85)], "rumble": [("~rumble", 0.9), ("boom_sub", 0.4)], "smash": [("cine_slam", 0.75), ("boom_hit", 0.6), ("~crumble", 0.5)],
-    "throw": [("swoosh_d", 0.6)], "hit": [("impact_hard", 0.8), ("~bonk", 0.6)], "victory": [("fanfare", 0.6), ("confetti", 0.5), ("choir", 0.4)],
-    "craft": [("success", 0.4), ("~place", 0.4)], "sparkle": [("sparkle", 0.6), ("shimmer", 0.35)], "night_fall": [("rev_whoosh", 0.4), ("~night", 0.6)],
-    "click": [("click", 0.7)], "blocks": [("~blocks", 0.55)], "pixel": [("glitch_b", 0.35), ("~blocks", 0.3)],
-    "whoosh": [("swoosh_a|swoosh_d", 0.6)], "swoosh": [("swoosh_b|swoosh_d", 0.7)], "swoosh_big": [("swoosh_e", 0.75), ("rev_whoosh", 0.4)],
-    "whip": [("whip_a|whip_b", 0.5)], "pop": [("pop_big|pop_in", 0.55)], "ui_pop": [("msg_in", 0.4)],
-    "reveal": [("cine_drum", 0.8), ("choir", 0.6), ("shimmer", 0.6), ("confetti", 0.4)],
-    "boom": [("boom_a|cine_slam|boom_hit", 0.6)], "stamp": [("impact_hard|boom_c", 0.7)],
-    "riser": [("riser_b|riser_c", 0.45)], "glitch": [("glitch_b|glitch_c", 0.5)],
+    "kick": [("ball_hit", 0.75), ("kick_light", 0.35)], "pass": [("ball_hit", 0.4)], "thud": [("impact_med", 0.5)], "net": [("swoosh_d", 0.35), ("card_slide", 0.4)],
+    "post": [("cine_metal", 0.9), ("impact_hard", 0.5)], "goal": [("cheer_long", 0.95), ("applause_big", 0.5), ("boom_hit", 0.45)], "cheer": [("cheer_long", 0.6)], "ooh": [("ooh", 0.7)], "groan": [("groan", 0.75)],
+    "whistle": [("whistle", 0.5)], "chant": [("chant", 0.5)], "slide": [("~dig", 0.8), ("swoosh_d", 0.4)], "victory": [("fanfare", 0.6), ("confetti", 0.5), ("choir", 0.4), ("applause_big", 0.5)],
+    "sparkle": [("sparkle", 0.6), ("shimmer", 0.35)], "click": [("click", 0.7)], "key": [("ui_pop", 0.4)], "join": [("logo_reveal", 0.35), ("success", 0.3)], "ring": [("~ring", 0.55)], "money": [("success", 0.5), ("shimmer", 0.4)], "sign": [("~sign", 0.5)],
+    "whoosh": [("swoosh_a|swoosh_d", 0.55)], "swoosh": [("swoosh_b|swoosh_d", 0.65)], "swoosh_big": [("swoosh_e", 0.75), ("rev_whoosh", 0.4)],
+    "whip": [("whip_a|whip_b", 0.45)], "pop": [("pop_big|pop_in", 0.5)], "ui_pop": [("msg_in", 0.4)],
+    "reveal": [("cine_drum", 0.8), ("choir", 0.6), ("shimmer", 0.6)], "boom": [("boom_a|cine_slam|boom_hit", 0.6)], "stamp": [("impact_hard|boom_c", 0.7)],
+    "riser": [("riser_b|riser_c", 0.45)], "glitch": [("glitch_b|glitch_c", 0.5)], "scan": [("power_up", 0.4), ("shimmer", 0.3)],
     "typing": [("typing_a", 0.35)], "send": [("key_return", 0.5), ("msg_out", 0.4)], "success": [("success", 0.3)],
-    "scratch": [("fail", 0.6)], "heartbeat": [("heartbeat", 0.8)], "drum_roll": [("war_drum", 0.5)],
-    "level_up": [("fanfare", 0.4)], "braam": [("cine_drum", 0.6), ("sub_drop", 0.5)],
+    "scratch": [("fail", 0.6)], "heartbeat": [("heartbeat", 0.9)], "drum_roll": [("war_drum", 0.5)], "level_up": [("power_up", 0.45), ("success", 0.35)], "braam": [("cine_drum", 0.6), ("sub_drop", 0.5)], "tick": [("stopwatch", 0.5)],
 }
 ALIGN_PEAK = {"riser", "drum_roll"}
 # ambience per scene: (kind, level)
-AMB = {1: ("day", 0.5), 2: ("day", 0.4), 4: ("day", 0.8), 5: ("day", 0.8), 6: ("night", 0.8), 7: ("day", 0.7), 8: ("cave", 1.0),
-       9: ("day", 0.4), 10: ("day", 0.7), 11: ("arena", 0.9), 12: ("day", 0.4), 13: ("day", 0.35)}
-MLEV = {"L0": (0, 0, 0.5, 0, 0.7, 1.0), "L1": (0.9, 0, 0.8, 0.9, 0.9, 0.8), "L2": (1, 1, 1, 1, 1, 0.8), "CUT": (0, 0, 0, 0, 0, 0.25),
+AMB = {1: ("crowd", 0.7), 2: ("crowd", 0.3), 3: ("crowd", 0.3), 4: ("chant", 0.8), 5: ("crowd", 0.8), 6: ("crowd", 0.55), 7: ("crowd", 0.45), 8: ("crowd", 0.6), 9: ("chant", 0.9), 10: ("tense", 0.9), 11: ("chant", 0.7), 12: ("crowd", 0.35)}
+MLEV = {"L0": (0, 0, 0.5, 0, 0.7, 1.0), "L1": (0.9, 0, 0.8, 0.9, 0.9, 0.8), "L2": (1, 1, 1, 1, 1, 0.8), "CUT": (0, 0, 0, 0, 0, 0.25), "PAD": (0, 0, 0, 0, 0, 1.0),
         "HOOK": (0.8, 0, 0.6, 1.0, 0.8, 1.0)}
-MUSIC_DEFAULT = {1: "HOOK", 2: "L0", 3: "L0", 4: "L1", 5: "L2", 6: "L1", 7: "L1", 8: "L1", 9: "L0", 10: "L2", 11: "L1", 12: "L0", 13: "L2",
-                 "G1": "L2", "G2": "L2", "G3": "L2"}
+MUSIC_DEFAULT = {1: "HOOK", 2: "L1", 3: "L0", 4: "L2", 5: "L1", 6: "L1", 7: "L1", 8: "HOOK", 9: "L1", 10: "PAD", 11: "L2", 12: "L2", "T1": "L2", "T2": "L2", "T3": "L2"}
 
 _samples = {}
 
@@ -81,6 +73,12 @@ def synth(name, seed):
     if name == "dig":            # short gritty scrape
         t = T(0.14)
         return st(bandnoise(len(t), 300, 3500, seed) * np.exp(-t * 35) + np.sin(2 * np.pi * 140 * t) * np.exp(-t * 40) * 0.6)
+    if name == "ring":           # phone ringing twice
+        t = T(1.5); g = ((t % 0.75) < 0.42) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 21 * t)))
+        return st((np.sin(2 * np.pi * 1180 * t) + 0.6 * np.sin(2 * np.pi * 1570 * t)) * g)
+    if name == "sign":           # pen on paper
+        t = T(0.9)
+        return st(bandnoise(len(t), 1500, 7000, seed) * np.abs(np.sin(2 * np.pi * 4.3 * t)) ** 2)
     if name == "crumble":        # cluster of small grains
         t = T(0.55); x = np.zeros(len(t))
         for k in range(14):
@@ -141,6 +139,17 @@ def synth(name, seed):
 
 def ambience(kind, n, seed):
     """Seamless-enough nature beds made from noise and tiny synth events."""
+    if kind in ("crowd", "chant", "tense"):
+        out = np.zeros((n, 2), np.float32)
+        for nm, g in {"crowd": (("murmur", 1.0),), "chant": (("murmur", 0.8), ("chant", 0.55)), "tense": (("murmur", 0.45), ("hushed", 0.8))}[kind]:
+            a = sample(nm)
+            if a is None:
+                continue
+            a = a / max(1e-6, np.percentile(np.abs(a), 99)) * 0.5
+            f = int(0.8 * SR); b = a[:-f].copy(); w = np.linspace(0, 1, f)[:, None]; b[:f] = b[:f] * w + a[-f:] * (1 - w)     # seamless loop
+            k = (seed * 7919) % len(b)
+            out += np.take(b, np.arange(k, k + n), axis=0, mode="wrap") * g
+        return np.clip(out, -1, 1).astype(np.float32)
     r = np.random.default_rng(seed)
     t = np.arange(n) / SR
     out = np.zeros((n, 2), np.float32)
@@ -242,7 +251,7 @@ def mix_audio(SEQ, starts, durs, sfx, out_wav, LEAD, TRANS, TRANS_SFX):
             i = int(t * SR)
             if kind in ALIGN_PEAK:
                 i -= peak_time(a) - (int(1.6 * SR) if kind == "riser" else 0)
-            rate = 2 ** (rng.uniform(-1.5, 1.5) / 12) if kind in ("dig", "place", "pop", "stamp", "whip", "jump", "gloop") else 1.0
+            rate = 2 ** (rng.uniform(-1.5, 1.5) / 12) if kind in ("kick", "pass", "pop", "stamp", "whip") else 1.0
             put(fx, a, i, g * eg, rate)
 
     cues = []
