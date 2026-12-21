@@ -40,8 +40,25 @@ def ov1(img, t, scr, once):
 OV[1] = ov1
 
 # ======================================================================== P2 promises
-b2 = L(2, 2) - 0.12
+b2 = L(2, 2) - 0.12; g2 = L(2, 3) - 0.1
 SC[2] = [V(0, W_(2, 0, 'online') - 0.35, O('12_pro_tv'), 0.4), B(W_(2, 0, 'online') - 0.35, b2, lambda t: stage(t)), R(b2, DUR[2], "sunset", CAST22, lambda t: drone(t, DUR[2] - b2, 0.5, 0.95, smoke=1, hype=0.8))]
+
+
+def like_goal(img, t, t0, tn, once):
+    """500 likes = part 3: a goal bar that fills up when the number is spoken."""
+    if t < t0:
+        return
+    once(t0, "whip"); once(tn - 0.45, "riser"); once(tn + 0.15, "goal"); u = ease((t - tn + 0.6) / 0.75); k = ease_back((t - t0) / 0.3) * (1 + 0.1 * max(0, 1 - abs(t - tn - 0.2) / 0.2))
+    im = Image.new("RGBA", (1340, 470), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle([6, 6, 1334, 464], 40, fill=(8, 14, 40, 235), outline=GOLD + (255,), width=8)
+    th = thumbs_up(150, WHITE); im.alpha_composite(th, (70, 60)); d.text((260, 135), f"{int(500 * u)}", font=font(190, "t"), fill=GOLD, anchor="lm"); d.text((730, 135), "LIKES", font=font(130, "t"), fill=WHITE, anchor="lm")
+    d.rounded_rectangle([60, 270, 1280, 330], 30, fill=(40, 48, 90))
+    if u > 0.05:
+        d.rounded_rectangle([60, 270, 60 + 1220 * u, 330], 30, fill=LIME)
+    if u >= 1:
+        d.text((670, 397), "= PART 3!", font=font(100, "t"), fill=LIME, anchor="mm")
+    else:
+        d.text((670, 397), "GOAL: 500 LIKES", font=font(64, "t"), fill=(170, 180, 220), anchor="mm")
+    paste_c(img, im, W / 2, 560, k)
 
 
 def ov2(img, t, scr, once):
@@ -58,15 +75,18 @@ def ov2(img, t, scr, once):
         if t > c0:
             u = ease_back((t - c0) / 0.3); paste_c(img, button_img("CLAUDE + ME", (250, 249, 245), 60, claude_icon(90, t * 40)), W / 2, 835, u); once(c0, "pop")
         return img
-    lk, sb = W_(2, 2, "like"), W_(2, 2, "subscribe"); once(b2, "whip")
+    lp = W_(2, 3, "play"); lk, sb = W_(2, 2, "like"), W_(2, 2, "subscribe"); once(b2, "whip")
     like, sub = t > lk + 0.25, t > sb + 0.25; once(lk + 0.25, "click"); once(sb + 0.25, "click"); once(sb + 0.35, "sparkle")
-    paste_c(img, text_img("PART 3?", 120, GOLD), W / 2, 220, ease_back((t - b2 - 0.1) / 0.25))
-    paste_c(img, button_img("LIKE" if not like else "LIKED", CYAN if like else (235, 235, 240), 84, thumbs_up(110, INK)), W / 2 - 330, 560, ease_back((t - b2 - 0.2) / 0.3) * (1.1 - 0.1 * ease((t - lk - 0.25) / 0.2) if like else 1))
-    paste_c(img, button_img("SUBSCRIBE" if not sub else "SUBSCRIBED", (235, 40, 50) if not sub else (150, 156, 170), 84, tcol=WHITE), W / 2 + 330, 560, ease_back((t - b2 - 0.3) / 0.3))
-    if t > b2 + 0.3:
-        P0, P1, P2_ = (1700, 900), (W / 2 - 330, 590), (W / 2 + 330, 590); u = ease((t - lk + 0.35) / 0.5); v = ease((t - lk - 0.4) / max(0.2, sb - lk - 0.3)); x, y = lerp(P0[0], P1[0], u), lerp(P0[1], P1[1], u); x, y = lerp(x, P2_[0], v), lerp(y, P2_[1], v) - 60 * math.sin(v * math.pi)
-        cursor(img, x, y, abs(t - lk - 0.27) < 0.1 or abs(t - sb - 0.27) < 0.1)
-    lp = W_(2, 2, "play"); once(lp - 0.2, "whistle"); title(img, t, lp - 0.25, "LET'S PLAY!", 790, 120, WHITE, 2)
+    if t < lp - 0.25:
+        paste_c(img, text_img("PART 3?", 120, GOLD), W / 2, 190, ease_back((t - b2 - 0.1) / 0.25))
+    if t < g2:
+        paste_c(img, button_img("LIKE" if not like else "LIKED", CYAN if like else (235, 235, 240), 84, thumbs_up(110, INK)), W / 2 - 330, 560, ease_back((t - b2 - 0.2) / 0.3) * (1.1 - 0.1 * ease((t - lk - 0.25) / 0.2) if like else 1))
+        paste_c(img, button_img("SUBSCRIBE" if not sub else "SUBSCRIBED", (235, 40, 50) if not sub else (150, 156, 170), 84, tcol=WHITE), W / 2 + 330, 560, ease_back((t - b2 - 0.3) / 0.3))
+        if t > b2 + 0.3:
+            P0, P1, P2_ = (1700, 900), (W / 2 - 330, 590), (W / 2 + 330, 590); u = ease((t - lk + 0.35) / 0.5); v = ease((t - lk - 0.4) / max(0.2, sb - lk - 0.3)); x, y = lerp(P0[0], P1[0], u), lerp(P0[1], P1[1], u); x, y = lerp(x, P2_[0], v), lerp(y, P2_[1], v) - 60 * math.sin(v * math.pi)
+            cursor(img, x, y, abs(t - lk - 0.27) < 0.1 or abs(t - sb - 0.27) < 0.1)
+    like_goal(img, t, g2, W_(2, 3, "likes"), once)
+    once(lp - 0.2, "whistle"); title(img, t, lp - 0.25, "LET'S PLAY!", 170, 130, WHITE, 2)
     return img
 
 
@@ -542,7 +562,7 @@ def ov11(img, t, scr, once):
 OV[11] = ov11
 
 # ======================================================================== P12 outro
-o12 = [W_(12, 0, "Street") - 0.1, W_(12, 0, "build") - 0.1, W_(12, 0, "or") - 0.05]; c12 = L(12, 1) - 0.1; s12 = L(12, 2) - 0.1
+o12 = [W_(12, 0, "Street") - 0.1, W_(12, 0, "build") - 0.1, W_(12, 0, "or") - 0.05]; c12 = L(12, 1) - 0.1; s12 = L(12, 2) - 0.1; g12 = L(12, 3) - 0.1
 SC[12] = [B(0, s12, lambda t: stage(t, (8, 14, 60), (90, 20, 60))), R(s12, DUR[12], "sunset", CAST22, lambda t: drone(t, DUR[12] - s12, 0.4, 0.75, smoke=1, hype=1))]
 
 
@@ -561,10 +581,14 @@ def ov12(img, t, scr, once):
         if t > c12:
             paste_c(img, button_img("COMMENT 1, 2 OR 3", CYAN, 60), W / 2, 830, ease_back((t - c12) / 0.25)); once(c12, "pop")
         return img
-    once(s12, "swoosh_big"); once(s12 + 0.75, "click"); once(s12 + 0.85, "goal"); sub = t > s12 + 0.75; title(img, t, s12 + 0.1, "SEE YOU IN PART 3", 220, 130, WHITE, 9)
-    paste_c(img, button_img("SUBSCRIBED" if sub else "SUBSCRIBE", (150, 156, 170) if sub else (235, 40, 50), 100, tcol=WHITE), W / 2, 560, ease_back((t - s12 - 0.1) / 0.3) * (1 if not sub else 1 + 0.12 * max(0, 1 - (t - s12 - 0.75) / 0.25)))
-    if t < s12 + 1.3:
-        u = ease((t - s12) / 0.6); cursor(img, lerp(1700, W / 2 + 80, u), lerp(950, 600, u), abs(t - s12 - 0.77) < 0.1)
+    lk, sb = W_(12, 2, "like"), W_(12, 2, "subscribe"); like, sub = t > lk + 0.2, t > sb + 0.25
+    once(s12, "swoosh_big"); once(lk + 0.2, "click"); once(sb + 0.25, "click"); once(sb + 0.35, "sparkle")
+    if t < g12:
+        paste_c(img, button_img("LIKED" if like else "LIKE", CYAN if like else (235, 235, 240), 92, thumbs_up(120, INK)), W / 2 - 350, 520, ease_back((t - s12 - 0.05) / 0.25))
+        paste_c(img, button_img("SUBSCRIBED" if sub else "SUBSCRIBE", (150, 156, 170) if sub else (235, 40, 50), 92, tcol=WHITE), W / 2 + 350, 520, ease_back((t - s12 - 0.12) / 0.25))
+        u, v = ease((t - s12) / max(0.2, lk + 0.15 - s12)), ease((t - lk - 0.3) / max(0.2, sb - lk - 0.1)); x, y = lerp(lerp(1700, W / 2 - 330, u), W / 2 + 370, v), lerp(lerp(950, 560, u), 560, v)
+        cursor(img, x, y, abs(t - lk - 0.22) < 0.1 or abs(t - sb - 0.27) < 0.1)
+    like_goal(img, t, g12, W_(12, 3, "likes"), once); se = W_(12, 3, "see"); title(img, t, se - 0.05, "SEE YOU IN PART 3", 180, 130, WHITE, 9)
     return img
 
 

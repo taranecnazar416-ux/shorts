@@ -14,7 +14,8 @@ My hands are still shaking.
 [Three locked cards: ONLINE, CAREER, WORLD CUP]
 Last time I made you three promises. Online multiplayer. Career mode. And a World Cup.
 Today, Claude and I are going to keep all three.
-If you want a part three, hit like and subscribe right now. Okay? Let's play.
+If you want a part three, hit like and subscribe right now.
+If this video gets five hundred likes, I'll make part three. Okay? Let's play.
 
 ## PART 3 – New players
 [Old player on a turntable, then skeleton, body, kit, face]
@@ -84,4 +85,5 @@ And now I'm lifting a World Cup in a game I made by talking to an AI.
 [Three options, subscribe button]
 For part three, you decide. Street football, build your own stadium, or manager mode.
 Write one in the comments, and the most popular one gets made.
-Subscribe, and I'll see you in part three.
+So hit like, and subscribe.
+If this video gets five hundred likes, I'll make part three. See you there!
