@@ -27,12 +27,12 @@ def ov1(img, t, scr, once):
         return img
     once(a1, "boom"); once(a1, "cheer"); once(a1 - 0.5, "riser")
     img = flash(img, t, a1, 0.3)
-    title(img, t, a1 + 0.12, "PART 2", 230, 190, GOLD, b1 - a1 - 0.12, "PIXEL STRIKERS II")
+    title(img, t, a1 + 0.12, "PART 2", 330, 170, GOLD, b1 - a1 - 0.12, "PIXEL STRIKERS II", cx=440)
     for a, b, s in ((b1, q1[0], "NEW PLAYERS"), (q1[0], q1[1], "ONLINE"), (q1[1], q1[2], "CAREER MODE")):
-        once(a, "whip"); once(a + 0.02, "boom"); title(img, t, a, s, 210, 130, WHITE, b - a); img = flash(img, t, a, 0.14) if t < a + 0.14 else img
+        once(a, "whip"); once(a + 0.02, "boom"); title(img, t, a, s, 120, 130, WHITE, b - a); img = flash(img, t, a, 0.14) if t < a + 0.14 else img
     once(q1[2], "swoosh_big"); once(q1[2] + 1.4, "kick")
     if q1[2] <= t < q1[3]:
-        pen_board(img, [1, 1, 1, 1], [1, 1, 1, 0]); title(img, t, q1[2] + 0.35, "WORLD CUP FINAL", 300, 92, GOLD, 1.6)
+        pen_board(img, [1, 1, 1, 1], [1, 1, 1, 1, 0]); title(img, t, q1[2] + 0.35, "WORLD CUP FINAL", 300, 92, GOLD, 1.6)
     once(q1[2] + 1.95, "net"); once(q1[3], "reveal"); once(q1[3] + 0.4, "heartbeat")
     return img
 
@@ -106,7 +106,7 @@ def callout(img, t, t0, text, x, y, tx, ty, col=GOLD):
 def ov3(img, t, scr, once):
     if t < c3:
         img = vhs(img, t); sa, eg = W_(3, 1, "sausages"), W_(3, 1, "boiled")
-        title(img, t, W_(3, 0, "talk"), "THIS GUY", 210, 130, RED, sa - W_(3, 0, "talk") - 0.35); once(W_(3, 0, "talk"), "stamp")
+        title(img, t, W_(3, 0, "talk"), "THIS GUY", 300, 130, RED, sa - W_(3, 0, "talk") - 0.35, cx=1440); once(W_(3, 0, "talk"), "stamp")
         callout(img, t, sa - 0.1, "SAUSAGE ARMS", 440, 420, 800, 560) if t < eg - 0.1 else None; once(sa - 0.1, "pop"); once(eg, "pop")
         callout(img, t, eg, "BOILED EGG", 1450, 260, 1040, 300); 
         s = W_(3, 1, "star"); stamp(img, t, s, "MY STAR STRIKER", W / 2, 830, RED, 78); once(s, "scratch"); return img
@@ -196,7 +196,7 @@ def ov5(img, t, scr, once):
         paste_c(img, button_img("REPLAY", RED, 44, tcol=WHITE), 210, 120, 1 if int(t * 2.4) % 2 == 0 else 0.97); n = int(1 + 49 * ease((t - r5) / (c5 - r5 - 0.4)))
         paste_c(img, text_img(f"x{n}", 130, GOLD), W - 230, 190, 1 + 0.08 * ((t * 12) % 1 < 0.3)); once(r5, "swoosh_big"); once(r5b, "whip"); once(r5 + 1.1, "sparkle"); [once(r5 + 0.3 * j, "tick") for j in range(0)]
     if t >= c5:
-        once(c5, "goal"); once(c5, "boom"); title(img, t, c5 + 0.05, "GOOOAL!", 220, 210, GOLD, 2.4); lt(img, t, c5 + 0.4, "VOLTA", "WHAT DID I JUST DO?!", 1.9, 800)
+        once(c5, "goal"); once(c5, "boom"); title(img, t, c5 + 0.05, "GOOOAL!", 125, 170, GOLD, 2.4); lt(img, t, c5 + 0.4, "VOLTA", "WHAT DID I JUST DO?!", 1.9, 800)
     return img
 
 
@@ -323,6 +323,18 @@ def train(t):
     v = 5.6; x = 40 + v * t; y = 34 + 1.1 * math.sin(x * 0.9); d = math.atan2(1.1 * 0.9 * math.cos(x * 0.9), 1); ph = x / stride(v); return st(t, cam([x + 3.0, 0.9, 39.5], [x + 0.4, 0.95, y], 36), [[0, x, y, d, v, ph, None, 0, 1]], dribble(x, y, d, ph, v), dof=[5.6, 0.5], hype=0.3)
 
 
+_ph = {}
+
+
+def PHOTO():
+    """Head shot for the career card, cut from the kit clip."""
+    if not _ph:
+        c = Clip(os.path.join(B3D, "7_05.mp4"), 2.0); im = c.next(); c.p.kill(); x, y, w = PH_BOX; im = im.crop((x, y, x + w, y + w)).resize((270, 270), Image.LANCZOS).convert("RGBA")
+        yy, xx = np.mgrid[0:270, 0:270] / 269.0; a = np.clip(np.minimum(xx, 1 - xx) / 0.16, 0, 1) * np.clip(yy / 0.12, 0, 1); im.putalpha(Image.fromarray((a * 255).astype(np.uint8))); _ph[0] = im
+    return _ph[0]
+
+
+PH_BOX = (775, 95, 380)
 SC[7] = [B(0, n7, lambda t: stage(t, (8, 50, 40), (10, 20, 80))), R(n7, t7, "snow", ROV, lonely, dim=dict(empty=0.9)), R(t7, pl7, "day", ROV, train, dim=dict(empty=0.6)), R(pl7, sc7, "day", ROV3, lambda t: duel(t + 0.1, 1.4)), R(sc7, up7, "day", ROV3, shift(lambda t: pen(t, view="side", gy=36.4, gz=1.4, tk=0.95), 0.6)),
          R(up7, ph7, "sunset", ROV, lambda t: kit_show(t, ph7 - up7, act="crossed", r0=3.4, r1=2.5)), B(ph7, si7, lambda t: stage(t, (40, 10, 60), (10, 30, 90))), B(si7, di7, lambda t: stage(t, (12, 20, 60), (20, 20, 40))), R(di7, DUR[7], "night", ROYV, lambda t: kit_show(t, DUR[7] - di7, act="vee", r0=4.6, r1=3.2, scr=dict(big="WELCOME", hot=1)))]
 
@@ -331,7 +343,7 @@ def ov7(img, t, scr, once):
     if t < n7:
         paste_c(img, promise_card(1, 0), W / 2, 500, ease_back((t - 0.25) / 0.3)); once(0.3, "stamp"); return img
     if t < t7:
-        once(n7, "groan"); f = W_(7, 1, "Rated") - 0.1; paste_c(img, rating_card(58), 340, 480, ease_back((t - f) / 0.3)) if t > f else None; once(f, "stamp"); title(img, t, n7 + 0.15, "A NOBODY", 200, 120, WHITE, f - n7 + 0.3, cx=1250); w = W_(7, 1, "worst") - 0.1
+        once(n7, "groan"); f = W_(7, 1, "Rated") - 0.1; paste_c(img, rating_card(58, photo=PHOTO()), 340, 480, ease_back((t - f) / 0.3)) if t > f else None; once(f, "stamp"); title(img, t, n7 + 0.15, "A NOBODY", 200, 120, WHITE, f - n7 + 0.3, cx=1250); w = W_(7, 1, "worst") - 0.1
         stamp(img, t, w, "WORST TEAM IN THE LEAGUE", 1260, 230, RED, 62); once(w, "stamp"); return img
     if t < up7:
         for a, b, s in ((t7, pl7, "TRAIN"), (pl7, sc7, "PLAY"), (sc7, up7, "SCORE")):
@@ -346,7 +358,7 @@ def ov7(img, t, scr, once):
         k = 1 + 0.18 * max(0, 1 - (t - lv) / 0.25) if lv else 1; col = {66: (110, 116, 130), 75: (176, 130, 20), 88: (96, 36, 190)}.get(r, (120, 78, 40)); 
         if r == 88:
             ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); rays(img, 1420, 480, t, GOLD, 60)
-        paste_c(img, rating_card(r, col=col), 1420, 480, k * 1.08); title(img, t, s88, "88!", 230, 200, GOLD, 2, cx=520); return img
+        paste_c(img, rating_card(r, col=col, photo=PHOTO()), 1420, 480, k * 1.08); title(img, t, s88, "88!", 230, 200, GOLD, 2, cx=520); return img
     if t < ph7:
         return img
     if t < si7:
@@ -368,7 +380,7 @@ def ov7(img, t, scr, once):
         paste_c(img, im, W / 2, 490, 1, 1, 3); 
         if u >= 1: stamp(img, t, si7 + 0.75, "SIGNED", 1240, 330, LIME, 90)
         once(si7 + 0.75, "stamp"); return img
-    once(di7, "boom"); once(di7, "goal"); img = flash(img, t, di7, 0.25); title(img, t, di7 + 0.1, "DIDN'T READ IT", 200, 120, GOLD, 4, "WELCOME TO ROYAL PIXEL FC")
+    once(di7, "boom"); once(di7, "goal"); img = flash(img, t, di7, 0.25); title(img, t, di7 + 0.1, "DIDN'T READ IT", 420, 92, GOLD, 4, "WELCOME TO ROYAL PIXEL FC", cx=420)
     return img
 
 
@@ -444,7 +456,7 @@ f9 = W_(9, 0, "A", 1) - 0.1; o9 = W_(9, 0, "One") - 0.1; k9 = L(9, 1) - 0.1; g9 
 SC[9] = [R(0, f9, "night", CAST22, lambda t: walkout(t, 2.0)), R(f9, o9, "night", CAST22, lambda t: drone(t, 1.6, 1.2, 0.95, h0=25, h1=22, smoke=1, hype=1)), R(o9, k9, "night", TRIO, lambda t: anthem(t, k9 - o9)),
          R(k9, c9, "night", CAST22, match("goal", 3, "tv", seed=8, tg=g9 - k9 + 0.15, zoom=(1.0, 1.3), scr=dict(s=[0, 0], time="09'"))), R(c9, e9, "night", TRIO, lambda t: knee_slide(t + 0.4, scr=dict(big="GOAL!", hot=1))),
          R(e9, s9b, "night", CAST22, match("goal", 3, "goal", seed=9, tg=g9b - e9 + 0.15, home=1, gy=31.8, user=False, scr=dict(s=[1, 0], time="45+2"))), R(s9b, h9, "night", TRIO, lambda t: st(t, cam([52.5 + 0.8, 1.66, 40.2], [52.5, 1.62, 38], 26), [[0, 52.5, 38, PI / 2, 0, 0, "despair", cl(t / 0.8), 1], [2, 51.1, 36.4, PI / 2, 0, 0, None, 0, 1]], dof=[2.3, 0.6], scr=dict(s=[1, 1], time="HALF TIME"))),
-         R(h9, at9, "night", CAST22, match("play", 1.5, "low", seed=12)), R(at9, df9, "night", TRIO, shift(lambda t: pen(t, result="save", view="net", gy=36.6, gz=1.2, tk=0.7), 0.35)), R(df9, cl9, "night", TRIO, shift(slide_tackle, 0.35)), R(cl9, ft9, "night", CAST22, match("post", 2.2, "tv", seed=14, tg=1.35, zoom=(1.0, 1.3), scr=dict(s=[1, 1], time="90+3", hot=1))),
+         R(h9, at9, "night", CAST22, match("play", 1.5, "low", seed=12)), R(at9, df9, "night", TRIO, shift(lambda t: pen(t, result="save", view="net", gy=36.6, gz=1.2, tk=0.7, scr=dict(s=[1, 1], time="57'")), 0.35)), R(df9, cl9, "night", TRIO, shift(slide_tackle, 0.35)), R(cl9, ft9, "night", CAST22, match("post", 2.2, "tv", seed=14, tg=1.35, zoom=(1.0, 1.3), scr=dict(s=[1, 1], time="90+3", hot=1))),
          R(ft9, bl9, "night", CAST22, lambda t: drone(t, 1.2, 0.5, 0.62, h0=30, h1=30, hype=0.4, scr=dict(s=[1, 1], time="FULL TIME"))), D2(R(bl9, pn9, "night", TRIO, lambda t: st(t, cam([52.75, 1.66, 40.0 - 0.3 * t], [52.5, 1.64, 38], 20), [[0, 52.5, 38, PI / 2, 0, 0, None, 0, 1]], dof=[2, 0.7]), HS), R(bl9, pn9, "night", TRIO, lambda t: st(t, cam([52.25, 1.64, 40.0 - 0.3 * t], [52.5, 1.62, 38], 20), [[1, 52.5, 38, PI / 2, 0, 0, None, 0, 1]], dof=[2, 0.7]), HS), lambda a, b, t: split6(a, b, t)),
          R(pn9, DUR[9], "night", TRIO, lambda t: st(t, cam([92.6 - 0.3 * t, 0.35, 34.9], [98, 0.8, 34], 36), [[3, 104.6, 34, PI, 0, 0, "bounce", t, 1]], [94, 34, 0, 0.4, 0], dof=[1.8, 0.3], hype=0.3, scr=dict(s=[1, 1], time="PENALTIES", hot=1)))]
 
@@ -488,7 +500,7 @@ SC[10] = [R(0, p10[0], "night", TEAM, wall), R(p10[0], p10[1], "night", TRIO, sh
 def ov10(img, t, scr, once):
     H1 = [1] if t > p10[0] + 0.94 else []; A1 = [1] if t > p10[1] + 0.94 else []; H1 = [1, 1] if t > p10[2] + 0.94 else H1
     if t < p10[0]:
-        title(img, t, 0.45, "PENALTIES", 200, 160, RED, 3); once(0.4, "heartbeat"); return img
+        title(img, t, 0.45, "PENALTIES", 120, 130, RED, 3); once(0.4, "heartbeat"); return img
     for j, a in enumerate(p10[:4]):
         dl = 0.25 if j == 3 else 0; once(a, "whip"); once(a + 0.42 + dl, "kick"); once(a + 0.94 + dl, ("net", "net", "net", "post")[j]); once(a + 0.96 + dl, ("cheer", "groan", "cheer", "goal")[j])
     ps = p10[3] + 1.19; H1 = [1, 1, 1, 1] if t > p10[2] + 0.94 else ([1, 1, 1] if t > p10[0] + 0.94 else [1, 1]); A1 = [1, 1, 1, 1, 0] if t > ps else ([1, 1, 1, 1] if t > p10[1] + 0.94 else [1, 1, 1])
@@ -502,9 +514,9 @@ def ov10(img, t, scr, once):
     if ru10 <= t < go10:
         d = ImageDraw.Draw(img); u = cl((t - sh10 + 0.55) / 0.5); x, y = W / 2 - 200, 880; d.polygon([(x, y), (x + 420, y), (x + 408, y + 30), (x - 12, y + 30)], fill=INK, outline=WHITE, width=3); d.polygon([(x + 4, y + 5), (x + 4 + 400 * u, y + 5), (x - 4 + 400 * u, y + 25), (x - 4, y + 25)], fill=(255, int(210 - 170 * u), 50)); pads(img, t, [(sh10 - 0.55, sh10, "B")])
     once(sh10, "kick"); once(go10 + 0.98, "net"); once(go10 + 0.98, "goal"); once(go10 + 1.0, "boom"); once(go10 + 1.0, "M:L2")
-    img = flash(img, t, go10 + 0.98, 0.25); once(ce10, "victory"); once(ce11, "cheer"); title(img, t, go10 + 1.0, "GOOOAL!!!", 230, 220, GOLD, ce10 - go10 + 0.5); title(img, t, ce10 + 0.55, "WORLD CHAMPIONS", 210, 150, GOLD, ce11 - ce10 - 0.55)
+    img = flash(img, t, go10 + 0.98, 0.25); once(ce10, "victory"); once(ce11, "cheer"); title(img, t, go10 + 1.0, "GOOOAL!!!", 230, 220, GOLD, ce10 - go10 + 0.5); title(img, t, ce10 + 0.55, "WORLD CHAMPIONS", 120, 130, GOLD, ce11 - ce10 - 0.55)
     if t > ce11 + 0.3:
-        title(img, t, ce11 + 0.3, "PIXELIA", 190, 170, WHITE, 5, "WORLD CHAMPIONS")
+        title(img, t, ce11 + 0.3, "PIXELIA", 850, 170, WHITE, 5, "WORLD CHAMPIONS")
     return img
 
 
