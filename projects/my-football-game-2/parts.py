@@ -299,7 +299,7 @@ OV[6] = ov6
 # ======================================================================== T1..T3 promise kept
 def mk_board(done, new, extra):
     def ov(img, t, scr, once):
-        once(0.75, "stamp"); once(0.8, "level_up"); once(0.35, "swoosh"); board(img, t, done, new); paste_c(img, text_img(extra, 100, GOLD), W / 2, 130, ease_back((t - 0.85) / 0.25)) if t > 0.85 else None
+        once(0.75, "stamp"); once(0.8, "level_up"); once(0.35, "swoosh"); board(img, t, done, new, cy=620); paste_c(img, text_img(extra, 100, GOLD), W / 2, 190, ease_back((t - 0.85) / 0.25)) if t > 0.85 else None
         return img if t < 0.75 else shake(img, t, 0.75, 0.35, 12)
     return ov
 

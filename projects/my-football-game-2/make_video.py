@@ -242,7 +242,7 @@ def ico(kind, s=200):
     """Flat icons: globe, star, cup, ball, phone, lock, check, build, board."""
     k = 2; S = s * k; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = S / 2; w = int(S * 0.055)
     if kind == "globe":
-        d.ellipse([w, w, S - w, S - w], outline=WHITE, width=w); d.ellipse([S * .3, w, S * .7, S - w], outline=WHITE, width=w); d.line([w, c, S - w, c], fill=WHITE, width=w); d.arc([S * .02, -S * .32, S * .98, S * .30], 25, 155, fill=WHITE, width=w); d.arc([S * .02, S * .70, S * .98, S * 1.32], 205, 335, fill=WHITE, width=w)
+        d.ellipse([w, w, S - w, S - w], outline=WHITE, width=w); d.ellipse([S * .3, w, S * .7, S - w], outline=WHITE, width=w); d.line([w, c, S - w, c], fill=WHITE, width=w); [d.line([S * .14, S * y, S * .86, S * y], fill=WHITE, width=w) for y in (.28, .72)]
     if kind == "star":
         d.polygon([(c + (c * .95 if i % 2 == 0 else c * .42) * math.sin(i * math.pi / 5), c - (c * .95 if i % 2 == 0 else c * .42) * math.cos(i * math.pi / 5)) for i in range(10)], fill=WHITE)
     if kind == "cup":
