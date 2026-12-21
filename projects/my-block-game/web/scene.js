@@ -141,7 +141,7 @@ function mat(kind, extra = {}) {
   const m = new THREE.MeshStandardMaterial({ map: tex(kind), normalMap: SEAM.has(kind) ? null : NORMAL, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.85, ...extra });
   if (kind === 'crystal') { m.emissiveMap = tex('crystal_e'); m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 1.6; m.roughness = 0.4; }
   if (kind === 'gold') { m.metalness = 0.2; m.roughness = 0.5; }
-  if (kind === 'lava') { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 1.4; m.normalMap = null; lavaTex.push(m.map); m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; }
+  if (kind === 'lava') { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 0.75; m.normalMap = null; lavaTex.push(m.map); m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; }
   if (kind === 'snow') m.roughness = 0.6;
   return m;
 }
@@ -263,7 +263,7 @@ function makeBit() {
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.58, 0.58), headM); head.position.y = 0.3; head.castShadow = true; neck.add(head);
   box(0.66, 0.2, 0.62, hat, 0, 0.62, -0.01, neck); box(0.68, 0.08, 0.64, std(0xf4f0e8), 0, 0.52, -0.01, neck);
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), std(0xf4f0e8, { noBevel: true })); pom.position.set(0, 0.78, -0.05); neck.add(pom);
-  box(0.66, 0.24, 0.12, std(0x5a3520), 0, 0.42, -0.26, neck);           // hair at the back
+  box(0.66, 0.46, 0.1, std(0x5a3520), 0, 0.3, -0.27, neck);           // hair at the back
   P.arms = [];
   for (const s of [-1, 1]) {
     const sh = new THREE.Group(); sh.position.set(s * 0.37, 0.52, 0); torso.add(sh);
@@ -458,7 +458,7 @@ window.setup = async (style) => {
       M4.makeTranslation(x + ox, y + 0.46, z + oz); head.setMatrixAt(i, M4);
       head.setColorAt(i, col.set(c ? 0xffd23a : 0xff4a5a));
     });
-    stem.castShadow = head.castShadow = PRO; scene.add(stem); scene.add(head);
+    stem.castShadow = head.castShadow = PRO; scene.add(stem); scene.add(head); decoMesh = [stem, head];
   }
   torchMeshes = { stick: new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.6, 0.12), std(0x7a4f28), 40), flame: new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xffd070 }), 40) };
   torchMeshes.stick.count = torchMeshes.flame.count = 0; scene.add(torchMeshes.stick); scene.add(torchMeshes.flame);
@@ -495,7 +495,7 @@ window.setup = async (style) => {
     const lava = byType[T.LAVA] || [], cr = byType[T.CRYSTAL] || [];
     let cx = 0, cy = 0, cz = 0; lava.forEach(p => { cx += p[0]; cy += p[1]; cz += p[2]; });
     const fixed = [];
-    if (lava.length) fixed.push([cx / lava.length + 0.5, cy / lava.length + 2.5, cz / lava.length + 0.5, 0xff7a2a, 160, 26]);
+    if (lava.length) fixed.push([cx / lava.length + 0.5, cy / lava.length + 2.5, cz / lava.length + 0.5, 0xff7a2a, 70, 26]);
     const R = rng(4);
     for (let i = 0; i < 3 && cr.length; i++) { const p = cr[Math.floor(R() * cr.length)]; fixed.push([p[0] + 0.5, p[1] + 0.5, p[2] + 0.5, 0x5ad8ff, 40, 14]); }
     fixed.forEach((f, i) => { plights[i].position.set(f[0], f[1], f[2]); plights[i].color.set(f[3]); plights[i].intensity = f[4]; plights[i].distance = f[5]; });
@@ -511,7 +511,7 @@ window.setup = async (style) => {
   fxMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), PRO ? new THREE.MeshStandardMaterial({ roughness: 0.8 }) : new THREE.MeshLambertMaterial(), 2000);
   fxMesh.count = 0; fxMesh.frustumCulled = false; fxMesh.castShadow = PRO; scene.add(fxMesh);
   fxMesh.setColorAt(0, col.set(0xffffff));
-  if (GRAY) { scene.overrideMaterial = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85, normalMap: NORMAL, normalScale: new THREE.Vector2(0.6, 0.6) }); scene.fog = new THREE.Fog(0xb9c6d6, 60, 170); }
+  if (GRAY) { sky.visible = false; scene.background = new THREE.Color(0xb9c6d6); scene.overrideMaterial = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85, normalMap: NORMAL, normalScale: new THREE.Vector2(0.6, 0.6) }); scene.fog = new THREE.Fog(0xb9c6d6, 60, 170); }
   if (PRO) {
     const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt);
@@ -616,9 +616,9 @@ window.renderFrame = (s) => {
   }
   // ---- world edits / reveal
   const torches = applyEdits(s.ed);
-  if (s.rise != null) rise(s.rise, s.rc[0], s.rc[1], s.rc[2]);
+  if (s.rise != null) { rise(s.rise, s.rc[0], s.rc[1], s.rc[2]); if (water) water.visible = s.rise > 1.05; if (decoMesh) decoMesh.forEach(m => m.visible = s.rise > 1.1); }
   if (LOOK !== 'cave') {
-    plights.forEach((pl, i) => { const tt = torches[i]; if (tt && day < 0.6) { pl.position.set(tt[0] + 0.5, tt[1] + 1.0, tt[2] + 0.5); pl.intensity = (PRO ? 14 : 4) * (1 - day / 0.6) * (0.9 + 0.1 * Math.sin(s.t * 13 + i)); pl.color.set(0xffa050); } else pl.intensity = 0; });
+    plights.forEach((pl, i) => { const tt = torches[i]; if (tt && day < 0.6) { pl.position.set(tt[0] + 0.5, tt[1] + 1.0, tt[2] + 0.5); pl.intensity = (PRO ? 5 : 3) * (1 - day / 0.6) * (0.9 + 0.1 * Math.sin(s.t * 13 + i)); pl.color.set(0xffa050); } else pl.intensity = 0; });
   }
   lavaTex.forEach((t, i) => { t.offset.set(Math.sin(s.t * 0.3) * 0.05, s.t * 0.02); });
   if (waterTex) waterTex.offset.set(s.t * 0.012, s.t * 0.008);
@@ -633,7 +633,7 @@ window.renderFrame = (s) => {
   if (s.p) {
     player.root.visible = true; poseBit(player, s.p, s.t);
     scr.p = project(s.p[0], s.p[1] + 2.1, s.p[2]).concat(project(s.p[0], s.p[1], s.p[2]).slice(0, 2));
-    if (LOOK === 'cave') { lantern.position.set(s.p[0], s.p[1] + 2.2, s.p[2]); lantern.intensity = 18; }
+    if (LOOK === 'cave') { lantern.position.set(s.p[0], s.p[1] + 2.2, s.p[2]); lantern.intensity = 6; }
   } else player.root.visible = false;
   // ---- mobs
   let gi = 0, ri = 0;

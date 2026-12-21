@@ -198,12 +198,23 @@ def cave_world(seed=5):
     w.v[cr] = CRYSTAL
     gold = s & near_air & (rng.random(s.shape) < 0.012)
     w.v[gold] = GOLD
+    # a crystal vein in the wall next to the path (shown being mined)
+    for x in (19, 20, 21):
+        cy_ = 12 + 2 * math.sin(x / 7.0 + 1)
+        z = int(32 + 6 * math.sin(x / 9.0))
+        fl = w.floor(x + 0.5, z + 0.5, cy_)
+        while z < N - 1 and w.v[x, fl, z] == AIR:
+            z += 1
+        for y in (fl, fl + 1):
+            w.v[x, y, z] = CRYSTAL
     # lava pool in the big room
     for x in range(34, 47):
         for z in range(30, 39):
             if ((x - 40) / 6.5) ** 2 + ((z - 34) / 4.5) ** 2 < 1:
-                g = w.ground(x, z)
+                g = w.floor(x + 0.5, z + 0.5, 13)
                 w.v[x, g - 1, z] = LAVA
+                if g - 2 > 0:
+                    w.v[x, g - 2, z] = LAVA
     return w
 
 
@@ -256,3 +267,17 @@ if __name__ == "__main__":
         w = f()
         p = w.save()
         print(p, len(w._exp), os.path.getsize(os.path.join(HERE, "web", p)) // 1024, "KB")
+
+
+def _floor(self, x, z, yh):
+    """Walkable floor below (or around) height yh at a float position (for caves with a ceiling)."""
+    xi, zi = int(math.floor(x)), int(math.floor(z))
+    y = int(yh)
+    while y < self.Y - 1 and self.solid(xi, y, zi):
+        y += 1
+    while y > 0 and not self.solid(xi, y - 1, zi):
+        y -= 1
+    return y
+
+
+World.floor = _floor
