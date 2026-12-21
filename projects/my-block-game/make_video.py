@@ -295,6 +295,7 @@ class Scene:
         if self.mode == "comp":
             if t - self.cut_t < 0.3:
                 img = cut_fx(img, (t - self.cut_t) / 0.3, self.cut_dir)
+            HUD_ON[0] = False
             self.hud(img, t)
             if self.ver:
                 badge(img, self.ver)
@@ -377,7 +378,7 @@ def captions(img, n, t):
                 x = W / 2 - sum(widths) / 2
                 d = ImageDraw.Draw(img)
                 sc = ease_back((t - c[0][0]) / 0.18)
-                y = 985 + (1 - sc) * 24
+                y = (882 if HUD_ON[0] else 985) + (1 - sc) * 24
                 for (s, e, _), w, wd in zip(c, words, widths):
                     on = s <= t < e + 0.05
                     col = LIME if on else WHITE
@@ -445,7 +446,7 @@ class P1(Scene):
             if k == 0:
                 img = self.game("pro", orbit(56, 14, 56, 58, 30, 1.6 + t * 0.06, 46), key="world", ed=HOUSE_EDITS); lab, col = "TODAY", LIME
             elif k == 1:
-                img = self.game("pro", cam((44 + u * 1.5, 29, 42), (44, 22, 6), 50), key="mtn", ed=HOUSE_EDITS); lab, col = "MOUNTAINS", WHITE
+                img = self.game("pro", cam((24 + u * 2, 21, 34), (6, 27, 2), 48), key="mtn", ed=HOUSE_EDITS); lab, col = "MOUNTAINS", WHITE
             elif k == 2:
                 img = self.game("cave", cam((26, 13.5, 31), (40, 9, 34), 60), world="cave", key="cave"); lab, col = "CAVES", SKY
             elif k == 3:
@@ -583,7 +584,7 @@ class P3(Scene):
         d = 3.8 + 1.5 * min(1, u / 6)
         img = self.game("void", cam((math.sin(0.5) * d, 1.2 + 0.2 * d / 4, math.cos(0.5) * d), (0, 0, 0), 40), key="cube", spin=u * 0.5)
         img = flash(img, t, self.cut, 0.25)
-        for j, s in enumerate(["1 BLOCK", "0 WORLD", "100% VOID"]):
+        for j, s in enumerate(["1 BLOCK", "0 WORLD", "100% VOID"] if t < L(3, 3) else []):
             stamp(img, t, L(3, 2, 0.05 + 0.3 * j), s, 430 + j * 530, 300 + (j % 2) * 520, RED if j < 2 else PURP, 72, rot=-8 + j * 6)
         if t >= L(3, 3):
             pop(img, "10/10 CUBE", t, L(3, 3, 0.05), W / 2, 230, 110, GOLD)
@@ -1414,7 +1415,7 @@ class P11(Scene):
         for s in (self.rise1, self.smash1, self.throws[0] + 0.9, self.rock_hit, self.down + 1.0):
             img = shake(img, t, s, 0.45, 16)
         toast(img, t, 0.2, "add a boss: the Stone Titan", 2.6, sfx_once)
-        pop(img, "STONE TITAN", t, self.rise1, W / 2, 330, 140, (255, 140, 40))
+        pop(img, "STONE TITAN", t, self.rise1, W / 2, 330, 140, (255, 140, 40), dur=max(1.2, L(11, 1) - self.rise1))
         if L(11, 1) <= t < L(11, 2):
             stamp(img, t, L(11, 1, 0.45), "LOSE = GAME DELETED", W / 2, 300, RED, 64, -4)
         if self.smash1 + 0.3 <= t < L(11, 3):

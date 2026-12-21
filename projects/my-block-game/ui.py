@@ -400,7 +400,11 @@ def hearts(img, n, maxn=10, t=0.0, x0=40, y0=36, blink=False):
 HOTBAR = ["grass", "dirt", "stone", "planks", "log", "pick", "sword", "torch", "crystal"]
 
 
+HUD_ON = [False]                       # set when a hotbar was drawn this frame, so captions move above it
+
+
 def hotbar(img, sel, items=HOTBAR):
+    HUD_ON[0] = True
     n = len(items)
     w = n * 96 + 20
     x0, y0 = W / 2 - w / 2, H - 140
