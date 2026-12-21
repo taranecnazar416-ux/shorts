@@ -4,25 +4,25 @@ One voice file per PART. Text in [brackets] is what appears on screen. It is not
 The game in the video is an original block game called BLOCKLANDS (own art, own characters).
 
 ## PART 1 – Hook
-[Blurred shots of the final game: world, caves, monsters, boss]
-I can't code. Not even one line.
-But I just made my own Minecraft... using only AI.
-A whole block world, caves, crafting, monsters, and a boss that almost broke me.
-And at the end, one fight decides if this game lives... or gets deleted.
+[The world builds itself, then sharp shots of mountains, caves, monsters and the boss]
+Yesterday, this world didn't exist.
+Today it has mountains, caves, monsters, and a giant stone boss.
+And the craziest part? I built all of it just by talking to an AI.
+So, is it better than Minecraft? Stay till the end, because the answer surprised me.
 
-## PART 2 – The challenge
+## PART 2 – The rule
 [Like + subscribe buttons pop up, then title card: "BLOCKLANDS"]
 But first, if you want to see how this ends, hit like and subscribe. It really helps.
-So here's the challenge. I'm using Claude, an AI, to build my own block game from zero.
-No game engine, no mods, no templates. Just me, typing what I want.
-Let's see how far this goes.
+This is Blocklands. My own block game, born in a blank chat window.
+I have one rule: I don't touch the code. I only describe what I want, and Claude builds it.
+Alright, let's build a world.
 
 ## PART 3 – First prompt
 [Typing the first prompt; one floating cube appears]
-My first message was simple: "Make me a block game."
-I pressed enter, waited a few seconds, and it gave me... one cube.
-No world. No player. Just a cube, floating in the void.
-Okay. Technically, that is a block game. I'll take it.
+So I opened a new chat and typed: "Make me a block game."
+A few seconds later, it gave me... one cube.
+That's it. One lonely block, spinning in the void.
+Honestly? Ten out of ten cube. But we're going to need a bit more.
 
 ## PART 4 – The world
 [Terrain generates: hills, trees, water]

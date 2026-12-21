@@ -388,14 +388,16 @@ def captions(img, n, t):
                 return
 
 
-def big_words(img, n, t):
+def big_words(img, n, t, cy=H / 2 + 10, size=210, line=None):
     for i in range(len(TIMINGS[n])):
+        if line is not None and i != line:
+            continue
         for j, (s, e, w) in enumerate(word_times(n, i)):
             if s <= t < e + 0.06:
-                im = text_img(w.upper().strip(".,"), 210, LIME if j % 3 == 2 else WHITE)
+                im = text_img(w.upper().strip(".,"), size, LIME if j % 3 == 2 else WHITE)
                 u = (t - s) / 0.12
                 sc = 1.35 - 0.35 * min(1, u)
-                paste_c(img, im, W / 2, H / 2 + 10, sc * min(1, 1500 / im.width), rot=(i % 2 * 2 - 1) * 2)
+                paste_c(img, im, W / 2, cy, sc * min(1, 1500 / im.width), rot=(i % 2 * 2 - 1) * 2)
                 return
 
 
@@ -408,70 +410,91 @@ def walker_main(keys, face=math.pi):
 
 
 class P1(Scene):
-    """Hook: huge words over blurred shots of the final game."""
+    """Hook: the world builds itself, sharp shots of what's inside, prompts fly in, the big question."""
     caps = False
 
     def setup(self):
         for i in range(4):
             self.at(L(1, i), "boom")
+        self.at(0.3, "rumble")
+        wt = word_times(1, 1)
+        self.shots = [wt[0][0]] + [s_ for s_, e_, w in wt if w.strip(",.").lower() in ("mountains", "caves", "monsters", "boss")]
+        for k in self.shots[1:]:
+            self.at(k - 0.03, "whip")
+        self.prompts = ["add mountains", "now add caves", "make some monsters", "add a giant boss"]
+        self.pt = [L(1, 2, 0.12 + 0.17 * j) for j in range(4)]
+        for k in self.pt:
+            self.at(k, "ui_pop")
+        self.at(L(1, 2, 0.8), "stamp")
         self.at(L(1, 3, 0.2), "riser"); self.at(L(1, 3), "braam"); self.at(L(1, 3) - 0.05, "M:L0")
-        self.at(L(1, 3, 0.55), "pop")
-        self.bit = walker_main([(0, 50.5, 72.5), (8, 60.5, 58.5)])
+        self.at(L(1, 3, 0.15), "pop")
         self.gl = [Actor(W_MAIN, [(0, 62.5 + k * 1.6, 74.5 - k), (8, 56.5 + k * 1.4, 67.5)]) for k in range(3)]
 
     def draw(self, t, frame):
         if t < L(1, 1):
-            img = blur(self.game("pro", orbit(56, 14, 56, 62, 34, 0.6 + t * 0.05, 45), key="orbit", p=None, ed=HOUSE_EDITS), 10, 2.5, 0.4)
-            img = zoom(img, 1 + 0.03 * t)
+            # line 1: the world literally builds itself
+            r1 = L(1, 1) - 0.3
+            rise = min(1.0, max(0.0, (t - 0.3) / (r1 - 0.3))) * 1.25
+            img = self.game("pro", orbit(56, 12, 56, 74, 36, 0.4 + t * 0.07, 46), key="hrise", rise=round(rise, 3), rc=[56, 56, 80])
+            tag(img, t, 0.25, "YESTERDAY", 300, 140, GOLD, 50)
+            big_words(img, 1, t, cy=860, size=130, line=0)
         elif t < L(1, 2):
-            b = self.bit
-            x, z = b.xz(t)
-            img = blur(self.game("pro", follow(x, b.y(t), z, b.yaw(t) + 0.7, 5.5, 1.6, 1.4, 48), key="walk", p=b.state(t, tool=1), ed=HOUSE_EDITS), 10, 2.5, 0.3)
-            tag(img, t, L(1, 1, 0.45), "MINECRAFT?", 470, 190, GOLD)
-            tag(img, t, L(1, 1, 0.72), "CLAUDE AI", 1450, 190, WHITE, icon="claude")
-        elif t < L(1, 3):
-            u = (t - L(1, 2)) / (L(1, 2, 1) - L(1, 2))
-            if u < 0.22:
-                img = self.game("pro", orbit(56, 14, 56, 55, 30, 2.4 + t * 0.08, 48), key="world", ed=HOUSE_EDITS); lab = "BLOCK WORLD"
-            elif u < 0.44:
-                img = self.game("cave", cam((26, 13.5, 31), (40, 9, 34), 60), world="cave", key="cave"); lab = "CAVES"
-            elif u < 0.62:
-                img = Image.new("RGB", (W, H), (60, 40, 30))
-                paste_c(img, item_icon("cpick", 520), W / 2, H / 2, 1.0, rot=math.sin(t * 3) * 8)
-                rays(img, W / 2, H / 2, t, (255, 220, 120), 50)
-                paste_c(img, item_icon("cpick", 520), W / 2, H / 2, 1.0, rot=math.sin(t * 3) * 8)
-                lab = "CRAFTING"
-            elif u < 0.8:
-                m = [[1, *g.state(t)[:3], g.yaw(t) + math.pi, (t * 1.7 + k * 0.3) % 1, 0, 1] for k, g in enumerate(self.gl)]
+            sh = self.shots
+            k = max(i for i, s_ in enumerate(sh) if t >= s_ - 0.03)
+            u = t - sh[k]
+            if k == 0:
+                img = self.game("pro", orbit(56, 14, 56, 58, 30, 1.6 + t * 0.06, 46), key="world", ed=HOUSE_EDITS); lab, col = "TODAY", LIME
+            elif k == 1:
+                img = self.game("pro", cam((44 + u * 1.5, 29, 42), (44, 22, 6), 50), key="mtn", ed=HOUSE_EDITS); lab, col = "MOUNTAINS", WHITE
+            elif k == 2:
+                img = self.game("cave", cam((26, 13.5, 31), (40, 9, 34), 60), world="cave", key="cave"); lab, col = "CAVES", SKY
+            elif k == 3:
+                m = [[1, *g.state(t)[:3], g.yaw(t) + math.pi, (t * 1.7 + j * 0.3) % 1, 0, 1] for j, g in enumerate(self.gl)]
                 img = self.game("pro", cam((63, HG + 3.0, 76), (57.5, HG + 0.8, 67), 52), key="night", m=m, day=0.08, ed=HOUSE_EDITS + TORCHES, bloom=True)
-                lab = "MONSTERS"
+                lab, col = "MONSTERS", PURP
             else:
                 img = self.game("dusk", cam((36, 16, 52), (36, 18, 30), 55), world="arena", key="boss", m=[[2, 36, 12, 30, 0, t * 0.3, 0, 0, 0, 0, 1]], titan=True)
-                lab = "A BOSS"
-            img = blur(img, 10, 2.5, 0.25)
-            img = zoom(img, 1.08 - 0.08 * ((u * 5) % 1))
-            b0 = max(f for f in (0, 0.22, 0.44, 0.62, 0.8) if u >= f)
-            tag(img, t, L(1, 2, b0), lab, W / 2, 200, LIME, 50)
+                lab, col = "A GIANT BOSS", RED
+            img = zoom(img, 1.1 - 0.1 * min(1, u / 0.5))
+            img = flash(img, t, sh[k], 0.1)
+            pop(img, lab, t, sh[k], W / 2, 900, 120, col)
+        elif t < L(1, 3):
+            # line 3: the prompts that built it
+            img = self.game("pro", orbit(56, 14, 56, 60, 28, 2.4 + t * 0.05, 46), key="orbit", ed=HOUSE_EDITS)
+            img = blur(img, 8, 2.2, 0.45)
+            for j, (txt, t0) in enumerate(zip(self.prompts, self.pt)):
+                if t < t0:
+                    continue
+                u = ease_back((t - t0) / 0.3)
+                f = font(40, "mono")
+                w = int(f.getlength(txt) + 170)
+                im = Image.new("RGBA", (w + 8, 104), (0, 0, 0, 0))
+                d = ImageDraw.Draw(im)
+                d.rounded_rectangle([6, 10, w + 6, 102], 26, fill=(0, 0, 0, 90))
+                d.rounded_rectangle([0, 0, w, 92], 26, fill=CREAM + (255,), outline=(222, 218, 208, 255), width=3)
+                im.alpha_composite(claude_icon(54, (t - t0) * 90), (22, 19))
+                d.text((96, 46), txt, font=f, fill=(38, 36, 32), anchor="lm")
+                x = W / 2 + (-330 if j % 2 == 0 else 330)
+                paste_c(img, im, x, 200 + j * 150, u, rot=(-3 if j % 2 == 0 else 3))
+            stamp(img, t, L(1, 2, 0.8), "JUST BY TALKING", W / 2, 860, LIME, 80, rot=-4)
         else:
             img = self.game("dusk", cam((36, 14, 46), (36, 18, 30), 50), world="arena", key="boss2", m=[[2, 36, 12, 30, 0, 0, 0, 0, 0, 0, 1]], titan=True)
             img = blur(img, 10, 2.5, 0.4)
             img = zoom(img, 1 + 0.05 * (t - L(1, 3)))
+            u = ease_back((t - L(1, 3, 0.05)) / 0.35) if t >= L(1, 3, 0.05) else 0
+            if u > 0:
+                q = text_img("BETTER THAN", 110, WHITE); q2 = text_img("MINECRAFT?", 170, GOLD)
+                paste_c(img, q, W / 2, 330, u, rot=-2)
+                paste_c(img, q2, W / 2, 500, u, rot=2)
+            if t >= L(1, 3, 0.4):
+                for j, (lab, col) in enumerate((("YES", LIME), ("NO", RED))):
+                    t0 = L(1, 3, 0.4) + j * 0.12
+                    if t >= t0:
+                        paste_c(img, button_img(lab, col, 70, tcol=WHITE), W / 2 + (j * 2 - 1) * 220, 720, ease_back((t - t0) / 0.3))
+                cursor(img, W / 2 + 120 * math.sin(t * 2.2), 760 + 25 * math.cos(t * 3))
+            pop(img, "WATCH TILL THE END", t, L(1, 3, 0.62), W / 2, 930, 64, WHITE)
         for i in range(4):
             img = flash(img, t, L(1, i), 0.12)
-        if t >= L(1, 3, 0.3):
-            u = ease_back((t - L(1, 3, 0.3)) / 0.35)
-            box = Image.new("RGBA", (780, 340), (0, 0, 0, 0))
-            d = ImageDraw.Draw(box)
-            d.rounded_rectangle([0, 14, 779, 339], 30, fill=shade_col(RED, 0.5))
-            d.rounded_rectangle([0, 0, 779, 325], 30, fill=CREAM, outline=INK, width=6)
-            d.text((390, 90), "DELETE GAME?", font=font(76, "t"), fill=INK, anchor="mm")
-            yes = button_img("YES", RED, 50, tcol=WHITE); no = button_img("NO", LIME, 50)
-            box.alpha_composite(yes, (130, 175)); box.alpha_composite(no, (450, 175))
-            paste_c(img, box, W / 2, 540, u)
-            if t > L(1, 3, 0.55):
-                cursor(img, W / 2 - 120 + 40 * math.sin(t * 2), 620 + 20 * math.cos(t * 3))
-        if t < L(1, 3, 0.3):
-            big_words(img, 1, t)
         return img
 
 
@@ -483,8 +506,9 @@ class P2(Scene):
         for k in (self.like, self.sub, self.bell):
             self.at(k, "click"); self.at(k + 0.02, "pop")
         self.at(L(2, 1) - 0.05, "boom"); self.at(L(2, 1), "M:L1")
-        for j in range(3):
-            self.at(L(2, 2, 0.1 + 0.22 * j), "stamp")
+        self.at(L(2, 2, 0.12), "stamp")
+        for j in range(2):
+            self.at(L(2, 2, 0.55 + 0.2 * j), "pop")
         self.at(L(2, 3), "boom"); self.at(L(2, 3) - 0.05, "M:L2")
 
     def draw(self, t, frame):
@@ -524,16 +548,17 @@ class P2(Scene):
                 t0 = L(2, 1) + 0.3 + j * 0.1
                 if t >= t0:
                     paste_c(img, button_img(s_, LIME if j == 0 else WHITE, 50), W / 2, 520 + j * 120, ease_back((t - t0) / 0.3))
-            tag(img, t, L(2, 1, 0.3), "CLAUDE AI", 380, 540, WHITE, icon="claude")
-            tag(img, t, L(2, 1, 0.55), "BUILDS THE GAME", 1540, 540, GOLD, 46)
+            tag(img, t, L(2, 1, 0.35), "BORN IN A CHAT", 400, 540, WHITE, 46, icon="claude")
+            tag(img, t, L(2, 1, 0.6), "100% MY GAME", 1520, 540, GOLD, 46)
         else:
-            for j, s_ in enumerate(["NO GAME ENGINE", "NO MODS", "NO TEMPLATES"]):
-                stamp(img, t, L(2, 2, 0.1 + 0.22 * j), s_, W / 2 + (j - 1) * 560, 560 + (j % 2) * 40, RED, 56, rot=-5 + j * 4)
-            pop(img, "JUST ME + AI", t, L(2, 2, 0.8), W / 2, 790, 96, LIME)
+            pop(img, "MY ONE RULE:", t, L(2, 2, 0.02), W / 2, 470, 90, GOLD)
+            stamp(img, t, L(2, 2, 0.12), "I DON'T TOUCH THE CODE", W / 2, 620, RED, 70, rot=-3)
+            for j, s_ in enumerate(["I DESCRIBE IT", "CLAUDE BUILDS IT"]):
+                tag(img, t, L(2, 2, 0.55 + 0.2 * j), s_, W / 2 + (j * 2 - 1) * 400, 800, LIME if j else WHITE, 54, icon="claude" if j else None)
         if t >= L(2, 3):
             img = blur(zoom(img, 1 + 0.15 * ease((t - L(2, 3)) / 0.6)), 8, 2.5, 0.45)
             img = flash(img, t, L(2, 3), 0.2)
-            pop(img, "LET'S GO!", t, L(2, 3), W / 2, 520, 230, GOLD)
+            pop(img, "LET'S BUILD!", t, L(2, 3), W / 2, 520, 220, GOLD)
         return img
 
 
@@ -541,7 +566,7 @@ class P3(Scene):
     ver = "v0.1"
 
     def setup(self):
-        self.cut = L(3, 1, 0.62)
+        self.cut = [s_ for s_, e_, w in word_times(3, 1) if w.startswith("one")][0] - 0.05
         self.at(self.cut, "boom"); self.at(self.cut, "M:CUT"); self.at(L(3, 3), "M:L0")
         for j in range(3):
             self.at(L(3, 2, 0.05 + 0.3 * j), "stamp")
@@ -558,9 +583,11 @@ class P3(Scene):
         d = 3.8 + 1.5 * min(1, u / 6)
         img = self.game("void", cam((math.sin(0.5) * d, 1.2 + 0.2 * d / 4, math.cos(0.5) * d), (0, 0, 0), 40), key="cube", spin=u * 0.5)
         img = flash(img, t, self.cut, 0.25)
-        for j, s in enumerate(["NO WORLD", "NO PLAYER", "JUST A CUBE"]):
+        for j, s in enumerate(["1 BLOCK", "0 WORLD", "100% VOID"]):
             stamp(img, t, L(3, 2, 0.05 + 0.3 * j), s, 430 + j * 530, 300 + (j % 2) * 520, RED if j < 2 else PURP, 72, rot=-8 + j * 6)
-        pop(img, "...IT'S A BLOCK GAME. TECHNICALLY.", t, L(3, 3, 0.25), W / 2, 820, 72, WHITE)
+        if t >= L(3, 3):
+            pop(img, "10/10 CUBE", t, L(3, 3, 0.05), W / 2, 230, 110, GOLD)
+            pop(img, "...BUT WE NEED MORE.", t, L(3, 3, 0.6), W / 2, 820, 72, WHITE)
         pop(img, "STEP 1", t, self.cut + 0.2, 170, 150, 64, GOLD)
         return img
 
