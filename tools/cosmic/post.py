@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageFilter
 D, SONG, OUT = sys.argv[1:4]
+F0, F1 = map(int, sys.argv[4].split('-')) if len(sys.argv) > 4 else (0, 819)   # optional frame range for previews
 W, H, FPS, N = 1080, 1920, 30, 819
 B0, B = .79, .6122
 CUTS = [124, 222, 316, 391, 463, 481, 499, 518, 529, 612, 685, 758]
@@ -60,12 +61,12 @@ def frame(i):
     return x.clip(0, 255).astype(np.uint8).tobytes()
 
 
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', SONG,
-                      '-map', '0:v', '-map', '1:a', '-af', 'volume=-3dB,alimiter=limit=0.89:level=false,afade=t=out:st=27.12:d=0.18', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17',
-                      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-t', '27.3', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(F0 / FPS), '-i', SONG,
+                      '-map', '0:v', '-map', '1:a', '-af', 'volume=-3dB,alimiter=limit=0.89:level=false,afade=t=out:st=%.2f:d=0.18' % ((F1 - F0) / FPS - .18) + '', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17',
+                      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-t', '%.3f' % ((F1 - F0) / FPS), '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(4) as ex:
-    for s in range(0, N, 16):
-        for d in ex.map(frame, range(s, min(N, s + 16))):
+    for s in range(F0, F1, 16):
+        for d in ex.map(frame, range(s, min(F1, s + 16))):
             p.stdin.write(d)
 p.stdin.close()
 sys.exit(p.wait())
