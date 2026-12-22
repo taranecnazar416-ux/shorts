@@ -6,7 +6,9 @@ from PIL import Image, ImageFilter
 D, SONG, OUT = sys.argv[1:4]
 W, H, FPS, N = 1080, 1920, 30, 819
 B0, B = .79, .6122
-CUTS = [124, 222, 316, 391, 463, 529, 612, 685, 758]
+CUTS = [124, 222, 316, 391, 463, 481, 499, 518, 529, 612, 685, 758]
+# frames whose motion blur straddles a cut inside shot F -> use the clean neighbour
+SWAP = {480: 479, 481: 482, 498: 497, 499: 500, 517: 516, 518: 519}
 DROPS = (13.03, 22.83)
 gy, gx = np.mgrid[0:H, 0:W].astype(np.float32)
 vig = 1 - .38 * np.clip(((gx / W - .5) ** 2 * 1.5 + (gy / H - .5) ** 2) * 1.6, 0, 1)[..., None]
@@ -22,7 +24,7 @@ def zoom(im, z, dx=0, dy=0, rot=0):
 
 def frame(i):
     t = i / FPS
-    im = Image.open(os.path.join(D, 'f%04d.png' % i)).convert('RGB').resize((W, H), Image.LANCZOS)
+    im = Image.open(os.path.join(D, 'f%04d.png' % SWAP.get(i, i))).convert('RGB').resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(2, 60, 2))
     b = (t + .012 - B0) / B
     k = math.exp(-9 * (b - math.floor(b)) * B) if b >= 0 and not (9.5 < t < 13 or 20.5 < t < 22.8) else 0

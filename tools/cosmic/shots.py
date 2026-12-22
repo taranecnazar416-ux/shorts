@@ -439,10 +439,10 @@ def shot_E():
         tree_common(S, t, 13.03)
         # plunge from the star down to the snowman, then swing low
         u = smooth(q / 1.25)
-        a = lerp(-2.6, -math.pi / 2, u) + .32 * smooth((q - 1.0) / 1.5)
+        a = lerp(-2.6, -math.pi / 2, u) + .20 * smooth((q - 1.0) / 1.5)
         d = lerp(7, 16.6, u) - .35 * kick(t)
         p = V((d * math.cos(a), d * math.sin(a), lerp(24.5, 1.6, u ** .8)))
-        look(cam, p, (0, 0, lerp(19.5, 8.6, u)), lerp(.5, 0, u) + .05 * math.sin(q * 4))
+        look(cam, p, (0, -5.0 * smooth((q - 1.0) / 1.5), lerp(19.5, 8.6, u)), lerp(.5, 0, u) + .05 * math.sin(q * 4))
         cam_word(cam, w1, 0, 2.55, 6, .08); cam_word(cam, w2, 0, 1.45, 6, .08); cam_word(cam, w3, 0, 2.3, 6, -.08)
         pop(w1, t, 13.36, 14.42); pop(w2, t, 13.56, 14.44); pop(w3, t, 14.60)
     return up, [(a, 'default_value') for a in S['tw']]
