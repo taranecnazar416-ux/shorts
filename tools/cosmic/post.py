@@ -13,7 +13,7 @@ SWAP = {480: 479, 481: 482, 498: 497, 499: 500, 517: 516, 518: 519}
 DROPS = (13.03, 22.83)
 gy, gx = np.mgrid[0:H, 0:W].astype(np.float32)
 vig = 1 - .38 * np.clip(((gx / W - .5) ** 2 * 1.5 + (gy / H - .5) ** 2) * 1.6, 0, 1)[..., None]
-grain = np.random.default_rng(0).normal(0, 3.2, (H + 64, W + 64, 1)).astype(np.float32)
+grain = np.random.default_rng(0).normal(0, 1.8, (H + 64, W + 64, 1)).astype(np.float32)
 
 
 def zoom(im, z, dx=0, dy=0, rot=0):
@@ -62,7 +62,7 @@ def frame(i):
 
 
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(F0 / FPS), '-i', SONG,
-                      '-map', '0:v', '-map', '1:a', '-af', 'volume=-3dB,alimiter=limit=0.89:level=false,afade=t=out:st=%.2f:d=0.18' % ((F1 - F0) / FPS - .18) + '', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17',
+                      '-map', '0:v', '-map', '1:a', '-af', 'volume=-3dB,alimiter=limit=0.89:level=false,afade=t=out:st=%.2f:d=0.18' % ((F1 - F0) / FPS - .18) + '', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '20M', '-bufsize', '30M',
                       '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-t', '%.3f' % ((F1 - F0) / FPS), '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(4) as ex:
     for s in range(F0, F1, 16):
