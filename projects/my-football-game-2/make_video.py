@@ -144,32 +144,41 @@ def word_times(n, i):
     return out
 
 
+_cw = {}
+
+
+def cap_word(w, size, col):
+    """One subtitle word: clean bold letters, thin dark edge, soft shadow. Drawn at 2x for smooth edges."""
+    if (w, size, col) not in _cw:
+        f = font(size * 2, "cap"); wd = int(f.getlength(w)); p = 48; im = Image.new("RGBA", (wd + 2 * p, size * 3 + 2 * p), (0, 0, 0, 0)); xy = (p, im.height / 2)
+        sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).text((xy[0], xy[1] + 8), w, font=f, fill=255, anchor="lm", stroke_width=12, stroke_fill=255)
+        im.paste((0, 0, 0, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.6)))
+        ImageDraw.Draw(im).text(xy, w, font=f, fill=col, anchor="lm", stroke_width=7, stroke_fill=(10, 12, 24)); _cw[w, size, col] = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+    return _cw[w, size, col]
+
+
 def captions(img, n, t):
-    """Up to 4 words on a dark slanted plate; the spoken word sits on a cyan block."""
+    """Clean subtitles: up to 4 words, no box, the spoken word lights up yellow and grows a little."""
     for i, (a, b, text) in enumerate(TIMINGS[n]):
         if not (LEAD + a - 0.05 <= t <= LEAD + b + 0.25):
             continue
-        chunks, cur = [], []
-        for w in word_times(n, i):
-            cur.append(w)
-            if len(cur) >= 4 or w[2][-1] in ",.?!:" and len(cur) >= 2:
-                chunks.append(cur); cur = []
-        if cur:
-            chunks.append(cur)
+        chunks, sent = [], []
+        for w in word_times(n, i):                      # never mix two sentences; short even groups
+            sent.append(w)
+            if w[2][-1] in ".?!" or w[2][-1] == "," and len(sent) >= 2:
+                k = -(-len(sent) // 4); q = [len(sent) * j // k for j in range(k + 1)]; chunks += [sent[q[j]:q[j + 1]] for j in range(k)]; sent = []
+        if sent:
+            chunks.append(sent)
         for c in chunks:
             if c[0][0] - 0.05 <= t < c[-1][1] or (c is chunks[-1] and t >= c[0][0]):
-                f = font(56, "t"); words = [w[2].upper() for w in c]; ws = [f.getlength(w) for w in words]; g = 20; tot = sum(ws) + g * (len(ws) - 1)
-                y = 984 + (1 - ease_back((t - c[0][0]) / 0.16)) * 20; x = W / 2 - tot / 2; h = 43
-                ov = Image.new("RGBA", (int(tot) + 140, 2 * h + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); ox = 70
-                P = lambda x0, x1, r=0: [(x0 + 9, 10 - r), (x1 + 9, 10 - r), (x1 - 9, 10 + 2 * h + r), (x0 - 9, 10 + 2 * h + r)]
-                d.polygon(P(ox - 34, ox + tot + 34), fill=(8, 14, 40, 215))
-                xx = ox
-                for (s, e, _), w, wd in zip(c, words, ws):
-                    on = s <= t < e + 0.04
-                    if on:
-                        d.polygon(P(xx - 10, xx + wd + 10), fill=CYAN + (255,))
-                    d.text((xx, 10 + h + 1), w, font=f, fill=INK if on else WHITE, anchor="lm"); xx += wd + g
-                img.paste(ov, (int(x - ox), int(y - h - 10)), ov)
+                z = 68; f = font(z * 2, "cap"); words = [w[2] if w[2].endswith("...") else w[2].rstrip(".,:") for w in c]; ws = [f.getlength(w) / 2 for w in words]; g = 22
+                x = W / 2 - (sum(ws) + g * (len(ws) - 1)) / 2; y = 972 + 14 * (1 - ease((t - c[0][0] + 0.05) / 0.12))
+                last = max([j for j, w in enumerate(c) if t >= w[0]] or [0]); order = []
+                for j, (w, wd) in enumerate(zip(words, ws)):
+                    order.append((j == last, w, x + wd / 2, c[j][0])); x += wd + g
+                for on, w, cx, s0 in sorted(order, key=lambda o: o[0]):
+                    k = 1 + 0.05 * ease((t - s0) / 0.09) if on else 1
+                    paste_c(img, cap_word(w, z, (255, 214, 40) if on else WHITE), cx, y, k)
                 return
 
 

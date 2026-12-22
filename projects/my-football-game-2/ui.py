@@ -8,6 +8,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 FONTS = {
     "t": os.path.join(ROOT, "tools", "assets", "InterDisplay-Black.otf"),
     "c": os.path.join(ROOT, "tools", "assets", "InterDisplay-Black.otf"),
+    "cap": "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf",
     "b": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
     "reg": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
     "mono": "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Medium.ttf",
