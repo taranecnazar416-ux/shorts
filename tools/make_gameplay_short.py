@@ -121,6 +121,11 @@ def main(D):
     # questions: no repeats inside a video, avoid yesterday's order, always end on subscribe/like
     # user request: "¿YA ESTÁS SUSCRITO?" is always the 2nd or 3rd question; the Short ends on "¿PUSISTE LIKE?" / "¿TE SUSCRIBES?"
     pool = QUESTIONS[2:]; r.shuffle(pool)
+    used = set()  # questions shown in the last 3 Shorts go to the back of the pool
+    for f in sorted(glob.glob(os.path.join(ROOT, "gameplay", "*.json")))[-4:]:
+        if not f.endswith(D + ".json"):
+            used.update(json.load(open(f)).get("questions", []))
+    pool.sort(key=lambda q: q in used)
     qs = pool[:n - 2] + [r.choice(QUESTIONS[:2])]
     qs.insert(r.choice([1, 2]), "¿YA ESTÁS SUSCRITO?")
 
