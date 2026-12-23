@@ -171,13 +171,13 @@ def big(img, t, t0, text, cx, cy, size=120, col=WHITE, t1=None):
     """Big toy letters that drop in one by one."""
     if t < t0 or (t1 is not None and t >= t1):
         return
-    f = font(size, "t"); tot = f.getlength(text); x = cx - tot / 2; a = out_a(t, t1)
+    f = font(size, "t"); tot = f.getlength(text); x = cx - tot / 2; a = out_a(t, t1); mid = lambda c: sum(f.getbbox(c, anchor="ls")[1::2]) / 2
     for i, ch in enumerate(text):
         w = f.getlength(ch)
         if ch != " ":
             u = (t - t0 - i * 0.018) / 0.24
             if u > 0:
-                paste_c(img, text_img(ch, size, col), x + w / 2 + size * 0.03, cy - (1 - min(1, u)) ** 2 * 90 + math.sin(t * 3 + i * 0.7) * size * 0.012, max(0.05, ease_back(u)) * (0.7 + 0.3 * a), min(1, u * 3) * a, (1 - min(1, u)) * 18 * (1 if i % 2 else -1))
+                paste_c(img, text_img(ch, size, col), x + w / 2 + size * 0.03, cy + mid(ch) - mid("H") - (1 - min(1, u)) ** 2 * 90 + math.sin(t * 3 + i * 0.7) * size * 0.012, max(0.05, ease_back(u)) * (0.7 + 0.3 * a), min(1, u * 3) * a, (1 - min(1, u)) * 18 * (1 if i % 2 else -1))
         x += w
 
 
@@ -268,7 +268,7 @@ def item(img, t, t0, nm, rar, col, price):
 
 
 def hud_box(img, cx, cy, w, h, col=(52, 42, 104)):
-    k = 2; im = Image.new("RGBA", (w * k, (h + 10) * k), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r_ = h * 0.36 * k; d.rounded_rectangle([0, 10 * k, w * k - 1, (h + 10) * k - 1], r_, fill=INK); d.rounded_rectangle([0, 0, w * k - 1, h * k - 1], r_, fill=WHITE); d.rounded_rectangle([8 * k, 8 * k, (w - 8) * k, (h - 8) * k], r_ * 0.86, fill=col); return im.resize((w, h + 10), Image.LANCZOS)
+    k = 2; im = Image.new("RGBA", (w * k, (h + 10) * k), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r_ = min(60, h * 0.36) * k; d.rounded_rectangle([0, 10 * k, w * k - 1, (h + 10) * k - 1], r_, fill=INK); d.rounded_rectangle([0, 0, w * k - 1, h * k - 1], r_, fill=WHITE); d.rounded_rectangle([8 * k, 8 * k, (w - 8) * k, (h - 8) * k], r_ * 0.86, fill=col); return im.resize((w, h + 10), Image.LANCZOS)
 
 
 def attempt(img, t, t0, k):

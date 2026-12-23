@@ -288,7 +288,7 @@ def chat(img, t, msgs, once):
     img.paste(claude_icon(46), (x0 + 26, y0 + 19), claude_icon(46))
     d.text((x0 + 86, y0 + 42), "Claude", font=font(32, "b"), fill=(38, 36, 32), anchor="lm")
     d.rounded_rectangle([x1 - 250, y0 + 22, x1 - 30, y0 + 62], 14, fill=(228, 224, 214))
-    d.text((x1 - 140, y0 + 42), "AI model \u25be", font=font(24, "reg"), fill=(80, 76, 70), anchor="mm")
+    d.text((x1 - 140, y0 + 42), "AI model", font=font(24, "reg"), fill=(80, 76, 70), anchor="mm")
     if not any(t >= ts for ts, *_ in msgs):
         ic = claude_icon(150)
         img.paste(ic, (int((x0 + x1) / 2 - 75), y0 + 230), ic)

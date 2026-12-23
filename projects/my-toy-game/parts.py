@@ -342,7 +342,7 @@ def ov15(img, t, scr, once):
             comment(img, t, wr + 0.1 + i * 0.45, nm, s_, 1390, y); once(wr + 0.1 + i * 0.45, "ui_pop")
     elif t < bye:
         img = blur(img, 8, 2, 0.35); goal(img, t, hl + 0.05, f15 + 0.35, once, y=600); t1, t2 = W_(15, 1, "like") - 0.05, W_(15, 1, "subscribe") - 0.05
-        chip(img, t, t1, "LIKE", 640, 210, (47, 141, 245), 100, icon=thumbs_up(110)); chip(img, t, t2, "SUBSCRIBE", 1240, 210, (255, 59, 76), 100, icon=bell_icon(110))
+        chip(img, t, t1, "LIKE", 590, 210, (47, 141, 245), 100, icon=thumbs_up(110)); chip(img, t, t2, "SUBSCRIBE", 1270, 210, (255, 59, 76), 100, icon=bell_icon(110))
     else:
         big(img, t, bye + 0.35, "BYE GARY!", 960, 190, 190, GOLD, 99); chip(img, t, bye + 1.5, "500 LIKES = PART 2", 960, 370, LIME, 84); once(bye + 0.35, "boom")
     return img
