@@ -338,7 +338,7 @@ def mix_audio(SEQ, starts, durs, sfx, out_wav, LEAD, TRANS, TRANS_SFX):
     # voice on top: music, ambience and effects all duck while talking
     env = uniform_filter1d((np.abs(voice) > 0.02).astype(np.float32), int(0.3 * SR))
     e3 = np.clip(env * 3, 0, 1)
-    music *= (0.24 * (1 - 0.74 * e3))[:, None]
+    music *= (0.34 * (1 - 0.74 * e3))[:, None]
     amb *= (1 - 0.76 * e3)[:, None]
     fxd = fx * (1 - 0.78 * e3)[:, None]
     fxd /= max(1e-6, np.percentile(np.abs(fxd), 99.95)) / 0.9
