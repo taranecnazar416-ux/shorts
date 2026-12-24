@@ -89,7 +89,7 @@ def ov2(img, t, scr, once):
     elif t < bv:
         img = blur(img, 8, 2, 0.35); goal(img, t, g2 + 0.05, f5 + 0.3, once)
     else:
-        chip(img, t, bv + 0.35, "HE BELIEVES IN YOU", 960, 150, GOLD, 80); once(bv + 0.35, "pop")
+        chip(img, t, bv + 0.35, "HE BELIEVES IN YOU", 960, 830, GOLD, 80); once(bv + 0.35, "pop")
     return img
 
 
@@ -114,9 +114,9 @@ def ov3(img, t, scr, once):
         ask(img, t, ct + 0.05, "give him a yellow raincoat", rc + 0.25, once, fast=True)
         a = W_(3, 4, "rain") - 0.1; chip(img, t, a, "RAIN = ENEMY", 960, 160, SKY, 88); once(a, "stamp")
     elif t < scd:
-        a = W_(3, 5, "Biscuit") - 0.1; big(img, t, a, "BISCUIT", 960, 170, 170, GOLD); once(a, "boom")
+        a = W_(3, 5, "Biscuit") - 0.1; big(img, t, a, "BISCUIT", 1420, 330, 150, GOLD); once(a, "boom")
     else:
-        chip(img, t, scd + 0.35, "SCARED OF EVERYTHING", 960, 160, SKY, 80); once(scd + 0.35, "pop")
+        chip(img, t, scd + 0.35, "SCARED OF EVERYTHING", 960, 830, SKY, 80); once(scd + 0.35, "pop")
 
 
 OV[3] = ov3
@@ -142,7 +142,7 @@ def ov4(img, t, scr, once):
             if a <= t < b:
                 a += 0.5 if c is not SKY else 0.3; name_tag(img, t, a, w, 960, 190, 150); once(a, "stamp")
         if t > ti:
-            chip(img, t, ti + 0.25, "NAMES BY ME", 960, 150, CREAM, 76); once(ti + 0.25, "pop")
+            chip(img, t, ti + 0.25, "NAMES BY ME", 960, 830, CREAM, 76); once(ti + 0.25, "pop")
 
 
 OV[4] = ov4
@@ -229,7 +229,7 @@ SND[8] = [(0.1, "thunder"), (0, "M:TENSE"), (ns, "thunder"), (r1, "riser"), (s8,
 
 def ov8(img, t, scr, once):
     if t < ns:
-        big(img, t, 0.35, "THE SCARY PART", 960, 150, 115, (255, 96, 80), W_(8, 0, "In")); chip(img, t, W_(8, 0, "magic") - 0.1, "NO MAGIC STORM", 960, 150, VIO, 84); once(W_(8, 0, "magic") - 0.1, "pop")
+        big(img, t, 0.35, "THE SCARY PART", 960, 150, 115, (255, 96, 80), W_(8, 0, "In")); chip(img, t, W_(8, 0, "magic") - 0.1, "NO MAGIC STORM", 960, 100, VIO, 84); once(W_(8, 0, "magic") - 0.1, "pop")
     elif t < r1:
         big(img, t, W_(8, 0, "rain") - 0.1, "JUST RAIN.", 960, 170, 150, SKY); once(W_(8, 0, "rain") - 0.1, "boom")
     elif t < cw:
@@ -237,7 +237,7 @@ def ov8(img, t, scr, once):
     elif s8 < t < sh:
         for a, b, w in ((s8, f8, "SOFT"), (f8, y8, "FALLING"), (y8, sh, "SOGGY")):
             if a <= t < b:
-                big(img, t, a + 0.3, w, 960, 170, 140, WHITE); once(a + 0.3, "stamp")
+                big(img, t, a + 0.3, w, 960 if w != "SOGGY" else 420, 170 if w != "SOGGY" else 330, 140, WHITE); once(a + 0.3, "stamp")
         if t > y8:
             d = ImageDraw.Draw(img); u = ease((t - y8 - 0.3) / 1.2); d.rounded_rectangle([1240, 700, 1800, 760], 18, fill=WHITE); d.rounded_rectangle([1250, 710, 1790, 750], 12, fill=(28, 40, 60)); d.rounded_rectangle([1250, 710, 1250 + max(30, 540 * u), 750], 12, fill=SKY); d.text((1520, 670), f"SOGGY {int(100 * u)}%", font=font(50, "t"), fill=WHITE, anchor="mm", stroke_width=6, stroke_fill=INK)
     elif sh < t < bb:
@@ -274,7 +274,7 @@ def ov9(img, t, scr, once):
 
 OV[9] = ov9
 # ---------------------------------------------------------------- 10 bugs
-b3, u3, b2, in5, b1, hit1, gb1, gd = L(10, 1) - 0.1, W_(10, 1, "up") - 0.05, L(10, 2) - 0.1, W_(10, 2, "In") - 0.08, L(10, 3) - 0.1, L(10, 3, 1) + 0.25, L(10, 4) - 0.1, W_(10, 4, "It") - 0.05
+b3, u3, b2, in5, b1, hit1, gb1, gd = L(10, 1) - 0.1, W_(10, 1, "up") - 0.05, L(10, 2) - 0.1, W_(10, 2, "In", 1) - 0.08, L(10, 3) - 0.1, L(10, 3, 1) + 0.25, L(10, 4) - 0.1, W_(10, 4, "It") - 0.05
 SC[10] = [V(0, W_(10, 0, "Here") - 0.05, (6, "bonk"), 0.3), V(W_(10, 0, "Here") - 0.05, b3, (7, "wob"), 1.2), I(b3, b2, "umbup", T=dict(b=u3), fx="drop"), I(b2, in5, "stuck", fx="whip_l"), I(in5, b1, "stuck", "gold", f="joy", fx="punch"), I(b1, gb1, "wfall", T=dict(b=hit1), slow=(hit1 + 0.1, hit1 + 0.9, 0.35), fx="slice"), I(gb1, DUR[10], "after", fx="punch")]
 SND[10] = [(0.2, "glitch"), (W_(10, 0, "Here"), "glitch"), (b3, "stamp"), (u3, "umbrella"), (u3 + 0.1, "slideup"), (W_(10, 1, "Not"), "error"), (b2, "stamp"), (in5, "fanfare"), (in5 + 0.3, "cheer"), (b1, "stamp"), (b1, "M:CUT"), (b1 + 0.3, "whale"), (hit1 - 1.0, "slidewh"), (hit1, "crash"), (hit1, "boom"), (hit1 + 0.1, "rumble"), (hit1 + 0.7, "crunch"), (gb1, "M:SOFT"), (gb1 + 0.3, "whale")] + [(b2 + 0.3 + i * 0.35, "place") for i in range(int((in5 - b2 - 0.3) / 0.35))]
 
@@ -327,7 +327,7 @@ SND[12] = [(bo - 0.9, "riser"), (bo, "boom"), (bo, "M:L2"), (c2, "M:L1"), (oh, "
 
 def ov12(img, t, scr, once):
     if t < c1:
-        big(img, t, 0.35, "CREATIVE MODE", 960, 150, 115, WHITE, W_(12, 0, "You") - 0.05); a = W_(12, 0, "You") - 0.05; chip(img, t, a, "TYPE IT", 640, 150, CREAM, 84, icon=True); b = W_(12, 0, "and") - 0.05; chip(img, t, b, "GET IT", 1300, 150, LIME, 84, check=True); once(a, "pop"); once(b, "pop")
+        big(img, t, 0.35, "CREATIVE MODE", 960, 150, 115, WHITE, W_(12, 0, "You") - 0.05); a = W_(12, 0, "You") - 0.05; chip(img, t, a, "TYPE IT", 640, 150, CREAM, 84, icon=True); b = W_(12, 0, "and", 1) - 0.05; chip(img, t, b, "GET IT", 1300, 150, LIME, 84, check=True); once(a, "pop"); once(b, "pop")
     ask(img, t, c1 + 0.1, "a giant robot made of boxes", bo + 0.1, once); ask(img, t, c2 + 0.1, "teach him how to dance", oh, once); ask(img, t, c3 + 0.05, "make it night, and turn on the disco!", ds, once)
     if bo + 1.2 < t < c2:
         big(img, t, bo + 1.2, "GIANT ROBOT!", 960, 140, 120, GOLD, c2)
@@ -392,7 +392,7 @@ SND[14] = [(0, "M:SOFT"), (nw14, "error"), (d1, "M:L1"), (d1 + 0.3, "woof"), (d2
 
 def ov14(img, t, scr, once):
     if t < nw14:
-        big(img, t, 0.4, "BETTER THAN FORTNITE?", 960, 150, 95, WHITE); once(0.4, "whip")
+        big(img, t, 0.4, "BETTER THAN FORTNITE?", 960, 84, 84, WHITE); once(0.4, "whip")
     elif t < d1:
         big(img, t, nw14 + 0.05, "NO WAY!", 960, 180, 180, (255, 96, 80), hu + 0.3); a = W_(14, 0, "huge") - 0.1; b = W_(14, 0, "many") - 0.1; chip(img, t, a, "HUGE TEAM", 620, 150, SKY, 78); chip(img, t, b, "MANY YEARS", 1300, 150, WARM, 78); once(a, "pop"); once(b, "pop")
     elif t < pt:
@@ -423,7 +423,7 @@ def ov15(img, t, scr, once):
         for i, (w, x, c) in enumerate((("like", 640, SKY), ("subscribe", 1240, RED))):
             a = W_(15, 1, w) - 0.05; chip(img, t, a, w.upper(), x, 150, c, 80, check=True); once(a, "coin")
     elif t < by:
-        chip(img, t, cb + 0.2, "BISCUIT COMES BACK", 960, 140, GOLD, 80)
+        chip(img, t, cb + 0.2, "BISCUIT COMES BACK", 960, 830, GOLD, 80)
     else:
         big(img, t, by + 0.15, "BYE!", 960, 170, 190, GOLD, L(15, 2, 1) + 0.6); a = L(15, 2, 1) + 0.7; big(img, t, a, "PART 2 = 500 LIKES", 960, 160, 110, WHITE); once(a, "pop")
     return img

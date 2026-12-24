@@ -252,7 +252,7 @@ def hud_box(img, cx, cy, w, h, col=(58, 40, 34)):
 def comment(img, t, t0, nm, text, cx, cy):
     if t < t0:
         return
-    im = hud_box(img, 0, 0, 800, 128, CREAM); d = ImageDraw.Draw(im); d.ellipse([28, 26, 104, 102], fill=TCOL[len(nm) % 6]); d.text((66, 64), nm[0], font=font(50, "t"), fill=WHITE, anchor="mm"); d.text((126, 42), nm, font=font(28, "b"), fill=(130, 124, 150), anchor="lm"); d.text((126, 84), text, font=font(46, "b"), fill=INK, anchor="lm"); paste_c(img, im, cx + 700 * (1 - ease((t - t0) / 0.3)), cy)
+    im = hud_box(img, 0, 0, 800, 128, CREAM); d = ImageDraw.Draw(im); d.ellipse([28, 26, 104, 102], fill=TCOL[ord(nm[0]) % 6]); d.text((66, 64), nm[0], font=font(50, "t"), fill=WHITE, anchor="mm"); d.text((126, 42), nm, font=font(28, "b"), fill=(130, 124, 150), anchor="lm"); d.text((126, 84), text, font=font(46, "b"), fill=INK, anchor="lm"); paste_c(img, im, cx + 700 * (1 - ease((t - t0) / 0.3)), cy)
 
 
 def goal(img, t, t0, tn, once, y=500):
