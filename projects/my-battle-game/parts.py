@@ -85,7 +85,7 @@ SND[2] = [(lk - 0.5, "whoosh"), (lk, "crash"), (lk + 0.25, "party"), (sb - 0.5, 
 
 def ov2(img, t, scr, once):
     if t < g2:
-        big(img, t, 0.35, "QUICK DEAL", 960, 130, 110, GOLD, lk - 0.1)
+        big(img, t, 0.35, "QUICK DEAL", 960, 130, 110, GOLD, lk - 0.1); chip(img, t, lk + 0.12, "LIKE", 480, 800, SKY, 110); chip(img, t, sb + 0.12, "SUBSCRIBE", 1430, 800, RED, 96)
     elif t < bv:
         img = blur(img, 8, 2, 0.35); goal(img, t, g2 + 0.05, f5 + 0.3, once)
     else:
@@ -394,7 +394,7 @@ def ov14(img, t, scr, once):
     if t < nw14:
         big(img, t, 0.4, "BETTER THAN FORTNITE?", 960, 84, 84, WHITE); once(0.4, "whip")
     elif t < d1:
-        big(img, t, nw14 + 0.05, "NO WAY!", 960, 180, 180, (255, 96, 80), hu + 0.3); a = W_(14, 0, "huge") - 0.1; b = W_(14, 0, "many") - 0.1; chip(img, t, a, "HUGE TEAM", 620, 150, SKY, 78); chip(img, t, b, "MANY YEARS", 1300, 150, WARM, 78); once(a, "pop"); once(b, "pop")
+        big(img, t, nw14 + 0.05, "NO WAY!", 960, 105, 140, (255, 96, 80), hu + 0.3); a = W_(14, 0, "huge") - 0.1; b = W_(14, 0, "many") - 0.1; chip(img, t, a, "HUGE TEAM", 620, 150, SKY, 78); chip(img, t, b, "MANY YEARS", 1300, 150, WARM, 78); once(a, "pop"); once(b, "pop")
     elif t < pt:
         for i, (a, w, c) in enumerate(((d1, "1 DOG", GOLD), (d2, "1 WHALE", SKY), (d3, "1 FROG + HAT", LIME))):
             chip(img, t, a + 0.2, w, (380, 900, 1500)[i], 130, c, 74, check=True); once(a + 0.2, "pop")

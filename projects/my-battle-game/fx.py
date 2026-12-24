@@ -125,7 +125,7 @@ def cut_move(A, B_, u, kind):
     if kind == "drop":
         b = 1 - abs(math.cos(u * 4.4)) * (1 - u) ** 1.6; y = int(H * (1 - b)); w = A.copy(); w.paste(B_, (0, -y)); return w if y > 2 else B_
     if kind == "spin":
-        a, b = (A, u * 2) if u < 0.42 else (B_, (1 - u) / 0.58); v = b ** 1.6; q = zoom(a, 1.03 + 1.25 * min(1, v * 1.6)).rotate((-26 if a is A else 26) * v, resample=Image.BILINEAR); return mblur(q, 10 * v)
+        a, b = (A, u * 2) if u < 0.42 else (B_, (1 - u) / 0.58); v = b ** 1.6; q = zoom(a.rotate((-26 if a is A else 26) * v, resample=Image.BILINEAR), 1.03 + 1.25 * min(1, v * 1.6)); return mblur(q, 10 * v)
     if kind == "slice":
         out = A.copy(); n = 6; h = H // n
         for i in range(n):
