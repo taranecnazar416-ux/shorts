@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""I Made My Own FC 27 With AI... PART 2 — renders the 3D shots, draws the overlays, mixes the sound, joins everything.
+"""I Made My Own FC 27 With AI... PART 3 — renders the 3D shots, draws the overlays, mixes the sound, joins everything.
 Usage: make_video.py [--only=3,4] [--export] [--no3d] [--preview] [--mix]"""
 import hashlib, json, math, os, random, subprocess, sys, time, wave
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -9,16 +9,17 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from ui import *
-from shots import *
+from shots3 import *
+from phone import *
 
-FPS, LEAD, XF = 30, 0.45, 0.4
+FPS, LEAD, XF = 30, 0.45, 0.5
 BUILD = os.path.join(HERE, "build"); B3D = os.path.join(BUILD, "3d"); VOICE = os.path.join(HERE, "voice"); PARTS = os.path.join(BUILD, "parts")
-OLD = os.path.join(HERE, "..", "my-football-game", "build", "3d")
+OLD = os.path.join(HERE, "..", "my-football-game", "build", "3d"); OLD2 = os.path.join(HERE, "..", "my-football-game-2", "build", "3d")
 TIMINGS = {int(k): v for k, v in json.load(open(os.path.join(VOICE, "timings.json"))).items()}
 CYAN, NAVY = (64, 205, 255), (10, 20, 70)
-SEQ = [1, 2, 3, 4, 5, 6, "T1", 7, "T2", 8, 9, 10, "T3", 11, 12]
-TRANS = ["whip_l", "slash", "zoom", "whip_r", "slash", "whip_u", "slash", "zoom", "whip_l", "slash", "glitch", "zoom", "slash", "whip_r"]
-TRANS_SFX = {"glitch": ["glitch", "boom"], "whip_l": ["swoosh"], "whip_r": ["swoosh"], "whip_u": ["swoosh"], "zoom": ["swoosh_big", "boom"], "slash": ["swoosh", "whip"]}
+SEQ = list(range(1, 16))
+TRANS = ["ball", "apps", "zoom", "glitch", "slash", "door", "ball", "slash", "glitch", "apps", "zoom", "turn", "off", "ball"]
+TRANS_SFX = {"ball": ["swoosh_big", "kick"], "apps": ["swoosh", "ui_pop"], "turn": ["swoosh"], "off": ["glitch"], "door": ["swoosh", "stamp"], "glitch": ["glitch", "boom"], "whip_l": ["swoosh"], "whip_r": ["swoosh"], "whip_u": ["swoosh"], "zoom": ["swoosh_big", "boom"], "slash": ["swoosh", "whip"]}
 
 
 def wav_dur(p):
@@ -26,9 +27,8 @@ def wav_dur(p):
         return w.getnframes() / w.getframerate()
 
 
-PAD = {1: 0.8, 3: 0.8, 5: 2.6, 6: 0.9, 9: 0.9, 10: 4.6, 11: 1.4, 12: 2.4}
+PAD = {1: 0.9, 8: 1.0, 9: 0.9, 10: 1.6, 12: 1.6, 13: 0.15, 14: 0.9, 15: 3.0}
 DUR = {n: LEAD + wav_dur(os.path.join(VOICE, f"part{n:02d}.wav")) + PAD.get(n, 0.7) for n in TIMINGS}
-DUR.update({"T1": 2.6, "T2": 2.6, "T3": 3.0})
 DUR = {n: round(d * FPS) / FPS for n, d in DUR.items()}
 
 
@@ -46,19 +46,22 @@ def W_(n, i, word, k=0):
 # ------------------------------------------------------------------ shots on the timeline
 class R:
     """3D shot rendered by the game engine."""
-    def __init__(self, t0, t1, style, cast, fn, size=None, step=1, t_in=0.0, **cfg):
+    def __init__(self, t0, t1, style, cast, fn, size=None, step=1, t_in=0.0, cut=None, **cfg):
+        self.cut = cut
         self.t0, self.t1, self.style, self.cast, self.fn, self.size, self.t_in, self.cfg = t0, t1, style, cast, fn, size, t_in, cfg
 
 
 class V:
     """Existing clip (old game or another shot of this video)."""
-    def __init__(self, t0, t1, path, ss=0.0, speed=1.0, hold=False):
+    def __init__(self, t0, t1, path, ss=0.0, speed=1.0, hold=False, cut=None):
+        self.cut = cut
         self.t0, self.t1, self.path, self.ss, self.speed = t0, t1, path, ss, speed
 
 
 class B:
     """2D background: fn(t) -> image."""
-    def __init__(self, t0, t1, fn):
+    def __init__(self, t0, t1, fn, cut=None):
+        self.cut = cut
         self.t0, self.t1, self.fn = t0, t1, fn
 
 
@@ -197,7 +200,7 @@ def title(img, t, t0, text, cy=250, size=120, col=WHITE, dur=1.6, sub=None, cx=W
             paste_c(img, text_img(sub, int(size * 0.36), GOLD), cx, y + size * 0.42, 1, ease((u - 0.2) / 0.15) * (1 - out))
 
 
-def scorebug(img, h="PIX", a="BEL", s=(0, 0), tm="12:04", ch=(31, 95, 232), ca=(216, 32, 44), x=50, y=40, flash_=0.0):
+def scorebug(img, h="TEN", a="SEV", s=(0, 0), tm="12:04", ch=(35, 150, 225), ca=(216, 32, 44), x=50, y=40, flash_=0.0):
     ov = Image.new("RGBA", (560, 80), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); f = font(34, "t")
     P = lambda x0, x1: [(x0 + 14, 0), (x1 + 14, 0), (x1, 64), (x0, 64)]
     d.polygon(P(0, 110), fill=(8, 14, 40, 235)); d.text((62, 33), tm, font=font(28, "t"), fill=WHITE, anchor="mm")
@@ -358,6 +361,10 @@ exec(open(os.path.join(HERE, "parts.py")).read())
 
 
 # ======================================================================== compositing
+CF = 8
+CUTS = ["whip_l", "zoomin", "punch", "slice", "spin", "whip_r", "up", "split"]
+
+
 def comp(args):
     n, preview = args
     nf = fr(DUR[n]); sfx, seen = [], set()
@@ -372,7 +379,7 @@ def comp(args):
     if not preview:
         os.makedirs(PARTS, exist_ok=True)
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", os.path.join(PARTS, f"{tag_}.mp4")], stdin=subprocess.PIPE)
-    layers(n); shots = SC[n]; cur, src = None, None
+    layers(n); shots = SC[n]; cur, src, shown, before = None, None, None, None
 
     def open_(q):
         if isinstance(q, R):
@@ -394,9 +401,16 @@ def comp(args):
                 img = s.fn(ims[0], ims[1], t)
             else:
                 img = ims[0]
-                if img.size != (W, H):
-                    img = img.resize((W, H), Image.LANCZOS)
             r = OV[n](img, t, scr[0], once); img = r if r is not None else img
+            if img.size != (W, H):
+                img = img.resize((W, H), Image.LANCZOS)
+            j = shots.index(s); kind = getattr(s, "cut", None) or ("none" if j == 0 else CUTS[(j + (n if isinstance(n, int) else 0) * 2) % len(CUTS)])
+            if j and k == 0 and kind != "none":
+                before = shown; once(t, "whip" if kind == "punch" else "swoosh")
+            if j and k < CF and kind != "none" and before is not None and not preview:
+                img = cut_move(before, img.convert("RGB"), (k + 1) / (CF + 1), kind)
+            if not preview:
+                shown = img.convert("RGB").copy()
             if n in TIMINGS:
                 captions(img, n, t)
             if ff:
@@ -410,6 +424,9 @@ def comp(args):
 
 
 def trans_frame(A, B_, u, kind):
+    r = trans3(A, B_, u, kind)
+    if r is not None:
+        return r
     if kind.startswith("whip"):
         ax = {"whip_l": (-1, 0), "whip_r": (1, 0), "whip_u": (0, -1)}[kind]; axis = 0 if ax[0] else 1; span = W if axis == 0 else H
         if u < 0.5:
@@ -434,7 +451,7 @@ def trans_frame(A, B_, u, kind):
 
 def assemble(wav, out):
     X = fr(XF); fs = W * H * 3
-    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "3000k", "-bufsize", "6000k", "-pix_fmt", "yuv420p",
+    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "2700k", "-bufsize", "5400k", "-pix_fmt", "yuv420p",
                             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE)
     tail = None
     for k, n in enumerate(SEQ):
@@ -482,7 +499,7 @@ def main():
         starts[n] = acc; acc += DUR[n] - XF
     sfx = {n: [tuple(x) for x in json.load(open(os.path.join(BUILD, f"sfx_{n}.json")))] for n in SEQ}
     wav = os.path.join(BUILD, "mix.wav"); mix_audio(SEQ, starts, DUR, sfx, wav, LEAD, TRANS, TRANS_SFX)
-    out = os.path.join(HERE, "..", "..", "videos", "my-football-game-part2.mp4"); assemble(wav, out); print("done", out, f"{acc + XF:.1f} s")
+    out = os.path.join(HERE, "..", "..", "videos", "my-football-game-part3.mp4"); assemble(wav, out); print("done", out, f"{acc + XF:.1f} s")
 
 
 if __name__ == "__main__":

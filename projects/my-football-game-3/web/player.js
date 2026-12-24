@@ -37,11 +37,11 @@ export function canvasTex(w, h, draw, linear) {
 }
 const TL = new THREE.TextureLoader(), cache = {};
 const once = (k, f) => cache[k] || (cache[k] = f());
-export async function preload(n = 10) {
+export async function preload(n = 12) {
   for (let i = 0; i < n; i++) { const t = await TL.loadAsync(`assets/face_${i}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; cache['face' + i] = t; }
   cache.folds = await TL.loadAsync('assets/folds.jpg'); cache.folds.wrapS = cache.folds.wrapT = THREE.RepeatWrapping;
 }
-export const HAIRC = [0x3a2416, 0x16110f, 0x966434, 0x0f0c0b, 0x1e1612, 0xcda05c, 0x1a1310, 0x0c0a0a, 0x78361a, 0x120e0c];
+export const HAIRC = [0x3a2416, 0x16110f, 0x966434, 0x0f0c0b, 0x1e1612, 0xcda05c, 0x1a1310, 0x0c0a0a, 0x78361a, 0x120e0c, 0x6b4226, 0x1c1512];
 // ---- kits: {base, second, trim, shorts, socks, pattern, num, name}
 function shirtTex(k, S = 2048) {
   return canvasTex(S, S, (g, w, h) => { g.scale(S / 2048, S / 2048); w = h = 2048;
@@ -52,14 +52,16 @@ function shirtTex(k, S = 2048) {
       if (k.pattern === 'stripes') for (let x = -64; x < w / 2; x += 192) g.fillRect(o + x + 32, 0, 96, H);
       if (k.pattern === 'sash') { g.beginPath(); g.moveTo(o + w * .10, H); g.lineTo(o + w * .22, H); g.lineTo(o + w * .42, 0); g.lineTo(o + w * .30, 0); g.fill(); }
       if (k.pattern === 'hoops') for (let y = 40; y < H; y += 190) g.fillRect(o, y, w / 2, 95);
+      if (k.pattern === 'suit' && !o) { const m = w / 4; g.beginPath(); g.moveTo(m - 130, 0); g.lineTo(m + 130, 0); g.lineTo(m, 620); g.fill(); g.fillStyle = '#d81e35'; g.beginPath(); g.moveTo(m - 34, 90); g.lineTo(m + 34, 90); g.lineTo(m + 20, 150); g.lineTo(m + 44, 500); g.lineTo(m, 570); g.lineTo(m - 44, 500); g.lineTo(m - 20, 150); g.fill(); g.strokeStyle = '#4a4e5e'; g.lineWidth = 10; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(m + q * 130, 0); g.lineTo(m + q * 215, 250); g.lineTo(m + q * 150, 290); g.lineTo(m, 625); g.stroke(); } g.fillStyle = '#c8ccd8'; for (const y of [690, 820]) { g.beginPath(); g.arc(m, y, 13, 0, 7); g.fill(); } }
       if (k.pattern === 'chev') { g.lineWidth = 46; g.strokeStyle = s; for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(o, 300 + j * 95); g.lineTo(o + w / 4, 470 + j * 95); g.lineTo(o + w / 2, 300 + j * 95); g.stroke(); } }
       g.restore(); g.globalAlpha = 1;
     }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hex(k.trim); g.strokeStyle = 'rgba(0,0,0,.35)';
     const cf = w / 4, cb = w * 3 / 4;             // front / back centre
     // front: crest, small number, chest word
-    g.save(); g.translate(cf + 150, 262); g.beginPath(); g.moveTo(-34, -38); g.lineTo(34, -38); g.lineTo(34, 8); g.quadraticCurveTo(30, 40, 0, 52); g.quadraticCurveTo(-30, 40, -34, 8); g.closePath(); g.fill(); g.fillStyle = hex(k.base); g.fillRect(-18, -20, 14, 14); g.fillRect(4, -20, 14, 14); g.fillRect(-7, 2, 14, 14); g.restore();
-    g.fillStyle = hex(k.trim); g.font = '800 74px sans-serif'; g.fillText(String(k.num), cf - 150, 268); g.font = '900 92px sans-serif'; g.fillText(k.word || 'PIXEL', cf, 440, 420);
+    if (k.pattern !== 'suit') {g.save(); g.translate(cf + 150, 262);
+ g.beginPath(); g.moveTo(-34, -38); g.lineTo(34, -38); g.lineTo(34, 8); g.quadraticCurveTo(30, 40, 0, 52); g.quadraticCurveTo(-30, 40, -34, 8); g.closePath(); g.fill(); g.fillStyle = hex(k.base); g.fillRect(-18, -20, 14, 14); g.fillRect(4, -20, 14, 14); g.fillRect(-7, 2, 14, 14); g.restore(); }
+    if (k.pattern !== 'suit') { g.fillStyle = hex(k.trim); g.font = '800 74px sans-serif'; g.fillText(String(k.num), cf - 150, 268); g.font = '900 92px sans-serif'; g.fillText(k.word || 'PIXEL', cf, 440, 420); }
     // back: name + big number
     g.font = '800 84px sans-serif'; g.fillText(k.name || '', cb, 250, 520); g.font = '900 430px sans-serif'; g.lineWidth = 12; g.strokeText(String(k.num), cb, 520); g.fillText(String(k.num), cb, 520);
     g.fillRect(0, H - 34, w, 14);                 // hem line
@@ -87,7 +89,8 @@ const strands = (curl, col) => once('st' + curl + (col || 0), () => {
 //            top length, side length, sweep (x, y, z), curl
 const STYLES = [
   { top: .020, side: .004, sweep: [.25, .2, .5], curl: 0 }, { top: .010, side: .003, sweep: [0, 0, 0], curl: 1 }, { top: .042, side: .007, sweep: [.15, .9, .35], curl: 0 },
-  { top: .046, side: .040, sweep: [0, .1, 0], curl: 1 }, { top: .022, side: .015, sweep: [0, -.3, -1.1], curl: 0 }, { top: .034, side: .016, sweep: [.5, .15, .7], curl: 0 }, { top: .030, side: .003, sweep: [0, .3, 0], curl: 1 }, null];
+  { top: .046, side: .040, sweep: [0, .1, 0], curl: 1 }, { top: .022, side: .015, sweep: [0, -.3, -1.1], curl: 0 }, { top: .034, side: .016, sweep: [.5, .15, .7], curl: 0 }, { top: .030, side: .003, sweep: [0, .3, 0], curl: 1 }, null,
+  { top: .044, side: .012, sweep: [.9, .3, .9], curl: 0 }, { top: .062, side: .004, sweep: [.15, 1.3, .1], curl: 0 }];
 function hairMesh(style, color, layers) {
   const S = STYLES[style]; if (!S) return null;
   const geo = once(`hair${style}_${layers}`, () => {
@@ -131,5 +134,6 @@ export function makePlayer(o) {
   add('eyes', M({ map: once('eye' + (o.eye || '#4a2c16'), () => eyeTex(o.eye || '#4a2c16')), roughness: .12 }));
   const h = hairMesh(o.hair, HAIRC[o.look], o.layers || 10); if (h) B.head.add(h);
   if (o.band != null) { const b = new THREE.Mesh(new THREE.TorusGeometry(.085, .007, 8, 40), M({ color: o.band })); b.scale.set(.93, 1.12, 1.6); b.rotation.x = Math.PI / 2 + .1; b.position.set(0, 1.645 - RIG.bones.find(q => q.name === 'head').pos[1], .03); B.head.add(b); }
+  if (o.big) B.head.scale.setScalar(o.big);
   root.scale.setScalar((o.height || 1.84) / 1.70); return { root, B, o };
 }

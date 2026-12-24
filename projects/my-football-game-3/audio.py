@@ -9,6 +9,7 @@ VOICE = os.path.join(HERE, "voice")
 
 # event kind -> [(sample or synth name, gain)]; "|" = pick one; names starting with "~" are synths
 SFX_MAP = {
+    "sizzle": [("~sizzle", 0.45)], "tap": [("~tap", 0.7)], "low_batt": [("~lowbatt", 0.8)], "power_off": [("~poweroff", 0.9)], "roar": [("cheer_long", 0.8), ("cine_drum", 0.5)], "thunder": [("~rumble", 0.8)], "rain": [("~rain", 0.5)],
     "kick": [("ball_hit", 0.75), ("kick_light", 0.35)], "pass": [("ball_hit", 0.4)], "thud": [("impact_med", 0.5)], "net": [("swoosh_d", 0.35), ("card_slide", 0.4)],
     "post": [("cine_metal", 0.9), ("impact_hard", 0.5)], "goal": [("cheer_long", 0.95), ("applause_big", 0.5), ("boom_hit", 0.45)], "cheer": [("cheer_long", 0.6)], "ooh": [("ooh", 0.7)], "groan": [("groan", 0.75)],
     "whistle": [("whistle", 0.5)], "chant": [("chant", 0.5)], "slide": [("~dig", 0.8), ("swoosh_d", 0.4)], "victory": [("fanfare", 0.6), ("confetti", 0.5), ("choir", 0.4), ("applause_big", 0.5)],
@@ -22,10 +23,10 @@ SFX_MAP = {
 }
 ALIGN_PEAK = {"riser", "drum_roll"}
 # ambience per scene: (kind, level)
-AMB = {1: ("crowd", 0.7), 2: ("crowd", 0.3), 3: ("crowd", 0.3), 4: ("chant", 0.8), 5: ("crowd", 0.8), 6: ("crowd", 0.55), 7: ("crowd", 0.45), 8: ("crowd", 0.6), 9: ("chant", 0.9), 10: ("tense", 0.9), 11: ("chant", 0.7), 12: ("crowd", 0.35)}
+AMB = {1: ("crowd", 0.7), 2: ("crowd", 0.5), 3: ("crowd", 0.15), 4: ("crowd", 0.4), 5: ("crowd", 0.25), 6: ("chant", 0.7), 7: ("crowd", 0.4), 8: ("crowd", 0.7), 9: ("chant", 0.7), 10: ("crowd", 0.5), 11: ("crowd", 0.5), 12: ("chant", 0.8), 13: ("tense", 0.9), 14: ("crowd", 0.12), 15: ("chant", 0.6)}
 MLEV = {"L0": (0, 0, 0.5, 0, 0.7, 1.0), "L1": (0.9, 0, 0.8, 0.9, 0.9, 0.8), "L2": (1, 1, 1, 1, 1, 0.8), "CUT": (0, 0, 0, 0, 0, 0.25), "PAD": (0, 0, 0, 0, 0, 1.0),
         "HOOK": (0.8, 0, 0.6, 1.0, 0.8, 1.0)}
-MUSIC_DEFAULT = {1: "HOOK", 2: "L1", 3: "L0", 4: "L2", 5: "L1", 6: "L1", 7: "L1", 8: "HOOK", 9: "L1", 10: "PAD", 11: "L2", 12: "L2", "T1": "L2", "T2": "L2", "T3": "L2"}
+MUSIC_DEFAULT = {1: "HOOK", 2: "L1", 3: "L0", 4: "L1", 5: "L0", 6: "L2", 7: "PAD", 8: "L1", 9: "HOOK", 10: "L0", 11: "L2", 12: "L2", 13: "PAD", 14: "L0", 15: "L2"}
 
 _samples = {}
 
@@ -70,6 +71,19 @@ def st(x):
 
 def synth(name, seed):
     r = np.random.default_rng(seed)
+    if name == "sizzle":         # frying
+        t = T(3.0); x = bandnoise(len(t), 2500, 11000, seed) * (0.35 + 0.65 * np.repeat(r.random(len(t) // 400 + 1), 400)[:len(t)]); return st(x * np.minimum(1, t / 0.2) * np.minimum(1, (3 - t) / 0.8))
+    if name == "rain":
+        t = T(2.6); return st(bandnoise(len(t), 700, 9000, seed) * np.minimum(1, t / 0.3) * np.minimum(1, (2.6 - t) / 0.7))
+    if name == "tap":
+        t = T(0.07); return st(np.sin(2 * np.pi * 900 * t) * np.exp(-t * 90) + 0.4 * bandnoise(len(t), 1500, 6000, seed) * np.exp(-t * 160))
+    if name == "lowbatt":        # three falling beeps
+        t = T(0.75); x = np.zeros(len(t))
+        for k, f in enumerate((880, 740, 590)):
+            i = int(k * 0.22 * SR); n = int(0.17 * SR); q = np.arange(n) / SR; x[i:i + n] += (np.sin(2 * np.pi * f * q) + 0.3 * np.sin(2 * np.pi * 2 * f * q)) * np.minimum(1, q / 0.01) * np.exp(-q * 9)
+        return st(x)
+    if name == "poweroff":
+        t = T(0.9); return st(np.sin(2 * np.pi * np.cumsum(620 * np.exp(-t * 4) + 45) / SR) * np.exp(-t * 3.2))
     if name == "dig":            # short gritty scrape
         t = T(0.14)
         return st(bandnoise(len(t), 300, 3500, seed) * np.exp(-t * 35) + np.sin(2 * np.pi * 140 * t) * np.exp(-t * 40) * 0.6)
