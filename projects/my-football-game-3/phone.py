@@ -35,9 +35,24 @@ def _round(hw, hh, r, z, n=9):
     return p
 
 
+def _back():
+    """The back of the phone: graphite glass, camera bump, our ball as the logo (symmetric, so the mirrored mapping does not show)."""
+    if "back" not in _m:
+        m = _masks(); y, x = np.mgrid[0:PH_, 0:PW_]; u = (x / PW_ * .6 + y / PH_ * .4)[..., None]; c = np.array([64, 74, 112]) * (1 - u) + np.array([20, 24, 44]) * u
+        c = c + 26 * np.exp(-((x - y * .7 - 420) / 150.0) ** 2)[..., None] + 14 * np.exp(-((x - y * .7 - 700) / 50.0) ** 2)[..., None]
+        im = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), "RGB").convert("RGBA"); d = ImageDraw.Draw(im)
+        d.rounded_rectangle([1, 1, PW_ - 2, PH_ - 2], 103, outline=(214, 220, 234), width=9)
+        X, Y = PW_ - 250, 70; d.rounded_rectangle([X + 8, Y + 12, X + 178, Y + 482], 85, fill=(14, 16, 28)); d.rounded_rectangle([X, Y, X + 170, Y + 470], 85, fill=(46, 53, 82), outline=(90, 200, 255), width=5)
+        for lx, ly in ((X + 85, Y + 90), (X + 85, Y + 228), (X + 85, Y + 366)):
+            for q, f in ((66, (170, 178, 204)), (58, (12, 13, 22)), (40, (30, 36, 70)), (22, (10, 12, 26))): d.ellipse([lx - q, ly - q, lx + q, ly + q], fill=f)
+            d.ellipse([lx - 26, ly - 30, lx - 8, ly - 12], fill=(190, 205, 255))
+        d.ellipse([X + 69, Y + 432, X + 101, Y + 462], fill=(255, 244, 214)); b = ball_img(.4).resize((250, 250), Image.LANCZOS); im.paste(b, (PW_ // 2 - 125, PH_ // 2 - 125), b); im.putalpha(m["body"]); _m["back"] = im
+    return _m["back"]
+
+
 def phone(img, screen, cx=W / 2, cy=H / 2 - 20, s=0.95, rx=0.0, ry=0.0, rz=0.0, shadow=True, glare=True):
     """Draws the phone with `screen` on it into img (in place). Returns f(x, y): screen pixel -> picture position."""
-    m = _masks(); hw, hh = PW_ / 2, PH_ / 2; flat = m["im"].copy(); scr = screen.convert("RGB")
+    m = _masks(); hw, hh = PW_ / 2, PH_ / 2; flat = m["im"].copy(); scr = screen.convert("RGB"); (x0, y0), (x1, y1), (x2, y2) = _proj([(-hw, -hh, 0), (hw, -hh, 0), (hw, hh, 0)], cx, cy, s, rx, ry, rz); away = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0) < 0          # turned round: we see its back
     if scr.size != (SW, SH):
         scr = scr.resize((SW, SH), Image.BILINEAR)
     if glare:
@@ -47,9 +62,10 @@ def phone(img, screen, cx=W / 2, cy=H / 2 - 20, s=0.95, rx=0.0, ry=0.0, rz=0.0, 
         q = 8; sm = Image.new("L", (W // q, H // q), 0); ImageDraw.Draw(sm).polygon([((x + 18) / q, (y + 46) / q) for x, y in _proj(_round(hw, hh, 104, 40), cx, cy, s, rx, ry, rz)], fill=170); img.paste((0, 0, 0), (0, 0), sm.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR))
     d = ImageDraw.Draw(img)
     if rx or ry or rz:
-        for z, c in ((46, (70, 76, 92)), (36, (120, 126, 144)), (24, (150, 156, 174)), (12, (110, 116, 134))):
+        Z = 46 if away else 0; flat = _back() if away else flat
+        for z, c in (((0, (70, 76, 92)), (12, (110, 116, 134)), (24, (150, 156, 174)), (36, (120, 126, 144))) if away else ((46, (70, 76, 92)), (36, (120, 126, 144)), (24, (150, 156, 174)), (12, (110, 116, 134)))):
             d.polygon(_proj(_round(hw, hh, 104, z), cx, cy, s, rx, ry, rz), fill=c)
-        q = _proj([(-hw, -hh, 0), (hw, -hh, 0), (hw, hh, 0), (-hw, hh, 0)], cx, cy, s, rx, ry, rz); A, B = [], []
+        q = _proj([(-hw, -hh, Z), (hw, -hh, Z), (hw, hh, Z), (-hw, hh, Z)], cx, cy, s, rx, ry, rz); A, B = [], []
         for (X, Y), (u, v) in zip(q, ((0, 0), (PW_, 0), (PW_, PH_), (0, PH_))):
             A += [[X, Y, 1, 0, 0, 0, -u * X, -u * Y], [0, 0, 0, X, Y, 1, -v * X, -v * Y]]; B += [u, v]
         co = np.linalg.solve(np.array(A, float), np.array(B, float)); w = flat.transform((W, H), Image.PERSPECTIVE, tuple(co), Image.BICUBIC); img.paste(w, (0, 0), w)

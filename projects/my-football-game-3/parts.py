@@ -98,7 +98,7 @@ def ov2(img, t, scr, once):
     if t < y2:
         like_goal(img, t, g2, W_(2, 1, "likes"), once); return img
     if t < l2:
-        once(y2, "cheer"); once(W_(2, 2, "legend"), "stamp"); stamp(img, t, W_(2, 2, "legend"), "LEGEND", W / 2, 170, GOLD, 130); return img
+        once(y2, "cheer"); once(W_(2, 2, "legend") - .3, "stamp"); stamp(img, t, W_(2, 2, "legend") - .3, "LEGEND", 275, 150, RED, 100); return img
     once(l2, "whistle"); title(img, t, l2 + 0.05, "LET'S GO!", 170, 170, WHITE, 3); return img
 
 
@@ -302,7 +302,7 @@ def ov7(img, t, scr, once):
                 [house(1240 + (j % 3) * 210, 330 + (j // 3) * 250, .8 * ease_back((t - st7 - j * .05) / .25), c) for j, c in enumerate(((244, 214, 150), (170, 214, 240), (200, 232, 170), (240, 180, 170), (214, 190, 240), (250, 230, 160)))]; label(img, t, st7 + .1, "> MY STREET", 1450, 780, GOLD, 60)
         return img
     if t < h7:
-        once(v7, "whip"); label(img, t, W_(7, 2, "cartoon") - .1, "OUR OWN CARTOON VERSIONS", W / 2, 120, CREAM, 56, INK, claude_icon(80, t * 60)) if t < bh7 else None; once(bh7 + .1, "pop"); once(bh7 + .45, "pop"); once(bt7, "sparkle"); title(img, t, bh7 + .1, "BIG HEADS", 130, 120, GOLD, bt7 - bh7 - .1, cx=480); title(img, t, bt7, "BIG TALENT", 130, 120, LIME, 3, cx=480); return img
+        once(v7, "whip"); label(img, t, W_(7, 2, "cartoon") - .1, "OUR OWN CARTOON VERSIONS", W / 2, 70, CREAM, 56, INK, claude_icon(80, t * 60)) if t < bh7 else None; once(bh7 + .1, "pop"); once(bh7 + .45, "pop"); once(bt7, "sparkle"); title(img, t, bh7 + .1, "BIG HEADS", 130, 120, GOLD, bt7 - bh7 - .1, cx=480); title(img, t, bt7, "BIG TALENT", 130, 120, LIME, 3, cx=480); return img
     once(h7, "drum_roll"); once(t7, "reveal"); once(t7, "boom"); once(s7, "boom"); once(s7, "goal")
     if t7 <= t < s7: img = flash(img, t, t7, .2); title(img, t, t7 + .05, "NUMBER 10", 420, 130, TEN_C, 3, cx=440)
     if t >= s7: img = flash(img, t, s7, .2); title(img, t, s7 + .05, "NUMBER 7", 420, 130, SEV_C, 3, cx=440)
@@ -525,9 +525,9 @@ def ov14(img, t, scr, once):
         phone(img, s, W / 2, H / 2 - 36, 1.04 - .08 * ease(t / 2), 0, 6 * math.sin(t), 3 * math.sin(t * .8)); title(img, t, W_(14, 0, "ball") - .3, "BALL IN THE AIR", 860 - 40, 100, WHITE, 3); return img
     if t < j14:
         once(d14, "M:L1"); title(img, t, d14 + .1, "WHO WON?", 130, 150, GOLD, so14 - d14 - .1); once(so14, "whip"); title(img, t, so14, "YOU DECIDE", 130, 150, WHITE, t14 - so14); once(t14, "boom"); once(s14, "boom")
-        for a, x, s, c in ((t14, 330, "TEN", TEN_C), (s14, 1590, "SEVEN", SEV_C)):
-            if t > a: paste_c(img, text_img(s, 190, c), x, 200, ease_back((t - a) / .25), 1, 4 if x < 900 else -4)
-        paste_c(img, text_img("VS", 150, GOLD), W / 2, 200, ease_back((t - s14) / .25)) if t > s14 else None; return img
+        for a, x, s, c in ((t14, 330, "TEN", TEN_C), (s14, 1585, "SEVEN", SEV_C)):
+            if t > a: paste_c(img, text_img(s, 165, c), x, 130, ease_back((t - a) / .25), 1, 4 if x < 900 else -4)
+        paste_c(img, text_img("VS", 130, GOLD), W / 2, 130, ease_back((t - s14) / .25)) if t > s14 else None; return img
     if t < p14:
         once(j14, "reveal"); once(j14 + .1, "join"); paste_c(img, discord_card(), W / 2, 330, ease_back((t - j14) / .35) * 1.12); 
         if t > v14:
