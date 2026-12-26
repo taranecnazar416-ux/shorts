@@ -738,7 +738,7 @@ def keyboard(t):
     return im
 
 
-SC[12] = [B(0, k1 + .12, keyboard), V(k1 + .12, k2 + .06, "c_big", .1, 1.4, cut="punch"), V(k2 + .06, k3 + .06, "c_ducks", 0, 1.75, cut="slash"), V(k3 + .06, k7 + .06, "c_disco", 1.3, 1.08, cut="neon"), V(k7 + .06, rb12, "c_storm", 0, 1.5, cut="slats"), B(rb12, pr12 + .16, lambda t: redscene(t, rb12, pr12), cut="drift"), V(pr12 + .16, DUR[12], "c_red", .5, cut="punch")]
+SC[12] = [B(0, k1 + .12, keyboard), V(k1 + .12, k2 + .06, "c_big", .1, 1.4, cut="punch"), V(k2 + .06, k3 + .06, "c_ducks", 0, 1.75, cut="slash"), V(k3 + .06, k7 + .06, "c_disco", 1.85, .86, cut="neon"), V(k7 + .06, rb12, "c_storm", 0, 1.5, cut="slats"), B(rb12, pr12 + .16, lambda t: redscene(t, rb12, pr12), cut="drift"), V(pr12 + .16, DUR[12], "c_red", .5, cut="punch")]
 
 
 def ov12(img, t, once):
@@ -773,7 +773,7 @@ OV[12] = ov12
 
 NOCAP = {(13, 7)}                                     # the words are already on the screen, very big
 # ======================================================================== 13  THE LAST MATCH
-w13 = lambda i, w, k=0: W_(13, i, w, k); cs13 = L(13, 1) - .15; ms13 = w13(1, "I") - .10; tw13 = w13(1, "Two") - .10; ot13 = w13(1, "Overtime") - .14; ky13 = L(13, 2) - .14; e13 = w13(2, "eight") + .05; fg13 = 10.38; rd13 = w13(4, "red") - .28; pr13 = 16.28; ko13 = pr13 + .18; em13 = L(13, 6) - .16; wi13 = L(13, 7) - .16
+w13 = lambda i, w, k=0: W_(13, i, w, k); cs13 = L(13, 1) - .15; ms13 = w13(1, "I") - .10; tw13 = w13(1, "Two") - .10; ot13 = w13(1, "Overtime") - .14; ky13 = L(13, 2) - .14; e13 = w13(2, "eight") + .05; fg13 = 10.38; rd13 = w13(4, "have") - .14; pr13 = 16.28; ko13 = pr13 + .18; em13 = L(13, 6) - .16; wi13 = L(13, 7) - .16
 SC[13] = [B(0, cs13, lambda t: studio(t, MINT, ORG, "FINAL", 33)), V(cs13, ms13, "c_cg", .72, cut="slash"), V(ms13, ot13, "c_mg", 1.27, cut="slash"), V(ot13, ky13, "c_ot", .1, cut="slats", fx=lambda im, t: blur(im, 10, 2, .3)), B(ky13, e13 + .1, lambda t: lastkey(t), cut="drift"), V(e13 + .1, fg13, "c_boss", .45, cut="punch"), V(fg13, rd13, "c_fight", .20, cut="slash"), B(rd13, ko13, lambda t: redscene(t, rd13, pr13), cut="slats"), V(ko13, em13, "c_ko", .05, cut="punch"), V(em13, wi13, "c_empty", .45, cut="slash"), V(wi13, DUR[13], "c_win", .1, cut="punch")]
 
 
@@ -835,7 +835,7 @@ def podium(ims, t):
     return im
 
 
-SC[14] = [M(0, r2_, [V(0, 0, "a_goal", .3, .8)], resback), M(r2_, r3_, [V(0, 0, "b_long", .0)], resback, cut="slash"), M(r3_, to14, [V(0, 0, "c_goal", .3)], resback, cut="slash"), M(to14, el14, [V(0, 0, "c_toast", .35, .85)], resback, cut="none"), M(el14, so14, [V(0, 0, "c_disco", .9)], resback, cut="none"), M(so14, DUR[14], [V(0, 0, "a_win", .0, .8), V(0, 0, "b_goal", .4), V(0, 0, "c_win", 1.0)], podium, cut="up")]
+SC[14] = [M(0, r2_, [V(0, 0, "a_goal", .3, .8)], resback), M(r2_, r3_, [V(0, 0, "b_long", .0)], resback, cut="slash"), M(r3_, to14, [V(0, 0, "c_goal", .3)], resback, cut="slash"), M(to14, el14, [V(0, 0, "c_toast", .35, .85)], resback, cut="none"), M(el14, so14, [V(0, 0, "c_disco", 1.85, .70)], resback, cut="none"), M(so14, DUR[14], [V(0, 0, "a_win", .0, .8), V(0, 0, "b_goal", .4), V(0, 0, "c_win", 1.0)], podium, cut="up")]
 
 
 def ov14(img, t, once):
