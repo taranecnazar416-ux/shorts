@@ -45,6 +45,7 @@ def fire(x0, y0, x1, y1, w0, w1, seed, bend=0.0):         # a long flame from (x
     ax, ay = (x1 - x0) * AS, y1 - y0; L = np.hypot(ax, ay); ux, uy = ax / L, ay / L; px, py = (xx - x0) * AS, yy - y0; u = (px * ux + py * uy) / L; vv = -px * uy + py * ux - bend * u * u
     n = sum(noise2(u * L * f * 9, vv * f * 22, seed + i) / 2 ** i for i, f in enumerate((1, 2.1, 4.3))) / 1.75; wd = (w0 + (w1 - w0) * u) * (1 - np.clip(u, 0, 1) ** 2.2); e = 1 - np.abs(vv + (n - .5) * .06 * np.clip(u * 2, 0, 1)) / np.maximum(wd * (.55 + .9 * n), 1e-4)
     e = np.clip(e, 0, 1) * np.clip(u * 30, 0, 1) * (u < 1); h = e * (1.25 - .75 * np.clip(u, 0, 1)); return np.stack([np.clip(h * 3.4, 0, 1), np.clip(h * 2.4 - .35, 0, 1), np.clip(h * 2.6 - 1.25, 0, 1)], -1), np.clip(h * 4, 0, 1)
+q = int(15 * K) | 1; small = arr(Image.fromarray((np.clip(small, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(q)).filter(ImageFilter.MinFilter(q)))   # confetti in front of the cars must not get the shadow
 im *= 1 - .45 * (around(small, 14) * (1 - text))[..., None]
 rest = 1 - np.clip(hero + text, 0, 1)
 im += (around(hero, 20) * rest)[..., None] * hexc(0x24ffd0) * .55 + (around(hero, 3.2) * rest)[..., None] * hexc(0xd8fff4) * .75
