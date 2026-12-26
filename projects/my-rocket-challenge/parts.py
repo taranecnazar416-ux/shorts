@@ -526,3 +526,373 @@ def blurclip(t):
 
 
 OV[7] = ov7
+
+
+# ======================================================================== 8  ROUND 3: BUILD
+def peek(img, t, cx, cy, w, h, col=MINT, u=1.0, dark=.35):
+    """Everything is blurred, only a slanted window with the bug is sharp."""
+    b = blur(img, 14, 2.4, dark); w, h = w * ease_back(u, 1.2), h * ease_out(u); s = h * SK / 2
+    if w < 20 or h < 20: return b
+    P = [(cx - w / 2 + s, cy - h / 2), (cx + w / 2 + s, cy - h / 2), (cx + w / 2 - s, cy + h / 2), (cx - w / 2 - s, cy + h / 2)]; m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon(P, fill=255); sh = m.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .6)); b.paste((0, 0, 0), (0, 16), sh); b.paste(img, (0, 0), m); b = glowlay(b, lambda d: d.line([(x / 2, y / 2) for x, y in P + [P[0], P[1]]], fill=col, width=5, joint="curve"), 8, 1.0); ImageDraw.Draw(b).line(P + [P[0], P[1]], fill=mix(col, WHITE, .5), width=4, joint="curve"); return b
+
+
+w8 = lambda i, w, k=0: W_(8, i, w, k)
+go8 = 2.32; op = L(8, 1) - .16; v8 = L(8, 2) - .14; to8 = w8(2, "This", 1) - .16; hd8 = w8(2, "And") - .14; ch8 = L(8, 3) - .16; ro8 = w8(3, "this", 1) - .10; st8 = L(8, 4) - .14; ne8 = w8(4, "In") - .3; ty8 = L(8, 5) - .16; m16 = L(8, 6) - .2; run8 = w8(6, "start") + .66; ze = w8(7, "Zero") - .06; fl8 = L(8, 8) - .18; wg8 = L(8, 9) - .16; tr8 = L(8, 10) - .16; bk8 = w8(10, "And", 1) + .42; ln8 = L(8, 12) - .16; sm8 = L(8, 13) - .14; bo8 = w8(13, "final") - .28; rb8 = w8(13, "And") - .14; ho8 = L(8, 14) - .16
+N60 = {k: letters("rounds/r60/snaps/" + v) for k, v in (("phys.js", "0574_phys.js"), ("look.js", "0775_look.js"), ("game.js", "0971_game.js"))}
+
+
+def fivecars(t):
+    im = studio(t, MINT, PINK, "MODELS.PY", 21); n = num(t, [(go8 + .25, 0), (v8, 2400)]); cw = typed(code("rounds/r60/snaps/0263_models.py"), n, t, 1500, 640, "models.py", None, MINT); paste_c(im, tilt(cw, .03, -.08 + .03 * (t - go8)), W / 2, 470)
+    f = w8(1, "five") - .16
+    for i, s in enumerate(("car3", "toasty3", "hotdog3", "chonk3", "robo3")):
+        a = f + i * .11
+        if t < a: continue
+        u = ease_back((t - a) / .3, 1.5); q = _shade_sprite(s, i); paste_c(im, q, 236 + i * 362, 640 + (1 - u) * 420, .62)
+    return im
+
+
+def _shade_sprite(s, i):
+    """Black shape of a car with a neon edge and a question mark (secret until it is shown)."""
+    k = ("sil", s)
+    if k not in _dr:
+        q = sprite(s, 560); a = q.getchannel("A"); im = Image.new("RGBA", (q.width + 80, q.height + 80), (0, 0, 0, 0)); m = Image.new("L", im.size, 0); m.paste(a, (40, 40)); c = (MINT, SUN, RED, VIO, ORG)[i]; g = m.filter(ImageFilter.GaussianBlur(11)); G = Image.new("RGBA", im.size, c + (0,)); G.putalpha(g.point(lambda v: min(255, int(v * 1.5)))); im = Image.alpha_composite(im, G); im.paste((8, 9, 20, 255), (0, 0), m); T_ = ktext("?", 120, c); im.alpha_composite(T_, (int(im.width / 2 - T_.width / 2), int(im.height / 2 - T_.height / 2 + 30))); _dr[k] = im
+    return _dr[k]
+
+
+def typing8(t):
+    """Three files at the same time, the counter runs."""
+    im = studio(t, MINT, PINK, "TYPING", 22); u = (t - ty8) / (m16 - ty8)
+    for i, (f, p, x, y, c, r) in enumerate((("phys.js", "0574_phys.js", 372, 470, YEL, .10), ("look.js", "0775_look.js", 960, 430, PINK, 0), ("game.js", "0971_game.js", 1548, 470, MINT, -.10))):
+        a = ty8 + .05 + i * .16; v = ease_back((t - a) / .32, 1.2)
+        if t < a: continue
+        n = N60[f] * min(1, max(0, (u - i * .04) / (.92 - i * .02))); paste_c(im, tilt(typed(code("rounds/r60/snaps/" + p, 0, 34, 3000), n, t, 600, 560, f, None, c, 22), .02, r), x, y + (1 - v) * 900)
+    return im
+
+
+def dash(t):
+    """Dashboard that wakes up: the needles sweep, like in a real car."""
+    s = w8(6, "First") - .06; im = Image.new("RGB", (W, H), (5, 6, 14)); on = t > s; k = 0
+    if on: q = (t - s) / (run8 - s); k = num(q, [(.12, 0), (.5, 10.2), (.62, 10.2), (.95, 1.2)]); im = studio(t, MINT, PINK, "START", 23)
+    im = gauge(im, 420, 500, 270, k, t, 10, MINT, f"{int(k):d}", label="SPEED") if on else im; im = gauge(im, 1500, 500, 270, k * .92, t, 10, PINK, f"{int(k * .92):d}", label="BOOST") if on else im
+    return im
+
+
+SC[8] = [B(0, go8 + .2, startcard(3, go8)), B(go8 + .2, v8, fivecars, cut="punch"), V(v8, to8, "s_volt", .15, 1.75, cut="neon", fx=lambda im, t: zoom(bloom(im, .4), 1.18, 860, 560)), V(to8, hd8, "s_toasty", .15, 1.75, cut="whip_l", fx=lambda im, t: zoom(bloom(im, .4), 1.18, 860, 560)), V(hd8, ch8, "s_hotdog", .1, 1.2, cut="whip_r", fx=lambda im, t: zoom(bloom(im, .4), 1.18, 860, 560)), V(ch8, ro8, "s_chonk", .62, 1.35, cut="punch", fx=lambda im, t: bloom(im, .4)), V(ro8, st8, "s_robo", .1, 1.04, cut="slash", fx=lambda im, t: zoom(bloom(im, .4), 1 + 1.15 * ease((t - w8(3, "Look") + .1) / .5), lerp(960, 1010, ease((t - w8(3, "Look")) / .5)), lerp(540, 300, ease((t - w8(3, "Look") + .1) / .5)))),
+         V(st8, ne8, "s_stad60", .1, 1.2, cut="slats", fx=lambda im, t: bloom(im, .4)), V(ne8, ty8, "c_city", .2, 1.5, cut="up", fx=lambda im, t: zoom(im, lerp(1.0, 1.12, (t - ne8) / 3))), B(ty8, m16, typing8, cut="slats"), B(m16, run8, dash, cut="none"), V(run8, fl8, "c_start", .2, cut="none", fx=lambda im, t: spoiler(im, t, 1, "CLASSIFIED", True, 2.6)),
+         V(fl8, wg8, "c_flip", .9, cut="whip_l", fx=lambda im, t: peek(im, t, 975 if t > fl8 + 1.1 else lerp(975, 975, 1), lerp(470, 530, ease((t - fl8) / 1.4)), lerp(760, 1420, ease((t - fl8) / 1.4)), lerp(300, 560, ease((t - fl8) / 1.4)), YEL, (t - fl8) / .3)), V(wg8, tr8, "c_wing", 1.0, cut="whip_r", fx=lambda im, t: peek(im, t, 900, 560, 1540, 640, YEL, (t - wg8) / .3)),
+         B(tr8, bk8, lambda t: trafficcode(t), cut="slats"), V(bk8, ln8, "c_gone", .25, cut="none"), B(ln8, sm8, lambda t: studio(t, GREEN, MINT, "ORDER", 25), cut="slash"), V(sm8, bo8, "c_storm", .3, cut="drift", fx=lambda im, t: blur(im, 14, 2.3, .15)), V(bo8, rb8, "c_boss", .75, cut="punch", fx=lambda im, t: blur(im, 14, 2.5, .15)), B(rb8, ho8, lambda t: redscene(t, rb8), cut="slash"), V(ho8, DUR[8], "c_intro", .2, cut="slats", fx=lambda im, t: spoiler(im, t, 1, "CLASSIFIED", True, 2.6))]
+
+
+def trafficcode(t):
+    im = studio(t, MINT, VIO, "CITY", 24); c, a, b = _off74("rounds/r60/snaps/1375_look.js", "const traffic"); n = num(t, [(tr8 + .1, a), (bk8 - .15, a + 560)]); paste_c(im, tilt(typed(c, n, t, 1500, 700, "look.js", None, MINT), .03, .07 - .03 * (t - tr8)), W / 2, 540); return im
+
+
+def _off74(p, key):
+    c = code(p, 0, 74, 9000); no = next(i + 1 for i, l in enumerate(open(os.path.join(HERE, p)).read().split("\n")) if key in l); r = [i for i, (q, n) in enumerate(c.rows) if n == no][0]; return c, int(c.cum[r]), int(c.cum[r + 1])
+
+
+def redscene(t, t0, press_=None):
+    """The red button, close."""
+    im = studio(t, RED, HAZ, "DO NOT PRESS", 26); d = 0
+    if press_ and t > press_: d = min(1, (t - press_) / .05) * (1 - .8 * ease((t - press_ - .12) / .2))
+    u = ease_back((t - t0) / .34, 1.2); k = 1 + .02 * math.sin(t * 7); paste_c(im, redbutton(round(d, 1), 620), W / 2, 500 + (1 - u) * 900, k); return im
+
+
+def ov8(img, t, once):
+    if t < go8 + .2:
+        o = w8(0, "One") - .08; big(img, t, .48, "ROUND 3", W / 2, 510, 250, MINT, WHITE, go8 - .3, rot=0); once(.48, "whoosh_s")
+        for i, (w, x) in enumerate((("One", 560), ("Full", 930), ("Hour", 1370))): slam(img, t, w8(0, w) - .04 + i * .06, w.upper() + ".", x, 730, 170, (WHITE, YEL, PINK)[i], None, None, once, "slam")
+        return lamps(img, t, .3, .28, go8, once, 210, 58)
+    left = num(t, [(go8 + .2, 3600), (v8, 3337), (st8, 3280), (ty8, 3202), (m16, 2629), (run8, 2613), (fl8, 2596), (wg8, 2383), (tr8, 2300), (bk8, 2212), (ln8, 2205), (sm8, 2100), (rb8, 1960), (ho8, 1278)]); once(go8 + .2, "whoosh_s")
+    if t < v8: hud(img, 3, left, t=t); keys_snd(t, once, go8 + .3, v8 - .2); [once(w8(1, "five") - .16 + i * .11, "pop") for i in range(5) if t >= w8(1, "five") - .16 + i * .11]; return img
+    cars = ((v8, to8, "VOLT", (92, 70, 5), MINT, "boost"), (to8, hd8, "THE TOASTER", (64, 78, 100), SUN, "pop"), (hd8, ch8, "HOT DOG", (80, 60, 98), RED, "honk"), (ch8, ro8, "BIG CHONK", (58, 100, 20), VIO, "airhorn"))
+    for a, b, nm, sts, c, s in cars:
+        if a <= t < b:
+            hud(img, 3, left, t=t); tn = {"VOLT": w8(2, "fast"), "THE TOASTER": w8(2, "toaster"), "HOT DOG": w8(2, "hot"), "BIG CHONK": w8(3, "monster")}[nm] - .1; once(a + .1, "build"); once(tn + .02, s); namecard(img, t, tn, nm, sts, c, 90, 640, once); return img
+    if t < st8: hud(img, 3, left, t=t); once(ro8 + .1, "build"); lk8 = w8(3, "Look") - .1; namecard(img, t, w8(3, "Claude's") - .1, "CLAUDE-MOBILE", (88, 88, 0), ORG, 90, 640, once) if t < lk8 + .15 else None; (t > lk8 + .3) and (once(lk8 + .3, "shimmer"), slam(img, t, lk8 + .3, "THE STAR", W / 2, 740, 200, ORG, WHITE, None, None)); return sparks(img, t, lk8 + .3, W / 2, 420, ORG, 60, 4, 1500)
+    hud(img, 3, left, t=t)
+    if t < ne8: once(st8 + .1, "build"); big(img, t, w8(4, "stadium") - .1, "THE STADIUM", W / 2 + 200, 150, 140, MINT, WHITE, None, rot=0); chip(img, t, w8(4, "skyscraper") - .15, "ON A SKYSCRAPER", W / 2, 780, PINK, 60, None, once); return img
+    if t < ty8: once(ne8 + .1, "whoosh_s"); big(img, t, w8(4, "neon") - .1, "NEON CITY", W / 2 + 200, 150, 150, PINK, WHITE, None, rot=0); d_ = w8(4, "duck") - .1; slam(img, t, d_, "DUCK SOAP", W / 2, 720, 210, YEL, WHITE, None, once, "slam"); once(d_ + .1, "squeak"); return img
+    if t < m16:
+        tot = int(sum(N60.values()) * min(1, (t - ty8) / (m16 - ty8 - .3))); keys_snd(t, once, ty8, m16 - .3); w0 = w8(5, "Without") - .1
+        if t < w0: board(img, f"{tot:06d}", W / 2, 775, 92, YEL, t, ty8 + .3); chip(img, t, ty8 + .5, "LETTERS", W / 2 + 440, 775, WHITE, 48, None, once)
+        else: slam(img, t, w0, "TESTS:  0", W / 2, 765, 190, RED, (255, 150, 100), None, once, "slam")
+        return img
+    if t < run8:
+        big(img, t, m16 + .02, "MINUTE 16", W / 2 + 40, 170, 170, MINT, WHITE, None, rot=0); once(m16, "whoosh_dn"); s = w8(6, "First") - .06; once(s, "lamp"); once(s + .12, "rev"); once(run8 - .9, "riser"); chip(img, t, s, "FIRST START", W / 2, 500, WHITE, 62, None, once); return dim(img, ease((t - run8 + .14) / .14) * .95)
+    if t < fl8:
+        w = L(8, 7) - .08; once(run8, "goalboom"); img = flash(img, t, run8, .5, WHITE, 1.0)
+        if t > w: slam(img, t, w, "IT WORKS", W / 2, 460, 230, MINT, WHITE, ze - w, once, "score")
+        if t > ze: slam(img, t, ze, "0 ERRORS", W / 2, 460, 290, GREEN, WHITE, None, once, "scorebig")
+        return img
+    if t < wg8: flagcard(img, t, fl8 + .1, "SCREENS UPSIDE DOWN", YEL, 9, W / 2 + 170, 196, None, 56, once); return img
+    if t < tr8: flagcard(img, t, wg8 + .1, "WING FLYING ALONE", YEL, 9, W / 2 + 170, 196, None, 58, once); a = w8(9, "flying") - .1; pointer(img, t, a, 330, 830, 300, 520, YEL, .25); chip(img, t, a + .1, "1 METER", 430, 845 - 20, YEL, 60, None, once); return img
+    if t < bk8: keys_snd(t, once, tr8, bk8 - .2); chip(img, t, w8(10, "traffic") - .1, "+ TRAFFIC", W / 2 + 160, 130, MINT, 70, None, once); return dim(img, ease((t - w8(10, "And", 1)) / .5) * .5)
+    if t < ln8:
+        once(bk8, "powerdown"); g = w8(11, "gone") - .08
+        if t > g: slam(img, t, g, "WORLD NOT FOUND", W / 2, 520, 180, WHITE, (150, 156, 196), None, once, "slam")
+        return img
+    if t < sm8:
+        o = w8(12, "order") - .1; fx = w8(12, "fixes") - .05; b = Image.new("RGBA", (1100, 420), (12, 13, 28, 248)); d = ImageDraw.Draw(b); ok = ease((t - fx) / .3); c = GREEN if t > fx else RED; d.rectangle([0, 0, 9, 420], fill=c); d.rectangle([10, 0, 1100, 66], fill=(24, 26, 50, 255)); T_ = ktext("look.js", 34, WHITE, "x"); b.alpha_composite(T_, (30, int(34 - T_.height / 2))); f = font(74, "monob"); y0, y1 = 158, 306
+        for s, a, z, cc in (("people();", y1, y0, (170, 220, 255)), ("traffic();", y0, y1, YEL)): y = lerp(a, z, ok); hl = s[0] == "t"; d.rectangle([24, y - 58, 1076, y + 58], fill=(shade(c, .28) if hl else (26, 28, 56)) + (255,)); d.text((70, y), s, font=f, fill=mix(c, WHITE, .75) if hl else cc, anchor="lm"); T_ = ktext("1" if y < 232 else "2", 74, c if hl else (120, 126, 170)); b.alpha_composite(T_, (int(985 - T_.width / 2), int(y - T_.height / 2)))
+        u = ease_back((t - ln8) / .3, 1.2); paste_c(img, shadowed(b, 20, .6, 16), W / 2, 540 + (1 - u) * 800); once(ln8, "whoosh_s"); once(fx, "wrench")
+        chip(img, t, o, "WRONG ORDER", W / 2, 268, RED, 70, fx - o - .05, once, tcol=WHITE); flagcard(img, t, fx + .02, "ORDER FIXED", GREEN, 9, W / 2 + 170, 196, None, 62, once, "fixflag"); return img
+    if t < bo8: slam(img, t, w8(13, "storm") - .1, "STORM", W / 2, 500, 330, (160, 200, 255), WHITE, None, once, "thunder"); return img
+    if t < rb8: slam(img, t, w8(13, "boss") - .12, "FINAL BOSS", W / 2, 500, 260, RED, YEL, None, once, "goalboom"); return shake(img, t, w8(13, "boss") - .1, .4, 24)
+    if t < ho8:
+        once(rb8 + .1, "alarm")
+        for w, x, i in (("DO", 560, 0), ("NOT", 960, 1), ("PRESS", 1470, 2)): slam(img, t, w8(13, w) - .06, w + ("." if i == 2 else ""), x, 190, 210, WHITE if i != 1 else RED, None, None, once, "slam")
+        return edges(img, RED, .5 + .4 * math.sin(t * 12))
+    handsoff(img, t, ho8 + .05, 0, 3, once); a = w8(14, "minute") - .1; board(img, "38:41", W / 2, 500, 230, MINT, t, a); once(a, "led"); return img
+
+
+OV[8] = ov8
+
+# ======================================================================== 9  THE REVEAL
+w9 = lambda i, w, k=0: W_(9, i, w, k); it9 = w9(0, "It's") - .08; t10, t30, t60 = L(9, 1) - .14, L(9, 2) - .14, L(9, 3) - .14; op9 = 6.34; ni9 = L(9, 4) - .14; fl9 = L(9, 5) - .14; sc9 = w9(5, "And") - .1; lp9 = L(9, 6) - .16; cut9 = 8.25
+SC[9] = [V(0, t10, "c_goal", 1.2, cut="none", fx=lambda im, t: spoiler(im, t, 1, r=2.6)), V(t10, t30, "a_goal", 1.05, cut="slash"), V(t30, t60, "b_goal", 1.15, cut="slats"), V(t60, op9, "c_duel", .0, .5, cut="punch", fx=lambda im, t: spoiler(im, t, 1, r=2.9)), V(op9, cut9, "c_duel", .3, cut="none", fx=lambda im, t: zoom(bloom(im, .25 + .9 * max(0, 1 - (t - op9) / .5)), 1.22 - .22 * ease_out((t - op9) / .7))),
+         V(cut9, ni9, "c_intro", .0, 1.25, cut="up"), V(ni9, fl9, "c_garage", .0, 1.12, cut="punch"), V(fl9, sc9, "c_floor", .0, cut="whip_l"), V(sc9, lp9, "c_screen", .3, 1.05, cut="up", fx=kenburns(1.0, 1.25, sc9, lp9, 960, 470)), V(lp9, DUR[9], "c_loop2", .0, .995, cut="slash")]
+
+
+def ov9(img, t, once):
+    if t < t10:
+        big(img, t, .5, "THE BLUR", W / 2, 500, 230, WHITE, YEL, it9 - .5, rot=0); slam(img, t, it9, "IT'S TIME", W / 2, 500, 280, YEL, SUN, None, once, "slam"); once(.1, "shimmer"); return img
+    if t < t30: board(img, "10:00", W / 2, 132, 150, R1, t, t10 + .02); once(t10 + .05, "led"); big(img, t, t10 + .05, "10 MINUTES", W / 2, 720, 190, R1, WHITE, None, rot=0); once(t10 + .62, "goalboom"); return img
+    if t < t60: board(img, "30:00", W / 2, 132, 150, R2, t, t30 + .02); once(t30 + .05, "led"); big(img, t, t30 + .05, "30 MINUTES", W / 2, 720, 190, R2, WHITE, None, rot=0); once(t30 + .55, "goalboom"); return img
+    if t < op9: slam(img, t, t60 + .1, "1 HOUR", W / 2, 500, 330, MINT, WHITE, None, once, "slam"); once(op9 - .9, "riser"); return dim(img, ease((t - op9 + .1) / .1) * .9)
+    if t < ni9:
+        once(op9, "drop"); once(op9 + .02, "shatter"); img = flash(img, t, op9, .55, WHITE, 1.0)
+        if t < op9 + .8: img = sparks(img, t, op9, W / 2, 540, MINT, 120, 5, 2600, .8, spread=6.283)
+        return img
+    if t < fl9:
+        n = w9(4, "Nitro") - .1; a = w9(4, "an") - .1; e = w9(4, "less") - .1; once(n, "score"); tag(img, t, a, "TYPED BY AN AI", 1860, 110, ORG, 66, None, WHITE, icon=claude_icon(80, 0, WHITE), anchor="r", once=once); keys_snd(t, once, a, e); (t > e) and board(img, "60:00", 1530, 320, 150, MINT, t, e); once(e, "led"); chip(img, t, w9(4, "hour"), "REAL TIME", 1530, 470, WHITE, 50, None, once); return img
+    if t < sc9: chip(img, t, w9(5, "mirror") - .15, "MIRROR FLOOR", W / 2, 160, MINT, 74, None, once); once(fl9 + .1, "pass"); return img
+    if t < lp9: chip(img, t, w9(5, "Live") - .1, "LIVE", 180, 140, RED, 84, None, once, tcol=WHITE); (t > w9(5, "Live")) and int(t * 4) % 2 and ImageDraw.Draw(img).ellipse([318, 112, 374, 168], fill=RED); return img
+    for w, s, c in (("wall", "UP THE WALL", MINT), ("ceiling", "OVER THE CEILING", PINK), ("side", "AND DOWN!", YEL)):
+        a = w9(6, w) - .12; nxt = {"wall": w9(6, "ceiling"), "ceiling": w9(6, "side"), "side": 99}[w] - .14
+        if a <= t < nxt: big(img, t, a, s, W / 2, 740, 170, c, WHITE, 1.35 if w == "side" else None, rot=0); once(a, "whoosh")
+    once(lp9 + .2, "turbo"); once(lp9 + 1.0, "wallrun"); e9 = w9(6, "side") + 1.25; big(img, t, e9, "NO GRAVITY? NO PROBLEM", W / 2, 740, 130, WHITE, MINT, None, rot=0); return img
+
+
+OV[9] = ov9
+
+# ======================================================================== 10  GOALS
+w10 = lambda i, w, k=0: W_(10, i, w, k); gl = w10(1, "GOAL"); f10 = gl - 1.8; ev10 = L(10, 2) - .16; so10 = w10(2, "So") - .14; tt10 = 11.82; lo10 = w10(3, "I") + .14; og = L(10, 5); ow10 = og + .12 - 5.4
+SC[10] = [V(0, f10, "c_long2", .0), V(f10, ev10, "c_fly", 0, cut="slash"), V(ev10, so10, "c_dog", 0, cut="punch"), V(so10, tt10, "c_garage", 1.02, .7, cut="whip_l", fx=lambda im, t: zoom(im, 1 + .62 * ease((t - so10) / 1.3), lerp(960, 1200, ease((t - so10) / .9)), 560)), V(tt10, lo10, "c_toast", 0, cut="slats"), V(lo10, ow10, "c_crowd", .4, cut="up"), V(ow10, DUR[10], "c_own", 0, cut="drift")]
+
+
+def ov10(img, t, once):
+    if t < f10: big(img, t, w10(0, "Time") - .1, "TIME TO FLY", W / 2, 740, 190, MINT, WHITE, None, rot=0); once(.2, "boost"); once(w10(0, "fly"), "whoosh"); return img
+    if t < ev10:
+        once(f10 + .1, "boost"); once(gl - 1.2, "riser"); once(gl - .02, "goalboom"); once(gl + .1, "crowd"); n = w10(1, "Two") - .08; v = int(num(t, [(n, 0), (w10(1, "thirteen"), 213)]))
+        if t > n: board(img, f"{v:03d}", W / 2 - 60, 730, 190, YEL, t, n); chip(img, t, w10(1, "kilometers") - .1, "KM/H", W / 2 + 400, 760, WHITE, 90, None, once); [once(n + i * .1, "ledtick") for i in range(8)]
+        return shake(img, t, gl, .6, 30)
+    if t < so10: h = ev10 + .53; once(h, "goalboom"); once(h + .1, "crowd"); big(img, t, w10(2, "own") - .1, "HOT DOG GOAL", W / 2, 740, 180, RED, YEL, None, rot=0); return shake(img, t, h, .4, 20)
+    if t < tt10: once(so10 + .05, "pop"); once(so10 + .3, "riser"); return edges(img, SUN, .35 + .25 * math.sin(t * 9))
+    if t < lo10: h = tt10 + .6; once(h, "goalboom"); once(h + .1, "crowd"); s = w10(3, "smiling") - .1; slam(img, t, w10(3, "giant") - .1, "GIANT", 425, 750, 140, SUN, WHITE, None, once, "slam"); slam(img, t, s, "SMILING", 948, 750, 140, YEL, WHITE, None, once, "slam"); slam(img, t, w10(3, "toast") - .06, "TOAST", 1490, 750, 140, SUN, WHITE, None, once, "slam"); return shake(img, t, h, .4, 20)
+    if t < ow10: slam(img, t, lo10 + .1, "I LOVE THIS GAME", W / 2, 720, 180, PINK, WHITE, None, once, "score"); once(lo10, "crowd"); return img
+    j, h_ = w10(4, "jump"), w10(4, "hit"); once(ow10 + .1, "boost")
+    if t < og: ticks(img, t, [(j - .05, "PERFECT JUMP"), (h_ - .05, "PERFECT HIT")], 66, 250, once, MINT, 56, 112); once(og - 1.4, "riser"); slam(img, t, w10(4, "And") + .75, "WAIT...", W / 2, 720, 210, WHITE, YEL, None, once, "needle"); return img
+    once(og + .1, "goalboom"); once(og + .25, "sad"); slam(img, t, og + .12, "OWN GOAL", W / 2, 720, 260, RED, (255, 150, 90), None, once, "slam"); return grey(shake(img, t, og + .1, .5, 26), .75 * ease((t - og - .9) / .5)) if t > og + .9 else shake(img, t, og + .1, .5, 26)
+
+
+OV[10] = ov10
+
+# ======================================================================== 11  PIT STOP (subscribe 2 of 3)
+w11 = lambda i, w, k=0: W_(11, i, w, k); lk11, sb11, dn11 = w11(1, "like"), w11(1, "Subscribe") + .3, L(11, 2) - .06; wh11 = [w11(1, "wheel") + .1, w11(1, "other") + .05, w11(1, "three") + .02, w11(1, "three") + .3]
+SC[11] = [V(0, DUR[11], "s_pit", 0, fx=lambda im, t: bloom(im, .45))]
+
+
+def ov11(img, t, once):
+    big(img, t, .2, "PIT STOP!", W / 2, 160, 200, YEL, SUN, L(11, 1) - .3, rot=0); once(.15, "skid_s"); chip(img, t, w11(0, "new") - .1, "NEEDS 4 WHEELS", W / 2, 320, WHITE, 60, L(11, 1) - .1 - w11(0, "new"), once)
+    img = press(img, t, lk11 + .02, lk11 - .5, button("LIKE", "like", BLUE, size=66), button("LIKED", "like", BLUE, True, size=66), 330, 330, once, "click", (120, 180, 255)); img = press(img, t, sb11, sb11 - .5, button("SUBSCRIBE", "bell", SUBR, size=58), button("SUBSCRIBED", "bell", (90, 96, 130), True, size=54), 370, 520, once, "click", (255, 120, 120))
+    for a in wh11: once(a, "wrench")
+    n = sum(t >= a for a in wh11); s0 = L(11, 1) - .1
+    if t > s0: v = min(t, dn11) - s0; board(img, f"{v:04.1f}", 1600, 200, 130, YEL if t < dn11 else GREEN, t, s0); tag(img, t, s0 + .1, f"WHEELS  {n} / 4", 1600, 350, MINT if n == 4 else WHITE, 50, None, once=once)
+    if t > dn11: once(dn11, "bonk"); once(dn11 + .06, "score"); slam(img, t, dn11, "DONE!", W / 2, 730, 230, GREEN, WHITE, w11(2, "Fastest") - dn11 + .2, None); slam(img, t, w11(2, "Fastest") + .22, "FASTEST PIT STOP EVER", W / 2, 750, 140, YEL, WHITE, None, once, "slam"); img = sparks(img, t, dn11, W / 2, 700, YEL, 90, 4, 1900); once(w11(2, "Thank"), "turbo")
+    return shake(img, t, dn11, .35, 18)
+
+
+OV[11] = ov11
+
+# ======================================================================== 12  SECRET BUTTONS
+w12 = lambda i, w, k=0: W_(12, i, w, k); k1, k2, k3, k7 = w12(0, "One"), w12(1, "Two"), w12(2, "Three"), w12(3, "Seven"); rb12 = L(12, 4) - .16; pr12 = w12(5, "pressed") + .02; KEYS = ((k1, "1", MINT, "GIANT BALL"), (k2, "2", YEL, "2000 DUCKS"), (k3, "3", PINK, "DISCO"), (k7, "7", (120, 180, 255), "STORM"))
+
+
+def keyboard(t):
+    """Eight keys on the table, the first one goes down."""
+    im = studio(t, MINT, YEL, "SECRET", 31)
+    for i in range(8):
+        a = .08 + i * .055; u = ease_back((t - a) / .3, 1.5)
+        if t < a: continue
+        d = max(0, 1 - abs(t - k1 - .05) / .12) if i == 0 else 0; x, y = 430 + (i % 4) * 353, 380 + (i // 4) * 270; paste_c(im, keycap(str(i + 1), round(d, 1), 200, (MINT, YEL, PINK, VIO, SUN, (120, 200, 255), (120, 180, 255), RED)[i]), x, y + (1 - u) * 900, 1)
+    return im
+
+
+SC[12] = [B(0, k1 + .12, keyboard), V(k1 + .12, k2 + .06, "c_big", .1, 1.4, cut="punch"), V(k2 + .06, k3 + .06, "c_ducks", 0, 1.75, cut="slash"), V(k3 + .06, k7 + .06, "c_disco", 1.3, 1.08, cut="neon"), V(k7 + .06, rb12, "c_storm", 0, 1.5, cut="slats"), B(rb12, pr12 + .16, lambda t: redscene(t, rb12, pr12), cut="drift"), V(pr12 + .16, DUR[12], "c_red", .5, cut="punch")]
+
+
+def ov12(img, t, once):
+    if t < k1 + .12:
+        big(img, t, .5, "SECRET BUTTONS", W / 2, 165, 160, YEL, WHITE, None, rot=0); once(.5, "whoosh_s"); [once(.08 + i * .055, "ledtick") for i in range(8)]; once(k1, "button"); return punch(img, t, k1, .06, .2, 430, 380)
+    if t < rb12:
+        for i, (a, ch, c, nm) in enumerate(KEYS):
+            if i == 0:
+                if a + .12 <= t < a + 1.5: q = ease_in((t - a - 1.2) / .3); paste_c(img, keycap(ch, 0, 230, c), 250 - 500 * q, 700, 1)
+                continue
+            if a - .34 <= t < a + 1.4: u, q, d = ease_back((t - a + .34) / .26, 1.4), ease_in((t - a - 1.1) / .3), max(0, 1 - abs(t - a) / .1); once(a - .02, "button"); paste_c(img, keycap(ch, round(d, 1), 230, c), 250 - (1 - u) * 600 - 500 * q, 700, 1)
+        for a, s in ((k1 + .2, "slam"), (k2 + .1, "ducks"), (k2 + 1.4, "ducks"), (k3 + .1, "disco"), (k3 + 2.05, "goalboom"), (k7 + .1, "thunder"), (k7 + 1.3, "thunder")):
+            if t >= a: once(a, s)
+        a = [x for x, *_ in KEYS if t >= x + .06]; return flash(img, t, a[-1] + .06, .22, WHITE, .8) if a else img
+    if t < pr12 + .16:
+        once(rb12 + .05, "alarm")
+        for w, x, i in (("DO", 560, 0), ("NOT", 960, 1), ("PRESS", 1470, 2)): slam(img, t, w12(4, w) - .06, w + ("." if i == 2 else ""), x, 190, 210, WHITE if i != 1 else RED, None, None, once, "slam")
+        a = L(12, 4) + 1.72; e = ease((t - a) / (pr12 - a - .05)); j = 9 * math.sin(t * 34) * (e < 1) * (t > a); (t > a) and paste_c(img, icon("cursor", 170), lerp(1900, 1010, e) + j, lerp(1250, 470, e), 1 - .12 * max(0, 1 - abs(t - pr12) / .08)); once(a + .1, "heart"); once(pr12, "button"); return edges(flash(img, t, pr12, .3, RED, .8), RED, .5 + .4 * math.sin(t * 12))
+    z = pr12 + .16; once(z, "alarm"); once(z + .5, "riser"); g = z + 1.62; once(g, "bigduck"); a = z + 2.3
+    if t > a: q = _bubble("why did I even make that button"); u = ease_back((t - a) / .3, 1.3); paste_c(img, q, 640 - (1 - u) * 1300, 800, 1); once(a, "pop")
+    return shake(flash(img, t, z, .3, RED, .7), t, g, .7, 34)
+
+
+def _bubble(s):
+    """The chat line of the game, big."""
+    k = ("bub", s)
+    if k not in _dr: w = int(tw(s, 46, "x")) + 190; b = slab(w, 118, INK, edge=(60, 64, 104), ew=4, alpha=244, bar=ORG, bw=16).copy(); b.alpha_composite(claude_icon(70), (58, 24)); T_ = ktext(s, 46, WHITE, "x"); b.alpha_composite(T_, (int(142 - (T_.width - tw(s, 46, "x")) / 2), int(59 - T_.height / 2))); _dr[k] = shadowed(b, 16, .6, 12)
+    return _dr[k]
+
+
+OV[12] = ov12
+
+# ======================================================================== 13  THE LAST MATCH
+w13 = lambda i, w, k=0: W_(13, i, w, k); cs13 = L(13, 1) - .15; ms13 = w13(1, "I") - .10; tw13 = w13(1, "Two") - .10; ot13 = w13(1, "Overtime") - .14; ky13 = L(13, 2) - .14; e13 = w13(2, "eight") + .05; fg13 = 10.38; rd13 = w13(4, "red") - .28; pr13 = 16.28; ko13 = pr13 + .18; em13 = L(13, 6) - .16; wi13 = L(13, 7) - .16
+SC[13] = [B(0, cs13, lambda t: studio(t, MINT, ORG, "FINAL", 33)), V(cs13, ms13, "c_cg", .72, cut="slash"), V(ms13, ot13, "c_mg", 1.27, cut="slash"), V(ot13, ky13, "c_ot", .1, cut="slats", fx=lambda im, t: blur(im, 10, 2, .3)), B(ky13, e13 + .1, lambda t: lastkey(t), cut="drift"), V(e13 + .1, fg13, "c_boss", .45, cut="punch"), V(fg13, rd13, "c_fight", .20, cut="slash"), B(rd13, ko13, lambda t: redscene(t, rd13, pr13), cut="slats"), V(ko13, em13, "c_ko", .05, cut="punch"), V(em13, wi13, "c_empty", .45, cut="slash"), V(wi13, DUR[13], "c_win", .1, cut="punch")]
+
+
+def lastkey(t):
+    """The row of keys, only the last one is left."""
+    im = studio(t, RED, ORG, "NUMBER 8", 34); n = w13(2, "Number") - .1; f = ease((t - n) / .35)
+    for i in range(8):
+        a = ky13 + .04 + i * .05; u = ease_back((t - a) / .28, 1.5)
+        if t < a: continue
+        d = max(0, 1 - abs(t - e13) / .1) if i == 7 else (1 if i in (0, 1, 2, 6) else 0); x = 219 + i * 212
+        if i < 7: paste_c(im, keycap(str(i + 1), d, 150, (90, 96, 130)), x, 520 + (1 - u) * 800 + f * 900, 1)
+        else: paste_c(im, keycap("8", round(d, 1), 330, RED), lerp(x, W / 2, f), 510 + (1 - u) * 800, lerp(.46, 1.15, f))
+    return im
+
+
+def ov13(img, t, once):
+    if t < cs13: return versus(img, t, .12, "car3", "robo3", "ME", "CLAUDE", MINT, ORG, once)
+    if t < ms13: g = cs13 + .45; once(cs13 + .02, "launch"); once(g, "goalboom"); slam(img, t, w13(1, "scores") - .08, "CLAUDE  2 : 1", W / 2, 730, 190, ORG, WHITE, None, once, "slam"); return shake(img, t, g, .35, 20)
+    if t < ot13:
+        g = ms13 + .33; once(g, "goalboom"); once(g + .1, "crowd")
+        if t > tw13: once(tw13, "led"); board(img, "2:2", W / 2, 720, 250, YEL, t, tw13)
+        else: slam(img, t, w13(1, "score") - .06, "ME!", W / 2, 720, 230, MINT, WHITE, None, once, "slam")
+        return shake(img, t, g, .35, 20)
+    if t < ky13: once(ot13, "airhorn"); slam(img, t, ot13 + .06, "OVERTIME", W / 2, 520, 300, YEL, SUN, None, once, "slam"); return edges(img, YEL, .6)
+    if t < e13 + .1: big(img, t, ky13 + .5, "THE LAST BUTTON", W / 2, 190, 160, WHITE, RED, None, rot=0); once(ky13 + .05, "whoosh_s"); once(w13(2, "Number") - .1, "whoosh"); once(e13, "button"); return punch(img, t, e13, .08, .2)
+    if t < fg13: z = e13 + .1; once(z + .3, "grow"); once(z + .95, "bossin"); (t > w13(3, "Claude") - .05) and once(w13(3, "Claude") - .05, "engineloop"); return shake(flash(img, t, z, .25, RED, .8), t, z + .9, .6, 26)
+    if t < rd13:
+        h = fg13 + .93; once(fg13 + .1, "boost"); once(h, "crash"); once(h + .3, "sad"); slam(img, t, w13(3, "mistake") + .05, "MISTAKE", W / 2, 720, 230, RED, (255, 150, 90), 1.5, once, "slam"); return shake(img, t, h, .5, 34)
+    if t < ko13:
+        once(rd13 + .05, "alarm"); once(rd13 + .5, "heart"); slam(img, t, w13(4, "one") + .55, "SORRY, CLAUDE.", W / 2, 200, 190, WHITE, ORG, None, once, "slam"); a = rd13 + .55; e = ease((t - a) / (pr13 - a - .05)); (t > a) and paste_c(img, icon("cursor", 170), lerp(1900, 1010, e), lerp(1250, 470, e), 1 - .12 * max(0, 1 - abs(t - pr13) / .08)); once(pr13, "button"); return edges(flash(img, t, pr13, .3, RED, .8), RED, .5 + .4 * math.sin(t * 12))
+    if t < em13:
+        b = ko13 + 1.95; once(ko13 + .05, "alarm"); once(ko13 + .4, "riser"); once(b, "bigduck"); once(b + .35, "ducks"); once(b + .1, "crowd"); n = w13(5, "one") - .1; v = int(num(t, [(n, 0), (w13(5, "ducks") - .05, 190)]))
+        if t > n: board(img, f"{v:03d}", W / 2 - 160, 735, 180, YEL, t, n); paste_c(img, sprite("duck", 250), W / 2 + 250, 735, ease_back((t - n - .15) / .3, 1.6) if t > n + .15 else .01); [once(n + i * .06, "ledtick") for i in range(8)]; once(w13(5, "ducks"), "squeak")
+        return shake(img, t, b, .7, 34)
+    if t < wi13:
+        g = em13 + 2.5; slam(img, t, w13(6, "empty") - .08, "EMPTY GOAL", W / 2, 200, 190, WHITE, YEL, 1.25, once, "slam"); once(em13 + .15, "engineloop"); once(em13 + .4, "riser"); once(em13 + 1.7, "turbo"); once(em13 + 1.98, "ballhit"); once(g, "goalboom"); once(g + .1, "crowd"); return shake(img, t, g, .5, 30)
+    i = w13(7, "I") - .06; once(i, "score"); once(i + .2, "airhorn3"); once(i + .3, "crowd"); slam(img, t, i, "I WIN", W / 2, 520 + 60, 300, YEL, WHITE, 1.3, once, "slam"); img = sparks(img, t, i, 260, 900, MINT, 90, 3, 2300, 1.2, -1.2, 1.1); return sparks(img, t, i + .1, 1660, 900, PINK, 90, 4, 2300, 1.2, -1.9, 1.1)
+
+
+OV[13] = ov13
+
+# ======================================================================== 14  RESULTS
+w14 = lambda i, w, k=0: W_(14, i, w, k); r1_, r2_, r3_ = w14(0, "Ten") - .14, L(14, 1) - .14, L(14, 2) - .14; to14 = w14(2, "And") - .12; el14 = L(14, 3) - .14; so14 = L(14, 5) - .16
+RES = {1: (r1_, "10 MINUTES", R1, 20914, w14(0, "Twenty") - .1, w14(0, "letters"), 6, w14(0, "Six") - .1), 2: (r2_, "30 MINUTES", R2, 74751, w14(1, "Seventy-four") - .1, w14(1, "letters"), 8, w14(1, "Eight") - .1), 3: (r3_, "1 HOUR", MINT, 152857, w14(2, "More") - .1, w14(2, "letters"), 11, L(14, 3) - .06)}
+
+
+def resback(ims, t):
+    n = 1 if t < r2_ else 2 if t < r3_ else 3; a, nm, c, *_ = RES[n]; im = studio(t, c, (LIME, VIO, PINK)[n - 1], "RESULTS", 40 + n)
+    if t > a or n > 1: u = ease_back((t - a) / .34, 1.1); window(im, ims[0], 600 - (1 - u) * 1100, 470, 960, 560, c, 9, 0, .10, 0, 1, 1)
+    return im
+
+
+def podium(ims, t):
+    im = studio(t, MINT, YEL, "RESULTS", 44)
+    for i, (n, x, h) in enumerate(((1, 372, 330), (2, 960, 430), (3, 1548, 560))):
+        a = so14 + .04 + i * .12; u = ease_back((t - a) / .34, 1.2)
+        if t < a: continue
+        window(im, ims[i], x, 740 - h / 2 + (1 - u) * 1000, 510, h, RES[n][2], 9, 0, 0, 0, 1, 1, (1.0, .5, .5))
+    return im
+
+
+SC[14] = [M(0, r2_, [V(0, 0, "a_goal", .3, .8)], resback), M(r2_, r3_, [V(0, 0, "b_long", .0)], resback, cut="slash"), M(r3_, to14, [V(0, 0, "c_goal", .3)], resback, cut="slash"), M(to14, el14, [V(0, 0, "c_toast", .35, .85)], resback, cut="none"), M(el14, so14, [V(0, 0, "c_disco", .9)], resback, cut="none"), M(so14, DUR[14], [V(0, 0, "a_win", .0, .8), V(0, 0, "b_goal", .4), V(0, 0, "c_win", 1.0)], podium, cut="up")]
+
+
+def ov14(img, t, once):
+    big(img, t, .42, "RESULTS", W / 2, 480, 280, YEL, WHITE, r1_ - .55, rot=0); once(.42, "whoosh_s")
+    if t < r1_: return img
+    if t >= so14:
+        once(so14 + .05, "whoosh")
+        for i, (n, x, s) in enumerate(((1, 372, "6"), (2, 960, "8"), (3, 1548, "11"))):
+            a = so14 + .3 + i * .14
+            if t > a: board(img, s, x + 20, 790 - 8, 130, RES[n][2], t, a); once(a, "led"); tag(img, t, a, RES[n][1], x + 30, (355, 255, 125)[i], RES[n][2], 48, None, once=None)
+        once(w14(5, "guess"), "ooh"); slam(img, t, w14(5, "Be") - .06, "BE HONEST", 640, 170, 165, WHITE, YEL, None, once, "slam"); return img
+    n = 1 if t < r2_ else 2 if t < r3_ else 3; a, nm, c, tot, l0, l1, sc, sa = RES[n]; once(a, "whoosh"); big(img, t, a + .06, nm, W / 2, 112, 140, c, WHITE, None, rot=0)
+    if t > l0: v = int(num(t, [(l0, 0), (l1 + .15, tot)])); board(img, f"{v:06d}", 520, 800, 92, c, t, l0); chip(img, t, l0 + .12, "LETTERS", 900, 800, WHITE, 46, None, once); [once(l0 + i * .1, "ledtick") for i in range(int((l1 - l0) / .1) + 1) if t >= l0 + i * .1]
+    k = 0 if t < sa else (sc * ease_out((t - sa) / (.5 if n < 3 else .28)) if n < 3 or t < sa + .28 else 11.25 + .12 * math.sin(t * 60)); br = n == 3 and t > sa + .26; u = ease_back((t - a - .16) / .32, 1.2)
+    if t > a + .16: img = gauge(img, 1450 + (1 - u) * 900, 460, 285, k, t, 10, RED if br else c, f"{min(11, int(k + .3)):d}", br)
+    if t > sa: once(sa, "needle" if n < 3 else "rev"); (n < 3) and once(sa + .42, "score")
+    if br: once(sa + .26, "shatter"); once(sa + .3, "goalboom"); img = sparks(img, t, sa + .26, 1610, 420, YEL, 110, 6, 2300, .9, spread=6.283); img = shake(img, t, sa + .26, .6, 34)
+    if n == 3 and t > L(14, 4) - .06: slam(img, t, L(14, 4) - .06, "OUT OF 10", 1450, 800, 130, RED, YEL, None, once, "slam")
+    return img
+
+
+OV[14] = ov14
+
+# ======================================================================== 15  GOODBYE (subscribe 3 of 3, 500 likes, Discord)
+w15 = lambda i, w, k=0: W_(15, i, w, k); fv15 = w15(0, "hundred") - .1; pt15 = w15(0, "part") - .1; yo15 = w15(0, "You") - .12; wr15 = w15(0, "Write") - .1; sb15 = L(15, 1) - .16; jo15 = w15(1, "And") - .14; dk15 = L(15, 2) - .12
+CMTS = (("@duck_fan", "a ZOMBIE game!", VIO), ("@pixel_toast", "KART RACING pls", SUN), ("@sleepy_noodle", "boxing with frogs", GREEN))
+
+
+def bye(t):
+    if t < yo15: return studio(t, YEL, MINT, "PART 2", 50)
+    if t < sb15: return studio(t, MINT, VIO, "YOUR IDEA", 51)
+    v = 40 + 30 * ease((t - sb15) / .5); im = road(28 * t, MINT, PINK, .95); by = 790; sh = Image.new("L", (W, H), 0); ImageDraw.Draw(sh).ellipse([W / 2 - 250, by + 150, W / 2 + 250, by + 222], fill=170); im.paste((2, 2, 8), (0, 0), sh.filter(ImageFilter.GaussianBlur(16))) if t < jo15 else None; return im
+
+
+SC[15] = [B(0, DUR[15], bye)]
+
+
+def comment(name, text, c, w=900):
+    k = ("cmt", name, text)
+    if k not in _dr:
+        b = Image.new("RGBA", (w, 132), (0, 0, 0, 0)); d = ImageDraw.Draw(b); d.rounded_rectangle([0, 0, w - 1, 131], 28, fill=(24, 26, 48, 250), outline=(66, 70, 112), width=3); d.ellipse([24, 26, 104, 106], fill=c); d.text((64, 65), name[1].upper(), font=font(50, "b"), fill=WHITE, anchor="mm"); d.text((130, 40), name, font=font(28, "b"), fill=(158, 164, 200), anchor="lm"); d.text((130, 88), text, font=font(42, "b"), fill=WHITE, anchor="lm"); _dr[k] = shadowed(b, 16, .5, 12)
+    return _dr[k]
+
+
+def ov15(img, t, once):
+    if t < yo15:
+        val = num(t, [(fv15 - .45, 0), (fv15 + .5, 500)]); img = board500(img, t, .5, val, once, 420); once(.5, "whoosh_s"); [once(fv15 - .4 + i * .11, "ledtick") for i in range(8) if t >= fv15 - .4 + i * .11]
+        if val >= 500: once(fv15 + .5, "score"); img = sparks(img, t, fv15 + .5, W / 2, 420, YEL, 90, 3, 2000, .9)
+        big(img, t, .72, "REMEMBER THE DEAL?", W / 2, 735, 140, WHITE, YEL, pt15 - .72, rot=0); slam(img, t, pt15 + .02, "= PART 2", W / 2, 735, 200, MINT, WHITE, None, once, "scorebig"); return img
+    if t < sb15:
+        big(img, t, yo15 + .02, "YOU PICK THE GAME", W / 2, 150, 150, YEL, SUN, None, rot=0); once(yo15, "whoosh")
+        for i, (nm, tx, c) in enumerate(CMTS):
+            a = yo15 + .22 + i * .2; u = ease_back((t - a) / .3, 1.4)
+            if t > a: paste_c(img, comment(nm, tx, c), W / 2 - 110 + i * 110, 310 + i * 152 + (1 - u) * 500, 1); once(a, "pop")
+        a = wr15 + .05; u = ease_back((t - a) / .3, 1.4)
+        if t > a: s = "my idea: "[:int(max(0, t - a - .1) * 22)]; b = Image.new("RGBA", (1180, 120), (0, 0, 0, 0)); d = ImageDraw.Draw(b); d.rounded_rectangle([0, 0, 1179, 119], 30, fill=(12, 13, 28, 255), outline=MINT, width=5); d.text((44, 60), s + ("_" if int(t * 5) % 2 else ""), font=font(48, "b"), fill=WHITE, anchor="lm"); paste_c(img, shadowed(b, 16, .6, 12), W / 2, 770 + (1 - u) * 500, 1); once(a, "typing")
+        return img
+    if t < jo15:
+        s = w15(1, "Subscribe") + .22; paste_c(img, sprite("back3" if os.path.exists(os.path.join(HERE, "assets", "back3.png")) else "back2", 520), W / 2, 760, 1); img = press(img, t, s, sb15 + .02, button("SUBSCRIBE", "bell", SUBR, size=112), button("SUBSCRIBED", "bell", (90, 96, 130), True, size=106), W / 2, 330, once, "click", (255, 120, 120)); once(sb15, "whoosh"); once(s + .1, "score"); return img
+    u = ease_back((t - jo15) / .36, 1.2); once(jo15, "whoosh"); once(jo15 + .2, "score"); cy = 520; paste_c(img, discord_card(), W / 2, cy + (1 - u) * 900, 1.18)
+    a = w15(1, "description") - .1
+    if t > a: q = 14 * abs(math.sin((t - a) * 5)); tag(img, t, a, "LINK IN THE DESCRIPTION", W / 2, 830 - 20, YEL, 58, None, once=once)
+    d = dk15 + .1
+    if t > d:
+        v = ease_out((t - d) / .3); j = abs(math.sin((t - d) * 4.2)) * 26 * max(0, 1 - (t - d) / 2.4); e = DUR[15] - 1.55; sq = 1 - .10 * max(0, 1 - abs(t - e) / .12) + .06 * max(0, 1 - abs(t - e - .14) / .1); once(d, "squeak"); once(d + .5, "ducks"); paste_c(img, sprite("duck", 330), 660, 206 - j + (1 - v) * -600, sq); once(e, "quack")
+        if t > e: big(img, t, e, "QUACK.", 1230, 190, 170, YEL, WHITE, None, rot=0, lines=False)
+    return dim(img, ease((t - DUR[15] + .5) / .45))
+
+
+OV[15] = ov15
