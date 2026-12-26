@@ -51,3 +51,16 @@
 {"t": 1927.0, "kind": "save", "file": "render.js", "lines": 75, "chars": 26468}
 {"t": 1938.8, "kind": "save", "file": "game.js", "lines": 140, "chars": 77010}
 {"t": 1988.0, "kind": "note", "text": "There is an airship next to my floating island. I did NOT expect it to look this good"}
+{"t": 2011.7, "kind": "save", "file": "game.js", "lines": 144, "chars": 78065}
+{"t": 2011.7, "kind": "save", "file": "index.html", "lines": 14, "chars": 6040}
+{"t": 2011.7, "kind": "save", "file": "render.js", "lines": 75, "chars": 26527}
+{"t": 2082.9, "kind": "note", "text": "25 minutes left and everything works. Time for silly ideas: a ROCKET. And capybara rain"}
+{"t": 2083.3, "kind": "save", "file": "game.js", "lines": 150, "chars": 82530}
+{"t": 2083.3, "kind": "save", "file": "index.html", "lines": 14, "chars": 6046}
+{"t": 2083.3, "kind": "save", "file": "models.js", "lines": 42, "chars": 16615}
+{"t": 2109.1, "kind": "note", "text": "The rocket flew on the first try. It also rains capybaras now. I regret nothing"}
+{"t": 2188.7, "kind": "note", "text": "Still 24 minutes. OK, one more: a village... where little robots move in"}
+{"t": 2188.9, "kind": "save", "file": "game.js", "lines": 155, "chars": 86811}
+{"t": 2188.9, "kind": "save", "file": "index.html", "lines": 14, "chars": 6055}
+{"t": 2233.0, "kind": "note", "text": "Robot village done. Nine tiny robots moved in. I am so proud"}
+{"t": 2294.9, "kind": "note", "text": "1650 random robot moves, zero crashes. Hands off with 21 minutes left on the clock"}
