@@ -7,7 +7,9 @@
   Object.defineProperty(document, 'pointerLockElement', { get: () => lock }); const chg = () => document.dispatchEvent(new Event('pointerlockchange'));
   Element.prototype.requestPointerLock = function () { lock = this; chg(); return Promise.resolve(); }; document.exitPointerLock = () => { lock = null; chg(); };
   const tgt = () => lock || document.querySelector('canvas') || document.body;
+  let draw = true; for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const f = C.prototype[m]; if (f) C.prototype[m] = function (...a) { if (draw) return f.apply(this, a); }; }
   window.IO = {
+    draw(v) { draw = v; }, // false: frames that nobody photographs are played but not painted (much faster previews)
     tick(dt = 1000 / 30) { now += dt; for (const [i, t] of [...tm]) if (t.at <= now) { if (t.every) t.at += t.every; else tm.delete(i); t.f(...t.a); } const l = [...raf.values()]; raf.clear(); for (const f of l) f(now); },
     seed(s) { seed = s >>> 0; }, get now() { return now; },
     key(code, on = true) { if (on === held.has(code)) return; on ? held.add(code) : held.delete(code); const key = code.startsWith('Key') ? code[3].toLowerCase() : code.startsWith('Digit') ? code[5] : code === 'Space' ? ' ' : code; (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key, bubbles: true, cancelable: true })); },
