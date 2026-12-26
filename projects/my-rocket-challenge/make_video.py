@@ -110,7 +110,7 @@ CAPCOL = {1: YEL, 2: MINT, 3: YEL, 4: (255, 120, 180), 5: (255, 120, 180), 6: (2
 def captions(img, n, t):
     """Up to four slanted words; the spoken word sits on a colour chip that jumps from word to word."""
     for i, (a, b, text) in enumerate(TIMINGS[n]):
-        if not (LEAD + a - 0.05 <= t <= LEAD + b + 0.25):
+        if (n, i) in NOCAP or not (LEAD + a - 0.05 <= t <= LEAD + b + 0.25):
             continue
         chunks, sent = [], []
         for w in word_times(n, i):                      # never mix two sentences; short even groups

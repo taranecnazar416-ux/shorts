@@ -134,6 +134,26 @@ def make(name, seed=1):
     if name == "radio": t = T(.16); return band(noise(len(t), seed), 1100, 3600) * np.minimum(1, t / .005) * np.clip((.16 - t) / .03, 0, 1) * .8 + tone(1720, .16, 10) * .3
     if name == "typing": return sum_at([((band(noise(int(.035 * SR), seed * 50 + i), 1300 + u(-300, 600), 5200) * np.exp(-T(.035) * 130) + tone(u(180, 260), .035, 90) * .5) * u(.45, 1), i * .072 + u(-.014, .014) + .02) for i in range(14)])
     if name == "enter": return add(band(noise(int(.06 * SR), seed), 700, 3400) * np.exp(-T(.06) * 70), tone(150, .08, 45) * .8, at(tone(1047, .18, 14, .002, (1, .3)) * .35, .03))
+    if name == "honk":                                   # funny little car horn: beep-beeeep
+        k = lambda d: low(sum(signal.sawtooth(2 * np.pi * f * T(d)) for f in (415, 523)), 2400) * np.minimum(1, T(d) / .008) * np.clip((d - T(d)) / .03, 0, 1); return room(add(k(.10), at(k(.26), .15)), .15)
+    if name == "horn1": h = make("airhorn", seed); return room(h * .9, .25)
+    if name == "engineloop":                             # car standing next to you, waiting to go
+        t = T(2.6); return engine(78 + 10 * np.sin(2 * np.pi * .8 * t) + 60 * np.exp(-((t - 1.2) / .22) ** 2), seed, .3) * np.minimum(1, t / .2) * np.clip((2.6 - t) / .7, 0, 1)
+    if name == "button": t = T(.3); return add(band(noise(int(.05 * SR), seed), 700, 4200) * np.exp(-T(.05) * 90) * 1.1, np.sin(2 * np.pi * np.cumsum(90 + 120 * np.exp(-t * 60)) / SR) * np.exp(-t * 16), at(tone(740, .1, 18, .002, (1, .3)) * .5, .05), at(tone(1109, .24, 10, .002, (1, .3)) * .5, .13))
+    if name == "thunder":
+        t = T(2.6); n = noise(len(t), seed); g = sum(a * np.exp(-np.clip(t - q, 0, None) * k) * (t >= q) for q, a, k in ((0, 1, 5), (.22, .7, 3.2), (.6, .55, 2.2), (1.05, .4, 2.4))); return room(low(n, 210, 3) * g * 4 + band(noise(len(t), seed + 1), 900, 7000) * np.exp(-t * 22) * .8, .35, 1.4)
+    if name == "disco":                                  # four funky stabs and a sparkle
+        q = lambda c, d: sum(signal.sawtooth(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * T(d)) for m in c); z = lambda c, d: low(q(c, d), 3000) * np.minimum(1, T(d) / .004) * np.exp(-T(d) * 9) * .3; return room(sum_at([(z((65, 68, 72, 75), .3), 0), (z((65, 68, 72, 75), .16), .26), (z((68, 72, 75, 79), .3), .39), (z((70, 73, 77, 80), .5), .65)] + [(tone(1400 * 2 ** (i / 6), .2, 16) * .22, .66 + i * .05) for i in range(8)]), .3)
+    if name == "powerdown":                              # everything goes off
+        t = T(1.5); f = 38 + 520 * np.exp(-t * 2.6); p = 2 * np.pi * np.cumsum(f) / SR; return low(signal.sawtooth(p) + .6 * signal.square(p * .5), 1500) * np.minimum(1, t / .01) * np.clip((1.5 - t) / .5, 0, 1) * .8 + np.sin(2 * np.pi * 46 * t) * np.exp(-t * 3)
+    if name == "grow":                                   # something gets very big
+        t = T(1.1); f = 55 * 2 ** (t / 1.1 * 2.1) * (1 + .04 * np.sin(2 * np.pi * 13 * t)); p = 2 * np.pi * np.cumsum(f) / SR; return low(signal.sawtooth(p) + .7 * signal.sawtooth(p * 1.5), 1900) * (.2 + .8 * t / 1.1) * np.minimum(1, t / .03) * np.clip((1.1 - t) / .06, 0, 1)
+    if name == "braam":                                  # low brass wall
+        t = T(2.2); x = sum(signal.sawtooth(2 * np.pi * f * (1 + e) * t + i) for i, (f, e) in enumerate(((43.7, 0), (43.7, .006), (87.3, -.004), (131, .003), (174.6, -.005)))); return room(np.tanh(low(x, 900) * .8) * np.minimum(1, t / .03) * np.exp(-t * 1.5), .3, 1.4)
+    if name == "deepsqueak": q = make("squeak", seed); n = int(len(q) * 3.1); return room(np.interp(np.linspace(0, len(q) - 1, n), np.arange(len(q)), q), .35, 1.0)      # rubber duck as big as a house
+    if name == "heart": k = lambda g: np.sin(2 * np.pi * np.cumsum(42 + 46 * np.exp(-T(.22) * 30)) / SR) * np.exp(-T(.22) * 14) * g; return sum_at([(k(1), 0), (k(.7), .2), (k(1), .78), (k(.7), .98)])
+    if name == "scratch":                                # needle off the record
+        t = T(.42); f = 520 + 900 * np.abs(np.sin(2 * np.pi * 3.1 * t ** .8)); p = 2 * np.pi * np.cumsum(f) / SR; return (band(noise(len(t), seed), 700, 5200) * .7 + signal.sawtooth(p) * .35) * np.abs(np.sin(2 * np.pi * 3.1 * t ** .8)) * np.clip((.42 - t) / .05, 0, 1)
     raise KeyError(name)
 
 
