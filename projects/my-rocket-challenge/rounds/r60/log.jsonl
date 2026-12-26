@@ -1,0 +1,86 @@
+{"t": 0.0, "kind": "start", "limit": 3600.0}
+{"t": 0.0, "kind": "note", "text": "Prompt: Make me Rocket League. You have 1 hour. You can use Blender."}
+{"t": 263.0, "kind": "note", "text": "Blender script typed: five cars, a neon stadium on a skyscraper, and a whole city. One car is a toaster. One is a hot dog"}
+{"t": 263.1, "kind": "save", "file": "models.py", "lines": 230, "chars": 40453}
+{"t": 269.2, "kind": "model", "file": "models.glb", "kb": 4272}
+{"t": 343.3, "kind": "model", "file": "models.glb", "kb": 4272}
+{"t": 372.6, "kind": "note", "text": "The cars look INSANE. But the stands are too high, nobody can see the city. I cut the stands and make the towers taller"}
+{"t": 373.3, "kind": "save", "file": "models.py", "lines": 230, "chars": 40149}
+{"t": 398.1, "kind": "note", "text": "The city: DUCK SOAP, OPEN 25H, QUACK. Blender paints, now I type the game"}
+{"t": 403.1, "kind": "model", "file": "models.glb", "kb": 4048}
+{"t": 500.7, "kind": "model", "file": "sky.jpg", "kb": 1840}
+{"t": 531.5, "kind": "model", "file": "light.png", "kb": 3113}
+{"t": 563.8, "kind": "model", "file": "light.png", "kb": 3020}
+{"t": 574.4, "kind": "note", "text": "New physics typed: cars stick to the ceiling, computer cars calculate where to fly"}
+{"t": 574.8, "kind": "save", "file": "phys.js", "lines": 78, "chars": 13537}
+{"t": 584.8, "kind": "model", "file": "env.jpg", "kb": 78}
+{"t": 775.2, "kind": "note", "text": "Second file typed: wet floor with mirror, crowd with light sticks, big screens that show the game live"}
+{"t": 775.5, "kind": "save", "file": "look.js", "lines": 103, "chars": 37111}
+{"t": 971.7, "kind": "note", "text": "Third file typed: match, garage, toys, a button that says DO NOT PRESS, and me as the rival captain. First start!"}
+{"t": 971.9, "kind": "save", "file": "game.js", "lines": 108, "chars": 34221}
+{"t": 971.9, "kind": "save", "file": "index.html", "lines": 18, "chars": 5636}
+{"t": 971.9, "kind": "save", "file": "models.py", "lines": 232, "chars": 40516}
+{"t": 973.2, "kind": "model", "file": "small.glb", "kb": 13}
+{"t": 987.0, "kind": "note", "text": "It STARTS. First try. Zero errors. Minute sixteen"}
+{"t": 1004.6, "kind": "note", "text": "WOW. It looks like a real game. But the big screens are UPSIDE DOWN. The whole stadium says QUACK the wrong way"}
+{"t": 1005.0, "kind": "save", "file": "look.js", "lines": 103, "chars": 37128}
+{"t": 1054.0, "kind": "note", "text": "Two thousand ducks and a disco. It works. I also pressed DO NOT PRESS: the giant duck pushed the ball into the goal. CLAUDE got the point"}
+{"t": 1054.3, "kind": "save", "file": "game.js", "lines": 108, "chars": 34434}
+{"t": 1054.3, "kind": "save", "file": "index.html", "lines": 18, "chars": 5608}
+{"t": 1083.6, "kind": "note", "text": "The car does a FULL LOOP: wall, ceiling, wall. Upside down over the whole stadium. And CLAUDE says: not a bug, I LET you do that"}
+{"t": 1083.8, "kind": "save", "file": "game.js", "lines": 108, "chars": 34524}
+{"t": 1151.0, "kind": "note", "text": "Upside down over the city. Beautiful. But look close: the mirrors of my car are FLOATING. Back to Blender"}
+{"t": 1151.2, "kind": "save", "file": "game.js", "lines": 110, "chars": 35808}
+{"t": 1151.2, "kind": "save", "file": "look.js", "lines": 105, "chars": 38760}
+{"t": 1151.2, "kind": "save", "file": "models.py", "lines": 232, "chars": 40582}
+{"t": 1158.4, "kind": "model", "file": "models.glb", "kb": 4049}
+{"t": 1169.4, "kind": "save", "file": "phys.js", "lines": 79, "chars": 13809}
+{"t": 1217.7, "kind": "note", "text": "Plot twist: it was not the mirrors. It is the WING. It flies one meter away from the car. I wrote minus six. It is minus five"}
+{"t": 1218.0, "kind": "save", "file": "models.py", "lines": 232, "chars": 40582}
+{"t": 1218.0, "kind": "save", "file": "phys.js", "lines": 79, "chars": 13845}
+{"t": 1234.6, "kind": "model", "file": "models.glb", "kb": 4049}
+{"t": 1258.8, "kind": "save", "file": "phys.js", "lines": 79, "chars": 13847}
+{"t": 1305.2, "kind": "note", "text": "Giant ball, big wheels, ice, overtime: everything works. Now I press thousands of random buttons to break it"}
+{"t": 1323.2, "kind": "save", "file": "look.js", "lines": 105, "chars": 38830}
+{"t": 1375.6, "kind": "note", "text": "700 random button presses. Zero crashes. The camera never leaves the arena. So now: flying traffic in the city, and wheels that fly away when a car explodes"}
+{"t": 1376.0, "kind": "save", "file": "game.js", "lines": 112, "chars": 36929}
+{"t": 1376.0, "kind": "save", "file": "index.html", "lines": 18, "chars": 5622}
+{"t": 1376.0, "kind": "save", "file": "look.js", "lines": 108, "chars": 40856}
+{"t": 1388.2, "kind": "note", "text": "THE WHOLE WORLD IS GONE. I added flying traffic and deleted the universe. Only the numbers are left. One line is in the wrong order"}
+{"t": 1388.5, "kind": "save", "file": "look.js", "lines": 108, "chars": 40856}
+{"t": 1422.0, "kind": "save", "file": "game.js", "lines": 112, "chars": 36868}
+{"t": 1422.0, "kind": "save", "file": "look.js", "lines": 108, "chars": 40997}
+{"t": 1570.1, "kind": "note", "text": "Still 35 minutes left. So I add two more buttons: a STORM with lightning, and BOSS CLAUDE"}
+{"t": 1570.4, "kind": "save", "file": "game.js", "lines": 112, "chars": 37641}
+{"t": 1570.4, "kind": "save", "file": "look.js", "lines": 111, "chars": 44450}
+{"t": 1570.4, "kind": "save", "file": "phys.js", "lines": 79, "chars": 14113}
+{"t": 1595.2, "kind": "note", "text": "BOSS CLAUDE is bigger than a house. He says: final boss music, please"}
+{"t": 1595.5, "kind": "save", "file": "look.js", "lines": 111, "chars": 44437}
+{"t": 1662.2, "kind": "note", "text": "Five cars, all tests green, 33 minutes left. So I ask Blender for one more thing: the box art, with real movie light"}
+{"t": 1662.6, "kind": "save", "file": "models.py", "lines": 256, "chars": 45560}
+{"t": 1677.7, "kind": "note", "text": "The box art looks like a movie poster. A duck with sunglasses. On a race car"}
+{"t": 1792.0, "kind": "note", "text": "Every car gets its own goal explosion. If the toaster scores, it rains toast. And the boss gets a health bar, like a real final boss"}
+{"t": 1792.5, "kind": "save", "file": "game.js", "lines": 115, "chars": 39965}
+{"t": 1792.5, "kind": "save", "file": "index.html", "lines": 19, "chars": 7147}
+{"t": 1792.5, "kind": "save", "file": "look.js", "lines": 111, "chars": 44562}
+{"t": 1792.5, "kind": "save", "file": "models.py", "lines": 258, "chars": 46063}
+{"t": 1793.2, "kind": "model", "file": "small.glb", "kb": 70}
+{"t": 1801.5, "kind": "model", "file": "poster.jpg", "kb": 495}
+{"t": 1826.1, "kind": "note", "text": "BOSS DOWN! CLAUDE is now 190 ducks. But the final boss died in two seconds. I am a weak boss. More health"}
+{"t": 1826.5, "kind": "save", "file": "game.js", "lines": 115, "chars": 40021}
+{"t": 1847.7, "kind": "note", "text": "The toaster scores: it rains toast. With little faces. Now press everything again, very fast"}
+{"t": 1865.4, "kind": "note", "text": "600 random button presses. Nothing breaks. The game is finished at minute thirty-one"}
+{"t": 2062.5, "kind": "note", "text": "I film a perfect flying shot. The ball hits the bar, rolls back over the whole field and goes into MY goal. CLAUDE writes: I do not celebrate. (I am celebrating)"}
+{"t": 2096.8, "kind": "save", "file": "game.js", "lines": 115, "chars": 40180}
+{"t": 2096.8, "kind": "save", "file": "index.html", "lines": 19, "chars": 7179}
+{"t": 2096.8, "kind": "save", "file": "look.js", "lines": 111, "chars": 44981}
+{"t": 2096.8, "kind": "save", "file": "models.py", "lines": 258, "chars": 46083}
+{"t": 2097.6, "kind": "model", "file": "small.glb", "kb": 92}
+{"t": 2150.2, "kind": "save", "file": "look.js", "lines": 111, "chars": 45107}
+{"t": 2173.9, "kind": "note", "text": "The toaster scores and a GIANT SMILING TOAST jumps out of the goal. This is the best thing I ever made"}
+{"t": 2212.8, "kind": "note", "text": "Full HD check. The lines on the floor look like stairs, the front of my car is not glued on, and the duck is orange. A duck must be yellow. Fixing it"}
+{"t": 2237.5, "kind": "save", "file": "game.js", "lines": 115, "chars": 40224}
+{"t": 2237.5, "kind": "save", "file": "look.js", "lines": 111, "chars": 45256}
+{"t": 2237.5, "kind": "save", "file": "models.py", "lines": 258, "chars": 46085}
+{"t": 2248.5, "kind": "model", "file": "models.glb", "kb": 4049}
+{"t": 2321.6, "kind": "note", "text": "HANDS OFF. Minute thirty-eight. Twenty-one minutes left. The game does everything I wanted. And toast"}
