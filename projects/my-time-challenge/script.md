@@ -75,7 +75,7 @@ Thirty minutes. Eight out of ten. And now, it gets crazy.
 ## PART 8 – One hour: the build
 [Empty file, code, bugs from the saved versions]
 Round three. New empty file. One hour.
-Claude starts by painting forty-five textures. With code.
+Claude starts by painting sixty textures. With code.
 Then real shadows. Water like a mirror. Northern lights.
 And new bugs. The hills turn black. The forest is radioactive.
 Then it types a dragon. A giant. And... itself?

@@ -93,7 +93,8 @@ def process(x):
     return x
 
 
-out_dir = os.path.join(HERE, "voice", "samples") if only else os.path.join(HERE, "voice")
+merge = os.environ.get("MERGE")                       # MERGE=1 with part numbers: replace just those parts of the real voiceover
+out_dir = os.path.join(HERE, "voice", "samples") if only and not merge else os.path.join(HERE, "voice")
 os.makedirs(out_dir, exist_ok=True)
 total, timings = 0.0, {}
 for n, lines in parts.items():
@@ -111,11 +112,13 @@ for n, lines in parts.items():
         tl.append([round(t, 3), round(t + len(a) / SR, 3), text]); t += len(a) / SR + gap
     audio = process(np.concatenate(chunks).astype(np.float64))
     audio = (audio * 0.9 / max(1e-6, np.abs(audio).max())).astype(np.float32)
-    name = f"{voice}_part{n:02d}.wav" if only else f"part{n:02d}.wav"
+    name = f"{voice}_part{n:02d}.wav" if only and not merge else f"part{n:02d}.wav"
     sf.write(os.path.join(out_dir, name), audio, SR)
     total += len(audio) / SR
     timings[n] = tl
     print(f"{name}: {len(audio)/SR:5.1f} s")
 print(f"total {total/60:.1f} min")
-if not only:
+if merge:
+    old = {int(k): v for k, v in json.load(open(os.path.join(out_dir, "timings.json"))).items()}; old.update(timings); timings = dict(sorted(old.items()))
+if not only or merge:
     json.dump(timings, open(os.path.join(out_dir, "timings.json"), "w"), indent=1)
