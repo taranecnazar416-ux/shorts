@@ -190,9 +190,9 @@ def assemble(wav, out, size=99.5e6):
                 enc.stdin.write(buf); total += 1
         d.stdout.close(); d.wait(); tail = new
     enc.stdin.close(); enc.wait(); print("  master ready", flush=True)
-    vb = int(size * 8 / (total / FPS) * 0.993 - 204000); log = os.path.join(BUILD, "pass"); base = ["ffmpeg", "-y", "-loglevel", "error", "-i", master, "-i", wav]; v = ["-map", "0:v", "-c:v", "libx264", "-preset", "slow", "-b:v", str(vb), "-maxrate", "9000k", "-bufsize", "18000k", "-pix_fmt", "yuv420p", "-passlogfile", log]
+    vb = int(size * 8 / (total / FPS) * 0.993 - 204000); log = os.path.join(BUILD, "pass"); base = ["ffmpeg", "-y", "-loglevel", "error", "-i", master, "-i", wav]; v = ["-map", "0:v", "-c:v", "libx264", "-preset", "fast", "-b:v", str(vb), "-maxrate", "9000k", "-bufsize", "18000k", "-pix_fmt", "yuv420p", "-passlogfile", log]
     subprocess.run(base + v + ["-pass", "1", "-an", "-f", "null", "-"], check=True); print("  pass 1 ready", flush=True)
-    subprocess.run(base + v + ["-pass", "2", "-map", "1:a", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out], check=True)
+    subprocess.run(base + v + ["-pass", "2", "-map", "1:a", "-af", "loudnorm=I=-13.9:TP=-2.5:LRA=11,alimiter=limit=0.70:attack=2:release=60:level=disabled", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out], check=True)
 
 
 def check(ns):
