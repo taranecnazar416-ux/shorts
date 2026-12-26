@@ -241,7 +241,9 @@ def led(text, h=90, col=MINT, off=True):
             d.polygon([(a + (pad + Hh - b) * sl, b) for a, b in p], fill=255)
         for c, cwid in zip(text, widths):
             y0, y1, y2 = pad + th / 2, pad + Hh / 2, pad + Hh - th / 2; xa, xb = x + th / 2, x + w - th / 2
-            if c in ":.":
+            if c == "?":
+                d = ImageDraw.Draw(lit); bar(d, xa, y0, xb, y0); bar(d, xb, y0, xb, y1); xm = (xa + xb) / 2; bar(d, xm, y1, xb, y1); bar(d, xm, y1, xm, y1 + (y2 - y1) * .5); q = th * .66; X = xm + (pad + Hh - y2) * sl; d.ellipse([X - q, y2 - q, X + q, y2 + q], fill=255)
+            elif c in ":.":
                 for y in ((pad + Hh * .32, pad + Hh * .7) if c == ":" else (y2,)):
                     q = th * .62; X = x + cwid * .32 + (pad + Hh - y) * sl; ImageDraw.Draw(lit).ellipse([X - q, y - q, X + q, y + q], fill=255)
             else:

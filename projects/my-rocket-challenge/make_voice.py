@@ -9,7 +9,7 @@ Usage: .venv/bin/python projects/my-football-game/make_voice.py [voiceA+voiceB] 
   e.g.  ... make_voice.py am_fenrir+am_michael 1.0     -> all parts
         ... make_voice.py am_puck 1.05 1               -> only part01, into voice/samples/
 """
-import json, os, re, sys
+import fcntl, json, os, re, sys
 import numpy as np, soundfile as sf
 from scipy import signal
 from kokoro_onnx import Kokoro
@@ -116,9 +116,10 @@ for n, lines in parts.items():
     sf.write(os.path.join(out_dir, name), audio, SR)
     total += len(audio) / SR
     timings[n] = tl
-    print(f"{name}: {len(audio)/SR:5.1f} s")
+    print(f"{name}: {len(audio)/SR:5.1f} s", flush=True)
+    if merge:                                         # save after every part; the lock lets two of these run at the same time
+        with open(os.path.join(out_dir, "timings.lock"), "w") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX); tp = os.path.join(out_dir, "timings.json"); old = {int(k): v for k, v in json.load(open(tp)).items()}; old[n] = tl; json.dump(dict(sorted(old.items())), open(tp, "w"), indent=1)
 print(f"total {total/60:.1f} min")
-if merge:
-    old = {int(k): v for k, v in json.load(open(os.path.join(out_dir, "timings.json"))).items()}; old.update(timings); timings = dict(sorted(old.items()))
-if not only or merge:
+if not only and not merge:
     json.dump(timings, open(os.path.join(out_dir, "timings.json"), "w"), indent=1)
