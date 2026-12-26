@@ -1,0 +1,67 @@
+{"t": 0.0, "kind": "start", "limit": 3600.0}
+{"t": 0.1, "kind": "note", "text": "Prompt: Make me Minecraft. You have 1 hour."}
+{"t": 304.9, "kind": "note", "text": "World code typed: new terrain, 45 painted textures, floating islands, flowing light"}
+{"t": 305.1, "kind": "save", "file": "world.js", "lines": 168, "chars": 45069}
+{"t": 433.1, "kind": "note", "text": "Picture code typed: sun shadows, mirror water, aurora, light rays, bloom, clouds"}
+{"t": 433.3, "kind": "save", "file": "render.js", "lines": 74, "chars": 24914}
+{"t": 433.3, "kind": "save", "file": "world.js", "lines": 168, "chars": 45069}
+{"t": 459.6, "kind": "save", "file": "game.js", "lines": 22, "chars": 3409}
+{"t": 459.6, "kind": "save", "file": "index.html", "lines": 5, "chars": 579}
+{"t": 459.6, "kind": "save", "file": "world.js", "lines": 168, "chars": 45334}
+{"t": 471.1, "kind": "save", "file": "game.js", "lines": 24, "chars": 3617}
+{"t": 496.7, "kind": "save", "file": "render.js", "lines": 74, "chars": 25143}
+{"t": 496.7, "kind": "save", "file": "world.js", "lines": 168, "chars": 45323}
+{"t": 569.3, "kind": "save", "file": "game.js", "lines": 25, "chars": 4206}
+{"t": 569.3, "kind": "save", "file": "render.js", "lines": 74, "chars": 25142}
+{"t": 569.3, "kind": "save", "file": "world.js", "lines": 170, "chars": 46378}
+{"t": 634.5, "kind": "save", "file": "render.js", "lines": 75, "chars": 26111}
+{"t": 653.8, "kind": "save", "file": "render.js", "lines": 75, "chars": 26163}
+{"t": 679.4, "kind": "note", "text": "Real shadows and mirror water work. Drawing got 5 times faster"}
+{"t": 700.8, "kind": "save", "file": "render.js", "lines": 75, "chars": 26160}
+{"t": 700.8, "kind": "save", "file": "world.js", "lines": 170, "chars": 46601}
+{"t": 827.6, "kind": "note", "text": "It already looks unreal. Now the real game: a dragon you can ride, a giant boss, and me: a little robot that builds castles"}
+{"t": 827.8, "kind": "save", "file": "models.js", "lines": 42, "chars": 16251}
+{"t": 1136.1, "kind": "note", "text": "The whole game is typed: dragon, titan, robot, castle, capybaras. First start now..."}
+{"t": 1136.3, "kind": "save", "file": "game.js", "lines": 125, "chars": 66037}
+{"t": 1136.3, "kind": "save", "file": "index.html", "lines": 13, "chars": 5314}
+{"t": 1136.3, "kind": "save", "file": "render.js", "lines": 75, "chars": 26171}
+{"t": 1267.8, "kind": "note", "text": "It starts on the first try. Title screen, bag, fox, sheep, capybara, robot... all alive"}
+{"t": 1407.0, "kind": "note", "text": "I can FLY A DRAGON over a pink forest. It took me 23 minutes"}
+{"t": 1435.0, "kind": "save", "file": "game.js", "lines": 125, "chars": 66127}
+{"t": 1435.0, "kind": "save", "file": "render.js", "lines": 75, "chars": 26195}
+{"t": 1487.1, "kind": "note", "text": "The boss works. A 17-block-tall Gloop Titan that throws rocks. I love him"}
+{"t": 1523.1, "kind": "save", "file": "game.js", "lines": 125, "chars": 67064}
+{"t": 1523.1, "kind": "save", "file": "models.js", "lines": 42, "chars": 16302}
+{"t": 1595.4, "kind": "note", "text": "The little robot builds a whole castle. 20,000 blocks. I just watch"}
+{"t": 1595.8, "kind": "save", "file": "game.js", "lines": 126, "chars": 67970}
+{"t": 1626.1, "kind": "note", "text": "Two robot players: 300 random moves. Zero crashes"}
+{"t": 1626.3, "kind": "save", "file": "game.js", "lines": 126, "chars": 68086}
+{"t": 1643.1, "kind": "save", "file": "game.js", "lines": 126, "chars": 68284}
+{"t": 1745.4, "kind": "note", "text": "Castle at night, aurora, fireworks. I made this in 28 minutes?!"}
+{"t": 1745.5, "kind": "note", "text": "New idea: type any word and the robot builds it in giant blocks"}
+{"t": 1745.7, "kind": "save", "file": "game.js", "lines": 129, "chars": 71380}
+{"t": 1745.7, "kind": "save", "file": "index.html", "lines": 14, "chars": 6023}
+{"t": 1783.0, "kind": "note", "text": "It built a giant SUBSCRIBE sign. In my own game. 772 blocks"}
+{"t": 1809.1, "kind": "save", "file": "game.js", "lines": 129, "chars": 71377}
+{"t": 1809.1, "kind": "save", "file": "models.js", "lines": 42, "chars": 16590}
+{"t": 1809.1, "kind": "save", "file": "world.js", "lines": 170, "chars": 46604}
+{"t": 1870.2, "kind": "note", "text": "Caves with lava rivers and glowing mushrooms. Mining crystals feels GOOD"}
+{"t": 1926.7, "kind": "note", "text": "Half of the time left. So: an airship, birds, fish and explosions that light up the world"}
+{"t": 1927.0, "kind": "save", "file": "game.js", "lines": 140, "chars": 77009}
+{"t": 1927.0, "kind": "save", "file": "render.js", "lines": 75, "chars": 26468}
+{"t": 1938.8, "kind": "save", "file": "game.js", "lines": 140, "chars": 77010}
+{"t": 1988.0, "kind": "note", "text": "There is an airship next to my floating island. I did NOT expect it to look this good"}
+{"t": 2011.7, "kind": "save", "file": "game.js", "lines": 144, "chars": 78065}
+{"t": 2011.7, "kind": "save", "file": "index.html", "lines": 14, "chars": 6040}
+{"t": 2011.7, "kind": "save", "file": "render.js", "lines": 75, "chars": 26527}
+{"t": 2082.9, "kind": "note", "text": "25 minutes left and everything works. Time for silly ideas: a ROCKET. And capybara rain"}
+{"t": 2083.3, "kind": "save", "file": "game.js", "lines": 150, "chars": 82530}
+{"t": 2083.3, "kind": "save", "file": "index.html", "lines": 14, "chars": 6046}
+{"t": 2083.3, "kind": "save", "file": "models.js", "lines": 42, "chars": 16615}
+{"t": 2109.1, "kind": "note", "text": "The rocket flew on the first try. It also rains capybaras now. I regret nothing"}
+{"t": 2188.7, "kind": "note", "text": "Still 24 minutes. OK, one more: a village... where little robots move in"}
+{"t": 2188.9, "kind": "save", "file": "game.js", "lines": 155, "chars": 86811}
+{"t": 2188.9, "kind": "save", "file": "index.html", "lines": 14, "chars": 6055}
+{"t": 2233.0, "kind": "note", "text": "Robot village done. Nine tiny robots moved in. I am so proud"}
+{"t": 2294.9, "kind": "note", "text": "1650 random robot moves, zero crashes. Hands off with 21 minutes left on the clock"}
+{"t": 3600.1, "kind": "STOP"}

@@ -1,0 +1,318 @@
+{
+ "1": [
+  [
+   0.15,
+   1.982,
+   "I can't code. Not even one line."
+  ],
+  [
+   2.262,
+   6.672,
+   "But I just made my own FC 27... using only AI."
+  ],
+  [
+   6.952,
+   12.899,
+   "3D graphics, player cards, pack openings, and a legendary AI that almost destroyed me."
+  ],
+  [
+   13.179,
+   17.633,
+   "And at the end, one match decides if this game lives... or gets deleted."
+  ]
+ ],
+ "2": [
+  [
+   0.15,
+   6.128,
+   "So here's the challenge. I'm using Claude, an AI, to build my own football game from zero."
+  ],
+  [
+   6.408,
+   11.824,
+   "No game engine, no templates, no team of developers. Just me, typing what I want."
+  ],
+  [
+   12.104,
+   13.553,
+   "Let's see how far this goes."
+  ]
+ ],
+ "3": [
+  [
+   0.15,
+   3.372,
+   "My first message was simple: \"Make me a football game.\""
+  ],
+  [
+   3.652,
+   8.191,
+   "I pressed enter, waited a few seconds, and it gave me... a green rectangle."
+  ],
+  [
+   8.471,
+   11.117,
+   "No players. No ball. No goals. Just grass."
+  ],
+  [
+   11.397,
+   14.452,
+   "Okay. Technically, that is a football pitch. I'll take it."
+  ]
+ ],
+ "4": [
+  [
+   0.15,
+   4.355,
+   "Next, I asked for players and a ball that actually moves like a ball."
+  ],
+  [
+   4.635,
+   9.116,
+   "Now we're talking. The ball rolls, it slows down, it bounces off the walls."
+  ],
+  [
+   9.396,
+   12.5,
+   "I can move my player with the keyboard and dribble around."
+  ],
+  [
+   12.78,
+   15.859,
+   "I spent way too long just running in circles with the ball."
+  ],
+  [
+   16.139,
+   18.231,
+   "It already feels better than I expected."
+  ]
+ ],
+ "6": [
+  [
+   0.15,
+   2.744,
+   "Now the important part: passing and shooting."
+  ],
+  [
+   3.024,
+   6.754,
+   "I asked for a power bar, so the longer you hold, the harder you shoot."
+  ],
+  [
+   7.034,
+   9.125,
+   "Tap for a short pass, hold for a rocket."
+  ],
+  [
+   9.405,
+   12.513,
+   "And my first real goal in my own game... let's go!"
+  ],
+  [
+   12.933,
+   16.816,
+   "I'm not going to lie, I celebrated like I won the Champions League."
+  ]
+ ],
+ "7": [
+  [
+   0.15,
+   5.65,
+   "But a game with no opponent is boring, so I asked for an enemy team that actually plays."
+  ],
+  [
+   5.93,
+   11.284,
+   "At first they were terrible. All of them chased the ball at the same time, like kids at school."
+  ],
+  [
+   11.564,
+   17.001,
+   "So I asked the AI to give them positions. Defenders stay back, attackers push forward."
+  ],
+  [
+   17.281,
+   20.204,
+   "And the goalkeeper... the goalkeeper became a problem."
+  ],
+  [
+   20.484,
+   25.655,
+   "Because now he saves everything. I had to ask the AI to make him a little bit worse."
+  ]
+ ],
+ "8": [
+  [
+   0.15,
+   4.727,
+   "Okay, it plays well, but it looks like a game from 1995."
+  ],
+  [
+   5.007,
+   11.478,
+   "So I asked for next-level 3D. A real stadium, grass stripes, shadows, a crowd, and lights."
+  ],
+  [
+   11.758,
+   16.717,
+   "First, it built the whole stadium in grey, like a model. Then it painted everything."
+  ],
+  [
+   16.997,
+   19.27,
+   "Look at the difference. Before... and after."
+  ],
+  [
+   19.55,
+   22.421,
+   "That's the same game. Only a few messages later."
+  ]
+ ],
+ "9": [
+  [
+   0.15,
+   3.659,
+   "Then I got greedy. I asked for night matches with floodlights."
+  ],
+  [
+   3.939,
+   8.107,
+   "Then rain. Then goal celebrations, where the whole team runs to the corner."
+  ],
+  [
+   8.387,
+   13.331,
+   "Every time I asked for something, it just appeared. It honestly felt like cheating."
+  ]
+ ],
+ "10": [
+  [
+   0.15,
+   3.259,
+   "You know what every football game needs? Player cards."
+  ],
+  [
+   3.539,
+   7.602,
+   "So I made my own players, with ratings for speed, shooting and passing."
+  ],
+  [
+   7.882,
+   11.838,
+   "And yes, I added pack openings. Because I have no self-control."
+  ],
+  [
+   12.118,
+   14.415,
+   "Let's open one... come on... come on..."
+  ],
+  [
+   14.835,
+   17.892,
+   "A ninety-one rated striker! That's my new captain."
+  ]
+ ],
+ "11": [
+  [
+   0.15,
+   2.286,
+   "A football game without sound feels dead."
+  ],
+  [
+   2.566,
+   8.965,
+   "So now the crowd gets louder when you attack, there's a goal horn, and the commentator reacts to what happens."
+  ],
+  [
+   9.245,
+   11.026,
+   "It's not perfect, but it's alive."
+  ]
+ ],
+ "12": [
+  [
+   0.15,
+   5.086,
+   "Before the final test, I asked for one last thing: a real walkout from the tunnel."
+  ],
+  [
+   5.366,
+   10.532,
+   "Time for the real test. A full match against the AI on the hardest difficulty."
+  ],
+  [
+   10.812,
+   13.223,
+   "Remember: if I lose, the game gets deleted."
+  ],
+  [
+   13.503,
+   16.325,
+   "First half... they score early. Of course they do."
+  ],
+  [
+   16.605,
+   19.571,
+   "I need to come back. Pass, pass, shoot... GOAL! One-one!"
+  ],
+  [
+   19.991,
+   22.302,
+   "Second half. They hit the post. I'm sweating."
+  ],
+  [
+   22.582,
+   26.088,
+   "Last minute. One chance. If I miss this, everything is gone."
+  ],
+  [
+   26.368,
+   30.933,
+   "He shoots... and it's in! Two-one! I beat the hardest difficulty in my own game!"
+  ]
+ ],
+ "13": [
+  [
+   0.15,
+   7.084,
+   "So, is it better than FC 27? Honestly... no. They have hundreds of developers and years of work."
+  ],
+  [
+   7.364,
+   11.753,
+   "But I made this with zero coding skills, just by talking to an AI."
+  ],
+  [
+   12.033,
+   17.058,
+   "From a green rectangle, to a full 3D match with a stadium, cards and a crowd."
+  ],
+  [
+   17.338,
+   19.621,
+   "A few years ago this would have been impossible."
+  ],
+  [
+   19.901,
+   21.393,
+   "And this is only version one."
+  ]
+ ],
+ "14": [
+  [
+   0.15,
+   7.054,
+   "If this video gets enough likes, I'll make part two: online multiplayer, career mode, maybe even a World Cup."
+  ],
+  [
+   7.335,
+   9.453,
+   "Write in the comments what I should add next."
+  ],
+  [
+   9.733,
+   12.783,
+   "And subscribe, because you don't want to miss what comes next."
+  ]
+ ]
+}

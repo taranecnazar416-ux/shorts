@@ -1,3 +1,6 @@
 .venv/
 .cache/
 __pycache__/
+projects/*/build/
+node_modules/
+node_modules

@@ -1,0 +1,1 @@
+module.exports = [{ id: 't_first', url: '/rounds/r10/snaps/0051_index.html', dur: 2, setup: (G, IO) => { document.querySelector('canvas').click(); }, each: (t, i, G, IO) => { IO.keys('KeyW'); IO.move(3, 0); } }];

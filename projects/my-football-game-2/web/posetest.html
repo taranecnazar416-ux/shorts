@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {loadRig, makePlayer, preload} from './player.js'; import {computePose, applyPose} from './pose.js';
+const q=new URLSearchParams(location.search), rows=(q.get('a')||'run').split(',');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(1600,900); document.body.append(r.domElement); r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene(); s.background=new THREE.Color(0x8fa3b8); s.add(new THREE.HemisphereLight(0xffffff,0x667755,1.8)); const d=new THREE.DirectionalLight(0xfff0dd,3); d.position.set(2,4,4); s.add(d);
+await loadRig('assets/player0.bin'); await preload();
+const HOME={base:0x1f5fe8,second:0x35c8ff,trim:0xffffff,shorts:0xf6f6f6,socks:0x1f5fe8,pattern:'pixel',num:9,name:'VOLTA'};
+const N=8, hh=2.7; const c=new THREE.OrthographicCamera(-9.6,9.6,5.4,-5.4,-50,50); const n=rows.length, ry=+(q.get('ry')??1.2);
+c.zoom=Math.min(1,10.4/(n*hh)); c.updateProjectionMatrix();
+for(let j=0;j<n;j++) for(let i=0;i<N;i++){ const p=makePlayer({look:0,hair:0,kit:HOME,layers:5,tex:512}); const [nm,sp]=rows[j].split(':'); const L=nm==='run'; p.root.position.set((i-3.5)*2.35/c.zoom*.98,(n/2-j-1)*hh+.2,0); p.root.rotation.y=ry; s.add(p.root);
+ applyPose(p, L?computePose(null,0,0,i/8,+(sp||7),0,0):computePose(nm,(sp?+sp:1)*i/7,1,0,0,0,+(q.get('s')||0)));
+ const g=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.03),new THREE.MeshBasicMaterial({color:0x225522})); g.position.copy(p.root.position); s.add(g);}
+r.render(s,c); window.READY=1;
+</script></body></html>

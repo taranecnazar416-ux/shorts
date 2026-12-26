@@ -1,0 +1,31 @@
+{"t": 0.0, "kind": "start", "limit": 600.0}
+{"t": 0.0, "kind": "note", "text": "Prompt: Make me Minecraft. You have 10 minutes."}
+{"t": 51.4, "kind": "note", "text": "First version written. Does it even start?"}
+{"t": 51.6, "kind": "save", "file": "index.html", "lines": 166, "chars": 13428}
+{"t": 89.7, "kind": "note", "text": "It works on the first try! Too many trees, but it is a world. Next: test breaking and building"}
+{"t": 94.1, "kind": "note", "text": "Breaking and building work. Added caves, flowers, clouds, day and night... and pigs"}
+{"t": 94.4, "kind": "save", "file": "index.html", "lines": 217, "chars": 20375}
+{"t": 140.9, "kind": "note", "text": "Two minutes in: a world, caves, night and pigs. Now make it a real game: hearts, monsters, a hand, sounds"}
+{"t": 141.2, "kind": "save", "file": "index.html", "lines": 273, "chars": 26730}
+{"t": 184.0, "kind": "note", "text": "Slimes attack at night and they bite! Now: block counter, water view, and a bug hunt"}
+{"t": 184.2, "kind": "save", "file": "index.html", "lines": 276, "chars": 27733}
+{"t": 211.7, "kind": "note", "text": "The world is a floating square, you can fall off! Fixing the light: caves must be dark, trees need shade"}
+{"t": 212.0, "kind": "save", "file": "index.html", "lines": 282, "chars": 28793}
+{"t": 238.9, "kind": "note", "text": "Shade and dark caves work. A pig flies when you hit it. Now: hold to mine with cracks, torches... if there is time"}
+{"t": 239.3, "kind": "save", "file": "index.html", "lines": 294, "chars": 29990}
+{"t": 279.8, "kind": "note", "text": "Mining works. Bugs found: flowers float when you dig under them, and the gloops jump inside my face"}
+{"t": 280.1, "kind": "save", "file": "index.html", "lines": 296, "chars": 30701}
+{"t": 306.6, "kind": "note", "text": "Both bugs fixed. Five minutes left: autumn trees, softer grass, and fall damage"}
+{"t": 306.9, "kind": "save", "file": "index.html", "lines": 298, "chars": 31129}
+{"t": 327.9, "kind": "note", "text": "Autumn trees! One tree is half green, half orange. No time for that. Last thing: music"}
+{"t": 328.2, "kind": "save", "file": "index.html", "lines": 306, "chars": 31903}
+{"t": 348.6, "kind": "note", "text": "Four minutes left. One more bug: sometimes the first click does nothing. And I DO have time for the half orange tree"}
+{"t": 349.0, "kind": "save", "file": "index.html", "lines": 306, "chars": 32067}
+{"t": 370.3, "kind": "note", "text": "Four minutes left and everything works. Quick bonus: sheep, and hearts that grow back"}
+{"t": 370.7, "kind": "save", "file": "index.html", "lines": 309, "chars": 32650}
+{"t": 387.3, "kind": "note", "text": "Last idea: tell the player when he survives the night"}
+{"t": 387.5, "kind": "save", "file": "index.html", "lines": 310, "chars": 32900}
+{"t": 408.0, "kind": "note", "text": "The hand was too big. Smaller now. Final test"}
+{"t": 408.3, "kind": "save", "file": "index.html", "lines": 310, "chars": 32901}
+{"t": 432.2, "kind": "note", "text": "Everything works. Hands off the keyboard, waiting for the bell"}
+{"t": 600.0, "kind": "STOP"}
