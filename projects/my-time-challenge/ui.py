@@ -278,7 +278,7 @@ def clock(secs, h=150, accent=LIME, rate=1.0, frame=True, up=False):
     s = max(0.0, secs); cur = int(s) if up else int(math.ceil(s - 1e-6)); prev = max(0, cur - 1 if up else cur + 1); fr = (s - cur) if up else (cur - s); u = min(1, fr / max(1e-3, min(1, 0.24 * abs(rate)))) if abs(rate) < 6 else 0.34 + 0.5 * ((secs * 7.13) % 1)
     if cur == 0 and not up and s <= 0:
         u = 1
-    a, b = mmss(prev), mmss(cur); cards = [flip_digit(x, y, u, h) for x, y in zip(a, b)]; g = int(h * 0.05); w = sum(c.width for c in cards) + g * 4; p = int(h * 0.15) if frame else 0; im = Image.new("RGBA", (w + 2 * p, h + 2 * p), (0, 0, 0, 0))
+    h = max(8, int(h)); a, b = mmss(prev), mmss(cur); cards = [flip_digit(x, y, u, h) for x, y in zip(a, b)]; g = int(h * 0.05); w = sum(c.width for c in cards) + g * 4; p = int(h * 0.15) if frame else 0; im = Image.new("RGBA", (w + 2 * p, h + 2 * p), (0, 0, 0, 0))
     if frame:
         im.alpha_composite(pbox(im.width, im.height, accent, c=max(5, h // 18)))
         ImageDraw.Draw(im).rectangle([p * 0.62, p * 0.62, im.width - p * 0.62, im.height - p * 0.62], fill=(8, 8, 16, 255))

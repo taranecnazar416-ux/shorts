@@ -199,7 +199,7 @@ K4 = [(0.9, 600), (b1, 599), (b2, 549), (b3, 545), (c1, 520), (c4, 470), (d1, 40
 
 
 def f4a(t):
-    img = stage(t, 1); u = (t - b1) / (b2 - b1); q = code_window(CODES["r10"], int(6500 * u ** 1.1), t, 1300, 760, "game.js", 25, foot=f"{int(9000 * u):,} letters", accent=R1); paste_c(img, shadowed(tilt(q, 0.06, -0.24 + 0.1 * u)), W / 2 + 80, 430, 1 + 0.06 * u); return img
+    img = stage(t, 1); u = max(0, (t - b1) / (b2 - b1)); q = code_window(CODES["r10"], int(6500 * u ** 1.1), t, 1300, 760, "game.js", 25, foot=f"{int(9000 * u):,} letters", accent=R1); paste_c(img, shadowed(tilt(q, 0.06, -0.24 + 0.1 * u)), W / 2 + 80, 430, 1 + 0.06 * u); return img
 
 
 def f4b(t):
@@ -460,7 +460,7 @@ def f8b(t):
 
 
 def mosaic(im, t):
-    k = 1 - ease((t - W_(8, 5, "Yes") - 0.02) / 0.3); im = zoom(im, 1.25, 1100, 650); return pixelate(im, 1 + 95 * k) if k > 0.01 else im
+    k = 1 - ease((t - W_(8, 5, "Yes") - 0.02) / 0.3); im = zoom(im, 1.18, 1100, 622); return pixelate(im, 1 + 95 * k) if k > 0.01 else im
 
 
 _g8 = [("c_g1", "MINUTE 7"), ("c_g2", "MINUTE 7"), ("c_g3", "MINUTE 11"), ("c_g4", "MINUTE 18")]
@@ -499,7 +499,7 @@ def o8(img, t, once):
             if t > ts:
                 once(ts, "question"); paste_c(img, vox("ITSELF?!", 34, WHITE), W / 2, 420, ease_back((t - ts) / 0.25))
             return
-        once(ty, "reveal"); burst(img, t, ty + 0.05, W / 2 + 60, 560, [ORG, GOLD, WHITE], 40, 2, 1200); tl = W_(8, 5, "Claude") - 0.3; label(img, t, tl, "THIS IS CLAUDE", 470, 330, WHITE, 58, None, INK, claude_icon(78, t * 60), side="l", once=once, snd="robot"); label(img, t, W_(8, 5, "lives") - 0.05, "IT LIVES HERE", 430, 470, ORG, 54, None, WHITE, pix("heart", 6), side="l", once=once); return
+        once(ty, "reveal"); burst(img, t, ty + 0.05, W / 2 + 60, 560, [ORG, GOLD, WHITE], 40, 2, 1200); tl = W_(8, 5, "Claude") - 0.3; label(img, t, tl, "THIS IS CLAUDE", 1430, 380, WHITE, 58, None, INK, claude_icon(78, t * 60), side="r", once=once, snd="robot"); label(img, t, W_(8, 5, "lives") - 0.05, "IT LIVES HERE", 1430, 520, ORG, 54, None, WHITE, pix("heart", 6), side="r", once=once); return
     if t < x2:
         bug(img, t, x1 + 0.1, 9, 3, "TOO MUCH LOVE", once); once(x1 + 0.75, "robot"); tl = W_(8, 6, "loves")
         for k in range(16):
@@ -516,7 +516,7 @@ def o8(img, t, once):
         if t >= _g8t[4]:
             once(_g8t[4], "hit"); big_clock(img, s, rt, R3, W / 2, 300, 230, ease_back((t - _g8t[4]) / 0.25)); label(img, t, _g8t[4] + 0.15, "MINUTE 38: HANDS OFF", W / 2, 545, WHITE, 56, None, INK, pix("hand", 5), once=once); label(img, t, W_(8, 8, "Twenty-one") - 0.05, "21 MINUTES LEFT", W / 2, 680, GOLD, 56, once=once, rot=-2)
         return
-    once(x4, "riser"); slam(img, t, x4 + 0.08, "ARE YOU", W / 2, 250, 32, WHITE); once(x4 + 0.3, "blocks_land"); slam(img, t, W_(8, 9, "ready") - 0.12, "READY?", W / 2, 540, 48, GOLD); once(W_(8, 9, "ready") + 0.1, "blocks_land"); return shake(img, t, W_(8, 9, "ready") + 0.08, 0.6, 26)
+    once(x4, "riser"); slam(img, t, x4 + 0.08, "ARE YOU", W / 2, 176, 26, WHITE); once(x4 + 0.3, "blocks_land"); slam(img, t, W_(8, 9, "ready") - 0.12, "READY?", W / 2, 520, 46, GOLD); once(W_(8, 9, "ready") + 0.1, "blocks_land"); return shake(img, t, W_(8, 9, "ready") + 0.08, 0.6, 26)
 
 
 OV[8] = o8
@@ -746,7 +746,20 @@ OV[13] = o13
 # ============================================================ 14  END
 o1a, o2a, o3a = W_(14, 0, "Thirty") - 0.1, W_(14, 0, "One") - 0.1, L(14, 1) - 0.12
 o4a, o5a, o6a = L(14, 2) - 0.12, L(14, 3) - 0.12, L(14, 4) - 0.12
-SC[14] = [V(0, o1a, "a_wide", 1.0), V(o1a, o2a, "b_wide", 1.0, cut="cols"), V(o2a, o3a, "c_wide", 5.0, cut="cols"), B(o3a, o4a, lambda t: stage(t, 0), cut="flap"), V(o4a, o5a, "c_word500", 0.3, speed=1.12, cut="punch"), B(o5a, o6a, lambda t: stage(t + 3, 3), cut="tile"), V(o6a, DUR[14], "c_bye", 0.0, speed=4.95 / (DUR[14] - o6a), cut="zoomin")]
+_pick = (("10", "ten", R1), ("30", "thirty", R2), ("60", "sixty", R3))
+
+
+def f14c(ims, t):
+    """The three games on cards; each card jumps when its number is said."""
+    im = stage(t, 0)
+    for j, (q, (_, w, c)) in enumerate(zip(ims, _pick)):
+        e = ease_back((t - o3a - 0.16 - j * 0.12) / 0.38)
+        if e > 0:
+            b = pbox(596, 372, c, c=11).copy(); b.paste(q.crop((38, 0, 1882, 1080)).resize((548, 321), Image.BILINEAR), (24, 25)); v = t - W_(14, 1, w) + 0.08; paste_c(im, shadowed(b), 346 + j * 614, 505 + 700 * (1 - e) + 5 * math.sin(t * 2.2 + j), 1 + (0.07 * math.sin(min(v / 0.3, 1) * math.pi) if v > 0 else 0), rot=(1.6, -1.2, 1.4)[j])
+    return im
+
+
+SC[14] = [V(0, o1a, "a_wide", 1.0), V(o1a, o2a, "b_wide", 1.0, cut="cols"), V(o2a, o3a, "c_wide", 5.0, cut="cols"), M(o3a, o4a, [V(0, 0, "a_pig", 0.1), V(0, 0, "b_king", 4.6), V(0, 0, "c_fight2", 0.2)], f14c, cut="flap"), V(o4a, o5a, "c_word500", 0.3, speed=1.12, cut="punch"), B(o5a, o6a, lambda t: stage(t + 3, 3), cut="tile"), V(o6a, DUR[14], "c_bye", 0.0, speed=4.95 / (DUR[14] - o6a), cut="zoomin")]
 
 
 def bubble(text, col, k=1.0):
@@ -766,14 +779,14 @@ def o14(img, t, once):
         if t > o2a: once(o2a, "reveal_big")
         return
     if t < o4a:
-        label(img, t, o3a + 0.1, "WHICH ONE WOULD YOU PLAY?", W / 2, 160, WHITE, 64, once=once)
-        for j, (w, k, c) in enumerate((("10", "ten", R1), ("30", "thirty", R2), ("60", "sixty", (150, 84, 255)))):
+        label(img, t, o3a + 0.1, "WHICH ONE WOULD YOU PLAY?", W / 2, 120, WHITE, 64, once=once); [once(o3a + 0.16 + j * 0.12, "swoosh") for j in range(3)]
+        for j, (w, k, c) in enumerate(_pick):
             a = W_(14, 1, k) - 0.08
             if w not in _bb: _bb[w] = shadowed(bubble(w, c))
-            if t > a: once(a, "pop"); paste_c(img, _bb[w], 420 + j * 540, 540 + 12 * math.sin(t * 4 + j), ease_back((t - a) / 0.28), rot=3 * math.sin(t * 3 + j * 2))
-        label(img, t, W_(14, 1, "Comment") - 0.05, "COMMENT:", W / 2, 300, GOLD, 56, once=once); return
+            if t > a: once(a, "pop"); paste_c(img, _bb[w], 346 + j * 614, 704 + 8 * math.sin(t * 4 + j), 0.64 * ease_back((t - a) / 0.28), rot=3 * math.sin(t * 3 + j * 2))
+        label(img, t, W_(14, 1, "Comment") - 0.05, "COMMENT:", W / 2, 246, GOLD, 56, once=once); return
     if t < o5a:
-        once(o4a + 0.1, "build"); once(W_(14, 2, "Five") + 0.4, "win"); a = W_(14, 2, "Claude") - 0.1; once(a + 0.55, "blocks_land"); once(a + 0.8, "score_big"); word3d(img, "k_10h", t, a, W / 2, 640, 1.15); return shake(img, t, a + 0.6, 0.4, 18)
+        once(o4a + 0.1, "build"); once(W_(14, 2, "Five") + 0.4, "win"); a = W_(14, 2, "Claude") - 0.1; once(a + 0.55, "blocks_land"); once(a + 0.8, "score_big"); word3d(img, "k_10h", t, a, W / 2, 694, 1.1, gold=True, edge=9); return shake(img, t, a + 0.6, 0.4, 18)
     if t < o6a:
         rays(img, W / 2, 470, t, (255, 255, 255), 14); a, b, c = W_(14, 3, "like") + 0.1, W_(14, 3, "subscribe") + 0.12, W_(14, 3, "Discord") - 0.3; click(img, t, a, like_button(0), like_button(1), 480, 210, once, (64, 150, 255), (300, 1250), o5a + 0.05); click(img, t, b, sub_button(0), sub_button(1), 1300, 210, once, RED, (1500, 1250), o5a + 0.15); once(b + 0.1, "bell")
         if t > c: once(c, "discord"); paste_c(img, discord_card(), W / 2, 560, 0.74 * ease_back((t - c) / 0.28))

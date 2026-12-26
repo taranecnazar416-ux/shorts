@@ -109,13 +109,18 @@ class Alpha:
 _al = {}
 
 
-def word3d(img, name, t, t0, cx=W / 2, cy=H / 2, k=1.0, dur=None):
+def word3d(img, name, t, t0, cx=W / 2, cy=H / 2, k=1.0, dur=None, gold=False, edge=0):
     """Block letters fall from the sky and stay; they shrink away at the end of dur."""
     if t < t0 or (dur and t >= t0 + dur):
         return
     if name not in _al:
         _al[name] = Alpha(name)
-    im = _al[name].at(t - t0); out = 0 if not dur else max(0, (t - t0 - dur + 0.16) / 0.16); paste_c(img, im, cx, cy, k * (1 - out))
+    im = _al[name].at(t - t0)
+    if gold:
+        r, g, b, a = im.split(); im = Image.merge("RGBA", (r, ImageChops.lighter(g, r.point(lambda v: int(v * 0.82))), b, a))
+    if edge:                                            # dark outline, for bright backgrounds
+        bg = Image.new("RGBA", im.size, INK[:3] + (0,)); bg.putalpha(im.getchannel("A").point(lambda v: 255 if v > 90 else 0).filter(ImageFilter.MaxFilter(edge))); bg.alpha_composite(im); im = bg
+    out = 0 if not dur else max(0, (t - t0 - dur + 0.16) / 0.16); paste_c(img, im, cx, cy, k * (1 - out))
 
 
 # ------------------------------------------------------------------ subtitles
@@ -198,21 +203,25 @@ def comp(args):
     return n, sfx
 
 
-def assemble(wav, out):
-    X = fr(XF); fs = W * H * 3; dec = lambda n: subprocess.Popen(["ffmpeg", "-v", "error", "-i", os.path.join(PARTS, f"{n}.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, bufsize=fs * 2)
-    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-maxrate", "2600k", "-bufsize", "5200k", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE); tail = None
+def assemble(wav, out, size=99.5e6):
+    """Joins the parts into a high quality master, then two passes so the file is exactly as big as it may be."""
+    X = fr(XF); fs = W * H * 3; dec = lambda n: subprocess.Popen(["ffmpeg", "-v", "error", "-i", os.path.join(PARTS, f"{n}.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, bufsize=fs * 2); master = os.path.join(BUILD, "master.mp4"); total = 0
+    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", master], stdin=subprocess.PIPE); tail = None
     for k, n in enumerate(SEQ):
         d = dec(n); nf = fr(DUR[n]); new, last = [], None
         for i in range(nf):
             buf = d.stdout.read(fs); buf = buf if len(buf) == fs else last; last = buf
             if k > 0 and i < X:
-                enc.stdin.write(trans_frame(Image.frombytes("RGB", (W, H), tail[min(i, len(tail) - 1)]), Image.frombytes("RGB", (W, H), buf), (i + 0.5) / X, TRANS[k - 1]).tobytes())
+                enc.stdin.write(trans_frame(Image.frombytes("RGB", (W, H), tail[min(i, len(tail) - 1)]), Image.frombytes("RGB", (W, H), buf), (i + 0.5) / X, TRANS[k - 1]).tobytes()); total += 1
             elif k < len(SEQ) - 1 and i >= nf - X:
                 new.append(buf)
             else:
-                enc.stdin.write(buf)
+                enc.stdin.write(buf); total += 1
         d.stdout.close(); d.wait(); tail = new
-    enc.stdin.close(); enc.wait()
+    enc.stdin.close(); enc.wait(); print("  master ready", flush=True)
+    vb = int(size * 8 / (total / FPS) * 0.993 - 204000); log = os.path.join(BUILD, "pass"); base = ["ffmpeg", "-y", "-loglevel", "error", "-i", master, "-i", wav]; v = ["-map", "0:v", "-c:v", "libx264", "-preset", "slow", "-b:v", str(vb), "-maxrate", "9000k", "-bufsize", "18000k", "-pix_fmt", "yuv420p", "-passlogfile", log]
+    subprocess.run(base + v + ["-pass", "1", "-an", "-f", "null", "-"], check=True); print("  pass 1 ready", flush=True)
+    subprocess.run(base + v + ["-pass", "2", "-map", "1:a", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out], check=True)
 
 
 def check(ns):
