@@ -430,7 +430,7 @@ def eight13(t):
     return im
 
 
-SC[13] = [V(0, ze, "r0", 0), B(ze, ei, old13, cut="photo"), B(ei, r1_, eight13, cut="blocks"), V(r1_, r2_, "r1", .2, cut="none", fx=lambda im, t: flash(im, t, r1_, .4, WHITE, 1)), V(r2_, r3_, "r2", .4, cut="whip_l"), V(r3_, run, "r3", 0, cut="circle"), V(run, mu, "r13", 4.43 - (w13(3, "Bonk") + .08 - run), cut="tear"), V(mu, jp13, "r13", 7.8 - (w13(3, "mushroom") + .15 - mu), cut="up"), V(jp13, gl13, "r13", 12.35, cut="whip_l"), V(gl13, E_(13), "r14", 1.75, cut="star")]
+SC[13] = [V(0, ze, "r0", 0), B(ze, ei, old13, cut="photo"), B(ei, r1_, eight13, cut="blocks"), V(r1_, r2_, "r1", .2, cut="none", fx=lambda im, t: flash(im, t, r1_, .4, WHITE, 1)), V(r2_, r3_, "r2", .4, cut="whip_l"), V(r3_, run, "r3", 0, cut="circle"), V(run, mu, "r13", 4.43 - (w13(3, "Bonk") + .08 - run), cut="tear"), V(mu, jp13, "r13", 7.8 - (w13(3, "mushroom") + .15 - mu), cut="up"), V(jp13, gl13, "r13", 12.35, cut="whip_l"), V(gl13, E_(13), "r14", 1.75, .89, cut="star")]
 
 
 def ov13(img, t, once):
@@ -438,7 +438,7 @@ def ov13(img, t, once):
     once(w13(0, "Remember"), "paper"); once(w13(1, "one") - .1, "fail"); [once(ei + i * (r1_ - ei - .25) / 8, "tick2") for i in range(8)]; once(r1_ - .9, "riser"); once(r1_, "drop")
     if r1_ < t < r2_: bits(img, t, r1_, W / 2, H / 2, 100, 12, 2100, 1.7)
     if r3_ + .2 < t < run: put(img, ktext("SIR SPUD", 290, YEL, INK, 20, drop=18, white=16), t, r3_ + .3, W / 2, 330, rot=-3, d=.4); put(img, ktext("AND THE FORKS", 92, WHITE, INK, white=0), t, r3_ + .75, W / 2, 560, rot=-3)
-    once(r3_ + .3, "tada"); once(r3_ + .75, "stamp"); b = w13(3, "Bonk") + .08; once(b, "bonk1"); once(b + .84, "bonk2"); m = w13(3, "mushroom") + .15; once(m, "boing"); once(m + 1.13, "boing"); j = jp13 + 13.23 - 12.35; once(j, "jump"); once(j + .4, "jump2"); once(j + .7, "glide"); once(gl13 + 2.0, "land")
+    once(r3_ + .3, "tada"); once(r3_ + .75, "stamp"); b = w13(3, "Bonk") + .08; once(b, "bonk1"); once(b + .84, "bonk2"); m = w13(3, "mushroom") + .15; once(m, "boing"); once(m + 1.13, "boing"); j = jp13 + 13.23 - 12.35; once(j, "jump"); once(j + .4, "jump2"); once(j + .7, "glide"); once(gl13 + 2.25, "land")
     if t > L(13, 5) - .1: word(img, "HELLO, PAN", t, L(13, 5), W / 2, 200, 99, 140, YEL, -4)
     once(L(13, 5), "gong"); return img
 
@@ -465,7 +465,7 @@ w15 = lambda i, w, k=0: W_(15, i, w, k); nd = L(15, 2) - .3; fi = L(15, 3) - .14
 
 
 def rate15(t):
-    v = .1 + 4.8 * ease((t - 2.9) / (L(15, 1) - 2.9)); im, c = store(t, v, "front", 0, "SIR SPUD"); u = ease_back((t - .05) / .35, 1.1); y = lerp(1500, 540, u) - 180 * ease((t - nd) / .35); paste_c(im, c, W / 2, y); put(im, ktext("4.9", 330, GREEN, INK, white=14), t, L(15, 1), 1330, 640, nd - .1, -6); word(im, "WHO?!", t, w15(1, "Who") - .05, 560, 720, nd - .1, 190, RED, 5); put(im, review("PotatoLover77", "One star. Needs salt.", 1, ORG), t, nd + .1, W / 2, 660, rot=-2); return im
+    v = .1 + 4.8 * ease((t - 2.9) / (L(15, 1) - 2.9)); im, c = store(t, v, "front", 0, "SIR SPUD"); u = ease_back((t - .05) / .35, 1.1); y = lerp(1500, 540, u) - 180 * ease((t - nd) / .35); paste_c(im, c, W / 2, y); put(im, spr("wave" if int(t * 3) % 2 else "smile", 400), t, .5, 560, 690, L(15, 1, .5), 4 * math.sin(t * 6)); put(im, note("better now?", 92), t, 1.0, 1160, 690, L(15, 1) - .1, -4); put(im, ktext("4.9", 330, GREEN, INK, white=14), t, L(15, 1), 1330, 640, nd - .1, -6); word(im, "WHO?!", t, w15(1, "Who") - .05, 560, 720, nd - .1, 190, RED, 5); put(im, review("PotatoLover77", "One star. Needs salt.", 1, ORG), t, nd + .1, W / 2, 660, rot=-2); return im
 
 
 def salt15(t):
@@ -499,7 +499,7 @@ def ov16(img, t, once):
         p = su + .62; dn = max(0, 1 - abs(t - p) / .16); on = t > p; u = ease_back((t - su + .05) / .3); y = lerp(-200, 170, u) - 460 * ease_in((t - gn + .4) / .3); paste_c(img, toy("SUBSCRIBED!" if on else "SUBSCRIBE", 92, GRAY if on else RED, dn), W / 2, y); k = ease((t - su - .1) / .45); paste_c(img, cursor(110), lerp(1600, 1200, k), lerp(760, 230, k) + 10 * dn) if t < dc + .4 else None; bits(img, t, p, W / 2, 170, 44, 16)
         v = ease_back((t - dc) / .35, 1.1); paste_c(img, discord_card(), W / 2, lerp(1400, 560, v) + 1100 * ease_in((t - gn + .35) / .35), 1.04, 1, -1) if t > dc else None
     once(su, "swoosh"); once(su + .62, "click"); once(su + .66, "ding"); once(dc, "paper"); once(dc + .3, "ding")
-    if t > gn: word(img, "GOODNIGHT!", t, w16(2, "Goodnight"), W / 2, 200, 99, 150, YEL, -3); [paste_c(img, ktext("z", 80 + 34 * i, SKY, INK), 1130 + 90 * i, 440 - 90 * i + 14 * math.sin(t * 3 + i), pop(t, gn + .8 + .3 * i)) for i in range(3)]
+    if t > gn: word(img, "GOODNIGHT!", t, w16(2, "Goodnight"), W / 2, 200, 99, 150, YEL, -3); [paste_c(img, ktext("z", 80 + 34 * i, SKY, INK), 1420 + 90 * i, 560 - 100 * i + 14 * math.sin(t * 3 + i), pop(t, gn + .8 + .3 * i)) for i in range(3)]
     once(gn + .5, "snore"); once(gn + 1.9, "snore"); return img
 
 

@@ -129,7 +129,7 @@ def captions(img, n, t):
                 for j, (w, wd) in enumerate(zip(words, ws)):
                     order.append((j == last, w, x + wd / 2, c[j][0])); x += wd + g
                 for on, w, cx, s0 in sorted(order, key=lambda o: o[0]):
-                    v = ease_out((t - s0) / .1); paste_c(img, cap_word(w, z, on, CAPCOL.get(n, YEL)), cx, CAP_Y + 40 * (1 - u) - (8 * v if on else 0), 1 + (.09 * (1 - v) + .03 if on else 0), .4 + .6 * u)
+                    v = ease_out((t - s0) / .1); paste_c(img, cap_word(w, z, on, CAPCOL.get(n, YEL)), cx, (1012 if n == 14 else CAP_Y) + 40 * (1 - u) - (8 * v if on else 0), 1 + (.09 * (1 - v) + .03 if on else 0), .4 + .6 * u)
                 return
 
 
