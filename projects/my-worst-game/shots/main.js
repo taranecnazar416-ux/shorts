@@ -7,7 +7,7 @@ const stomp = G => { G.coins.forEach(c => { c.on = false; c.m.visible = false; }
 const lightcam = G => { G.god = 1; G.awake = 1; Object.assign(G.P, { x: 1.2, z: -26, ry: .5 }); G.foes.forEach((f, i) => { if (i < 3) { f.on = false; f.g.visible = false; } }); G.cam_ = t => ({ p: [9 - t * .85, 3.2 + t * .10, -16.5 - t * .15], l: [.2, 1.3, -31], fov: 48 }); };
 module.exports = [
   // 1
-  { id: 'h0a', url: u(0), dur: 6.5, setup: G => { G.P.z = 3; G.god = 0; G.cam_ = (t, P) => ({ p: [2.4, 3.2, 15.5], l: [0, 1.2, 2], fov: 42 }); }, each: (t, i, G) => { G.inp.z = t > 2.3 ? -1 : 0; return G.P.z; } },
+  { id: 'h0a', url: u(0), css: '.ad{display:none}', dur: 6.5, setup: G => { G.P.z = 3; G.god = 0; G.cam_ = (t, P) => ({ p: [2.4, 3.2, 15.5], l: [0, 1.2, 2], fov: 42 }); }, each: (t, i, G) => { G.inp.z = t > 2.3 ? -1 : 0; return G.P.z; } },
   { id: 'h0j', url: u(0), css: NOHUD, dur: 5, setup: jumpSide, each: (t, i, G) => { if ([18, 60, 100].includes(i)) G.inp.jump = true; return G.P.y; } },
   { id: 'h0p', url: u(0), css: NOHUD, dur: 5, setup: G => { G.god = 1; G.P.z = 3; G.P.ry = 0; G.cam_ = t => ({ p: [Math.sin(.6 - t * .16) * 4.4, 1.7, 3 + Math.cos(.6 - t * .16) * 4.4], l: [0, 1.05, 3], fov: 44 }); } },
   // 2

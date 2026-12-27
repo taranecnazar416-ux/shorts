@@ -4,16 +4,17 @@ One voice file per PART. Text in [brackets] is what appears on screen. (beat N) 
 Every version is the same real game: web/index.html?v=0 (terrible) to ?v=9 (all fixes).
 
 ## PART 1 – Hook
-This is the worst game ever made.
-I press forward. It walks backward.
-(beat 0.8)
-I press jump.
-(beat 0.8)
-That was the jump.
-And the hero is... a potato.
-Now look at this. Same game. Same potato.
-(beat 1.2)
-Nope! Not yet. First, I have to fix it.
+This tiny potato has to beat... THIS!
+(beat 1.1)
+But right now, he lives in the worst game ever made.
+Forward goes backward.
+(beat 0.5)
+And this is the jump.
+(beat 0.9)
+Yes. That was it.
+I have eight fixes to turn this... into this!
+(beat 0.9)
+And if I fail... he becomes fries!
 
 ## PART 2 – Friends (subscribe 1 of 3)
 But this potato is lonely. He needs friends!

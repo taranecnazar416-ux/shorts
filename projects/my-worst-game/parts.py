@@ -34,26 +34,49 @@ def fixsfx(once, t=0): once(t + .06, "paper"); once(t + .28, "stamp"); once(t + 
 
 
 # ======================================================================== 1  HOOK
-w1 = lambda i, w, k=0: W_(1, i, w, k); bk = w1(1, "backward"); jp = w1(2, "jump") + .28; j1 = L(1, 2) - .16; po = L(1, 4) - .14; pt = w1(4, "potato"); lk = L(1, 5) - .14; nt = w1(6, "Nope") - .04
-SC[1] = [V(0, j1, "h0a", 0, 1.06, fx=lambda im, t: punch(zoom(im, 1 + .02 * t, 800, 560), t, 0, .12, .5)), V(j1, po, "h0j", 2.0 - (jp - j1), cut="punch", fx=lambda im, t: zoom(im, 1.12, 960, 620)), V(po, lk, "h0p", .3, cut="bounce"), V(lk, E_(1), "r13", 2.9, .82, cut="star", fx=lambda im, t: teaser(im, t))]
+w1 = lambda i, w, k=0: W_(1, i, w, k); hit1 = LEAD + 2.12; b1 = hit1 - .85; pw = L(1, 1) - .14; ug = w1(1, "worst") - .22; bk = w1(2, "backward"); j1 = L(1, 3) - .14; jp = w1(3, "jump") + .2; y1 = L(1, 4) - .05; ef = L(1, 5) - .14; lk = w1(5, "this", 1) - .06; fl1 = L(1, 6) - .14; fz = w1(6, "fries") - .04
+SC[1] = [V(0, b1, "b12p", 1.75, fx=lambda im, t: zoom(im, 1.42 + .16 * t, 960, 560)), V(b1, pw, "b12f", 0, cut="punch", fx=lambda im, t: shake(punch(im, t, hit1, .1, .4), t, hit1, .7, 34)), V(pw, ug, "h0p", 0, cut="tear", fx=lambda im, t: zoom(im, 1.05 + .05 * (t - pw), 960, 600)), V(ug, j1, "h0a", 2.3 - (bk - ug), cut="bounce"),
+         V(j1, ef, "h0j", 2.0 - (jp - j1), cut="punch", fx=lambda im, t: zoom(im, 1.12, 960, 620)), V(ef, lk, "h0p", 2.2, cut="circle"), V(lk, lk + .62, "r1", .6, cut="star", fx=lambda im, t: teaser(im, t)), V(lk + .62, lk + 1.2, "r2", .6, cut="whip_l", fx=lambda im, t: teaser(im, t)), V(lk + 1.2, fl1, "r13", 5.2, cut="whip_l", fx=lambda im, t: teaser(im, t)), B(fl1, E_(1), lambda t: fries1(t), cut="blocks")]
 
 
 def teaser(im, t):
-    """Next version stays hidden behind big soft squares."""
-    q = max(9, int(64 - 26 * ease((t - lk) / 2.6))); s = im.resize((q, int(q * .5625)), Image.BOX).resize((W, H), Image.NEAREST); return Image.blend(s, blur(im, 24, 3, 0), .45)
+    """The finished game stays hidden behind big soft squares, a bit clearer every moment."""
+    q = max(9, int(46 + 30 * ease((t - lk) / 2.2))); s = im.resize((q, int(q * .5625)), Image.BOX).resize((W, H), Image.NEAREST); return Image.blend(s, blur(im, 24, 3, 0), .45)
+
+
+def carton(face=True):
+    """A box of fries, drawn by hand, with a worried face."""
+    if "carton" not in _st:
+        im = Image.new("RGBA", (620, 760), (0, 0, 0, 0)); d = ImageDraw.Draw(im); R_ = random.Random(4)
+        for i in range(13):
+            x = 95 + i * 34; h = R_.randint(40, 190); f = Image.new("RGBA", (64, 460), (0, 0, 0, 0)); e = ImageDraw.Draw(f); e.rounded_rectangle([6, 6, 58, 454], 12, fill=(255, 208, 74), outline=INK, width=8); e.rectangle([16, 18, 26, 440], fill=(255, 232, 150)); f = f.rotate((6 - i) * 2.2, expand=True, resample=Image.BICUBIC); im.alpha_composite(f, (x - 20, h))
+        P = [(70, 330), (550, 330), (490, 730), (130, 730)]; d.polygon(P, fill=RED); d.polygon([(70, 330), (190, 330), (215, 730), (130, 730)], fill=mix(RED, WHITE, .18)); d.line(P + P[:2], fill=INK, width=12, joint="curve"); d.ellipse([200, 420, 290, 520], fill=WHITE, outline=INK, width=8); d.ellipse([330, 420, 420, 520], fill=WHITE, outline=INK, width=8); d.ellipse([238, 440, 272, 482], fill=INK); d.ellipse([348, 440, 382, 482], fill=INK); d.arc([255, 560, 365, 640], 200, 340, fill=INK, width=12); _st["carton"] = sticker(im, 14)
+    return _st["carton"]
+
+
+def fries1(t):
+    im = board(t, (255, 206, 60), "rays", (255, 222, 116)).convert("RGB"); u = ease((t - fl1) / (fz - fl1))
+    if t < fz:
+        paste_c(im, spr("fork", 620), lerp(60, 500, u), 520, 1, 1, -14 + 4 * math.sin(t * 17)); paste_c(im, spr("fork", 620, flip=True), lerp(1860, 1420, u), 520, 1, 1, 14 - 4 * math.sin(t * 17)); paste_c(im, spr("scared", 560), W / 2 + 7 * math.sin(t * 55), 520, 1 - .08 * u)
+    else: paste_c(im, carton(), W / 2, 500, .95 * ease_back((t - fz) / .28, 2.2), 1, 3 * math.sin(t * 7)); bits(im, t, fz, W / 2, 480, 60, 3, 1000, 1.0, cols=(YEL, (255, 232, 150), RED))
+    return im
 
 
 def ov1(img, t, once):
-    if t < j1:
-        word(img, "WORST GAME EVER", t, w1(0, "worst") - .05, W / 2, 130, L(1, 1) - .25, 122, RED, -2); d = ease((t - w1(1, "press")) / .12) * (1 - ease((t - j1 + .3) / .2)); u = ease_out((t - L(1, 1) + .15) / .3)
-        if t > L(1, 1) - .15: paste_c(img, key_im("W", d), 300, lerp(1300, 760, u)); word(img, "forward?", t, w1(1, "forward"), 300, 600, 99, 66, YEL, 4)
-        once(w1(0, "worst"), "pop"); once(w1(1, "press") + .05, "key"); once(bk, "walkback"); once(4.95, "gameover")
-    elif t < po:
-        paste_c(img, key_im("SPACE", max(0, 1 - abs(t - jp) / .22)), 420, 760); once(jp - .08, "key"); once(jp, "tinyjump"); put(img, note("that's it.\nthat's the jump.", 76), t, w1(3, "jump") - .05, 1430, 330, rot=5); once(w1(3, "jump") - .05, "paper"); once(w1(3, "jump") + .15, "sad")
-    elif t < lk: word(img, "A POTATO", t, pt - .03, W / 2 + 480, 260, 99, 150, YEL, 6); arrow(img, 1330, 380, 1140, 520, (t - pt - .15) / .25); once(pt, "tuba"); once(pt + .15, "pen")
-    elif t < nt: put(img, ktext("SAME GAME?!", 150, YEL, INK, white=10), t, w1(5, "Same") - .04, W / 2, H / 2 - 60, rot=-3); once(lk, "magic")
-    else:
-        v = ease_back((t - nt) / .3, 1.1); c = taped(paper(1320, 640, PAPER, 30, INK, ew=10), ((.06, .03, 36), (.94, .03, -36), (.06, .97, -36), (.94, .97, 36)), w=260); paste_c(img, c, W / 2, lerp(-500, H / 2 - 60, v), 1, 1, -3); word(img, "NOPE!", t, nt + .12, W / 2, 330, 99, 230, RED, -5); put(img, ktext("fix it first", 84, INK, WHITE, 0, drop=0), t, w1(6, "First") - .05, W / 2 - 110, 580, rot=-3); put(img, spr("angry", 330), t, nt + .35, 1450, 640, rot=-6); once(nt + .1, "slam"); once(nt + .4, "pop"); img = shake(img, t, nt + .12, .35, 16)
+    if t < b1: arrow(img, 1400, 330, 1180, 450, (t - .25) / .25); put(img, note("tiny potato", 92), t, w1(0, "tiny") - .05, 1470, 270, rot=5); once(w1(0, "tiny"), "pop"); once(.3, "pen")
+    elif t < pw: word(img, "13 METERS!", t, hit1 + .12, 500, 210, 99, 140, RED, -4); once(.2, "riser"); once(hit1, "bigslam"); once(hit1 + .75, "roar")
+    elif t < ug: pass
+    elif t < j1:
+        word(img, "WORST GAME EVER", t, w1(1, "worst") - .05, 1120, 150, L(1, 2) - .2, 124, RED, -2); once(w1(1, "worst"), "stamp"); u = ease_out((t - L(1, 2) + .15) / .3)
+        if t > L(1, 2) - .15: paste_c(img, key_im("W", ease((t - bk + .1) / .1)), 300, lerp(1300, 760, u)); word(img, "forward?", t, w1(2, "Forward"), 320, 600, 99, 72, YEL, 4)
+        once(bk - .08, "key"); once(bk, "walkback")
+    elif t < ef:
+        paste_c(img, key_im("SPACE", max(0, 1 - abs(t - jp) / .22)), 270, 800); once(jp - .08, "key"); once(jp, "tinyjump"); put(img, note("that's it.\nthat's the jump.", 80), t, y1, 1440, 330, rot=5); once(y1, "paper"); once(y1 + .15, "sad")
+    elif t < lk:
+        for i in range(8): put(img, star_im(120), t, w1(5, "eight") + .07 * i, 960 + (i - 3.5) * 150, 210 - 24 * math.sin(i / 7 * math.pi), rot=(i - 3.5) * 3)
+        word(img, "8 FIXES", t, w1(5, "fixes"), 1470, 480, 99, 130, GREEN, 5); [once(w1(5, "eight") + .07 * i, "tick2") for i in range(8)]; once(w1(5, "fixes"), "pop"); once(lk - .7, "riser")
+    elif t < fl1: put(img, ktext("SAME GAME?!", 170, YEL, INK, white=12), t, lk + .3, W / 2, H / 2 - 60, rot=-3); once(lk, "magic"); once(lk + .3, "bigpop")
+    else: word(img, "8 FIXES OR...", t, fl1 + .12, W / 2, 140, fz - .1, 120, RED, -3); word(img, "FRIES!", t, fz + .06, 1500, 230, 99, 190, RED, 6); once(fl1 + .1, "drum"); once(fz, "splash"); once(fz + .15, "tuba")
     return img
 
 
@@ -123,9 +146,9 @@ def ov3(img, t, once):
     once(w3(2, "say"), "paper"); once(w3(2, "tree"), "wrong")
     if co3 < t < sc3: put(img, note("yummy. undefined.", 76), t, w3(3, "undefined") - .1, 1380, 230, rot=-4)
     once(w3(3, "undefined") - .1, "error")
-    if sc3 < t < li3: circle_mark(img, 600, 84, 470, 76, (t - w3(4, "not")) / .4); put(img, note("NaN = Not a Number", 78), t, w3(4, "number") - .1, 1350, 520, rot=4)
+    if sc3 < t < li3: circle_mark(img, 640, 215, 545, 108, (t - w3(4, "not")) / .4); put(img, note("NaN = Not a Number", 78), t, w3(4, "number") - .1, 1350, 520, rot=4)
     once(w3(4, "not"), "pen"); once(w3(4, "number"), "error")
-    if li3 < t < ad3: circle_mark(img, 420, 266, 400, 80, (t - w3(5, "minus")) / .35); word(img, "HOW?!", t, w3(5, "lives") - .05, 1400, 560, 99, 170, YEL, 6)
+    if li3 < t < ad3: circle_mark(img, 510, 425, 420, 105, (t - w3(5, "minus")) / .35); word(img, "HOW?!", t, w3(5, "lives") - .05, 1400, 560, 99, 170, YEL, 6)
     once(w3(5, "minus"), "pen"); once(w3(5, "lives"), "pop")
     if ad3 < t < re3: put(img, note("tiny X  (for ants)", 78), t, w3(6, "ants") - .1, 760, 330, rot=-4)
     once(ad3 + .3, "ad"); once(w3(6, "ants"), "squeak"); once(re3, "paper"); once(L(3, 8) - .1, "pop"); once(w3(8, "free"), "sad"); once(L(3, 9) - .1, "pop"); once(w3(9, "cried"), "cry"); once(pl3 + .3, "stamp"); [once(w3(10, "Eight") - .1 + i * .13, "tick") for i in range(8)]
@@ -505,11 +528,11 @@ def ov16(img, t, once):
 
 OV[16] = ov16
 
-AMB = {1: [(0, lk, "empty", .8)], 2: [(0, E_(2), "meadow", .8)], 3: [(0, as3, "empty", .8), (wo3, re3, "empty", .8), (st3, E_(3), "empty", .7)], 4: [(fw, cat, "empty", .7), (ye, E_(4), "empty", .7)], 5: [(se5, E_(5), "empty", .7)], 6: [(fl6, sw, "empty", .8), (sw, se6, "meadow", 1), (se6, tr6, "sea", 1), (tr6, E_(6), "meadow", 1)], 7: [(ol7, bt7, "meadow", .8)], 9: [(bx9, E_(9), "meadow", .8)],
+AMB = {1: [(0, pw, "sea", .6), (pw, lk, "empty", .8)], 2: [(0, E_(2), "meadow", .8)], 3: [(0, as3, "empty", .8), (wo3, re3, "empty", .8), (st3, E_(3), "empty", .7)], 4: [(fw, cat, "empty", .7), (ye, E_(4), "empty", .7)], 5: [(se5, E_(5), "empty", .7)], 6: [(fl6, sw, "empty", .8), (sw, se6, "meadow", 1), (se6, tr6, "sea", 1), (tr6, E_(6), "meadow", 1)], 7: [(ol7, bt7, "meadow", .8)], 9: [(bx9, E_(9), "meadow", .8)],
        10: [(a10, me, "meadow", .8), (ag, E_(10), "meadow", .8)], 11: [(g11, wa, "meadow", 1), (wa, ws, "sea", 1), (ws, E_(11), "meadow", 1)], 12: [(qs, E_(12), "meadow", .7)], 13: [(0, ze, "empty", .8), (r1_, jp13, "meadow", .8), (jp13, E_(13), "sea", .8)], 14: [(0, E_(14), "sea", .6)], 15: [(sa, E_(15), "meadow", .8)], 16: [(0, E_(16), "night", 1)]}
-MUS = {1: [(0, "BAD"), (5.0, "CUT"), (j1, "BAD"), (jp - .1, "CUT"), (po, "BAD"), (pt - .1, "CUT"), (lk, "FULL"), (nt, "CUT"), (nt + .9, "SOFT")], 2: [(0, "SOFT"), (3.2, "VERSE"), (de2, "FULL")], 3: [(0, "VERSE"), (wo3, "BAD"), (re3, "SNEAK"), (pl3, "VERSE"), (st3, "FULL")],
+MUS = {1: [(0, "SNEAK"), (b1, "CUT"), (hit1 + .1, "BOSS"), (pw, "CUT"), (pw + .1, "BAD"), (jp - .1, "CUT"), (ef, "SNEAK"), (lk - .1, "CUT"), (lk, "FULL"), (fl1, "SNEAK"), (fz - .1, "CUT"), (fz + .7, "SOFT")], 2: [(0, "SOFT"), (3.2, "VERSE"), (de2, "FULL")], 3: [(0, "VERSE"), (wo3, "BAD"), (re3, "SNEAK"), (pl3, "VERSE"), (st3, "FULL")],
        4: [(0, "INTRO"), (c4, "SNEAK"), (d1 - .1, "CUT"), (fw, "FULL"), (jm, "SNEAK"), (cat, "SOFT"), (bn, "SNEAK"), (ye, "FULL")], 5: [(0, "INTRO"), (in5, "SNEAK"), (ti5, "VERSE"), (se5, "FULL"), (L(5, 6) - .1, "CUT")], 6: [(0, "INTRO"), (fl6, "SNEAK"), (T3[0] - .1, "CUT"), (sw, "FULL"), (gr, "VERSE"), (gy6, "SNEAK"), (wm, "FULL")],
        7: [(0, "INTRO"), (ol7, "SNEAK"), (ne7, "VERSE"), (L(7, 3), "FULL"), (sl7, "SOFT"), (bt7, "SNEAK"), (ps - .1, "CUT"), (ps + .05, "PARTY")], 8: [(0, "VERSE"), (st8, "CUT"), (sb8, "SNEAK"), (hu, "FULL")], 9: [(0, "INTRO"), (bx9, "BAD"), (q9, "SNEAK"), (L(9, 2, 1), "CUT"), (fk, "FULL"), (L(9, 6) - .1, "CUT"), (L(9, 6) + .4, "VERSE")],
        10: [(0, "INTRO"), (a10, "CUT"), (me, "CUT"), (ag, "SNEAK"), (ag + 1.55, "CUT"), (ag + 1.75, "FULL"), (sl10, "VERSE"), (be, "CUT"), (af, "FULL"), (sp10, "VERSE"), (cb10, "PARTY")], 11: [(0, "INTRO"), (g11, "SOFT"), (s11, "SOFT"), (e11, "FULL"), (mv, "SOFT"), (mi, "SOFT")], 12: [(0, "INTRO"), (qs, "SNEAK"), (w12(1, "potato") + .4, "CUT"), (ma + .9, "BOSS")],
        13: [(0, "BAD"), (ze, "SNEAK"), (ei, "INTRO"), (r1_ - .1, "CUT"), (r1_, "PARTY"), (run, "PARTY"), (gl13, "SOFT")], 14: [(0, "BOSS"), (sm14, "SNEAK"), (hm - .1, "CUT"), (hm + .3, "PARTY")], 15: [(0, "VERSE"), (nd, "CUT"), (fi, "SNEAK"), (sa + .4, "VERSE"), (f5s, "PARTY")], 16: [(0, "VERSE"), (su, "FULL"), (gn, "SOFT"), (E_(16) - 1.2, "CUT")]}
-SONG = [(1, 0, "A", 0), (1, lk, "B", 0), (2, 0, "AB", 0), (3, 0, "CA", 0), (4, 0, "CAB", 2), (5, 0, "CB", 2), (6, 0, "C", 2), (6, sw, "BA", 2), (7, 0, "CAB", 0), (7, ps, "B", 0), (8, 0, "CB", 0), (9, 0, "CAB", 3), (10, 0, "CAB", 3), (10, cb10, "B", 3), (11, 0, "CDD", 0), (12, 0, "C", 0), (12, ma + .9, "X", 0), (13, 0, "C", 0), (13, r1_, "BAB", 3), (14, 0, "XX", 0), (14, hm + .3, "B", 3), (15, 0, "CA", 3), (15, f5s, "B", 3), (16, 0, "DBD", 0)]
+SONG = [(1, 0, "A", 0), (1, hit1 + .1, "X", 0), (1, pw, "A", 0), (1, lk, "B", 0), (2, 0, "AB", 0), (3, 0, "CA", 0), (4, 0, "CAB", 2), (5, 0, "CB", 2), (6, 0, "C", 2), (6, sw, "BA", 2), (7, 0, "CAB", 0), (7, ps, "B", 0), (8, 0, "CB", 0), (9, 0, "CAB", 3), (10, 0, "CAB", 3), (10, cb10, "B", 3), (11, 0, "CDD", 0), (12, 0, "C", 0), (12, ma + .9, "X", 0), (13, 0, "C", 0), (13, r1_, "BAB", 3), (14, 0, "XX", 0), (14, hm + .3, "B", 3), (15, 0, "CA", 3), (15, f5s, "B", 3), (16, 0, "DBD", 0)]
