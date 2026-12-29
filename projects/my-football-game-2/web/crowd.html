@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// crowd atlas: 8 people (columns) x 4 looks (blue, red, white, dark) x 2 poses; transparent background
+import * as THREE from 'three'; import {loadRig, makePlayer, preload} from './player.js'; import {computePose, applyPose} from './pose.js';
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(2048,2048); r.setClearColor(0,0); document.body.append(r.domElement);
+await loadRig('assets/player0.bin'); await preload();
+const s=new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff,0x8a8f99,2.1)); const d=new THREE.DirectionalLight(0xfff0dd,1.8); d.position.set(1.5,3,4); s.add(d);
+const c=new THREE.OrthographicCamera(-.62,.62,2.44,-.04,-10,10); r.autoClear=false; r.setScissorTest(true);
+const C=[[0x1f5fe8,0x35c8ff],[0xd8202c,0x8c0f1a],[0xf0f0f0,0xd0d4da],[0x23262e,0xf0b429]], J=[0x26324a,0x3a3f4a,0x6b7384,0x1b1d22];
+for(let row=0;row<8;row++) for(let i=0;i<8;i++){ const k=C[row>>1], up=row%2; const p=makePlayer({look:(i*3+row)%10,hair:(i+row*2)%7,layers:6,tex:512,height:1.72+(i%3)*.05,boots:[0xe8e8e8,0x333333],
+  kit:{base:k[0],second:k[1],trim:row>>1==2?0x1f5fe8:0xffffff,shorts:J[i%4],shortsTrim:J[i%4],socks:J[i%4],pattern:['pixel','stripes','hoops','chev','sash'][i%5],num:i+1,name:'',word:' '}});
+  s.add(p.root); const a=['jump','clap','jump','jump','despair','jump','clap','jump'][i];
+  applyPose(p, up?computePose(a==='despair'?'jump':a,.12+i*.07,1,0,0,0,i%3):computePose(i%3==1?'clap':i%4==3?'crossed':null,.3,1,0,0,i,i)); p.root.rotation.y=(i-3.5)*.09;
+  const x=i*256,y=(7-row)*256; r.setViewport(x,y,256,256); r.setScissor(x,y,256,256); r.clearDepth(); r.render(s,c); s.remove(p.root);}
+window.READY=1;
+</script></body></html>

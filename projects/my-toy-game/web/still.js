@@ -1,0 +1,7 @@
+// node still.js jobs.json — jobs: [{cfg, frames:[{state, out}]}]; jobs with the same cfg share one page
+const http=require('http'),fs=require('fs'),path=require('path');const{chromium}=require('playwright');
+const sv=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':{'.js':'text/javascript','.html':'text/html'}[path.extname(f)]||'application/octet-stream'});r.end(d);});});
+sv.listen(0,async()=>{const jobs=JSON.parse(fs.readFileSync(process.argv[2]));const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ for(const j of jobs){const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.error('PAGE',e.message));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.error(m.text().slice(0,900))});await p.goto(`http://127.0.0.1:${sv.address().port}/index.html`);await p.waitForFunction(()=>window.READY&&window.setup);let t=Date.now();const n=await p.evaluate(c=>window.setup(c),j.cfg);const ts=Date.now()-t;const tt=[];
+ for(const f of j.frames){t=Date.now();const r=await p.evaluate(s=>window.renderFrame(s),f.state);tt.push(Date.now()-t);fs.writeFileSync(f.out,Buffer.from(r.img.split(',')[1],'base64'));}
+ console.log(j.cfg.style,'crowd',n,'setup',ts,'frames',tt.join(' '));await p.close();}await b.close();sv.close();});

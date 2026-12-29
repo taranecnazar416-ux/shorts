@@ -1,0 +1,36 @@
+{"t": 0.0, "kind": "start", "limit": 1800.0}
+{"t": 0.0, "kind": "note", "text": "Prompt: Make me Minecraft. You have 30 minutes."}
+{"t": 159.7, "kind": "note", "text": "World engine written: endless land, 5 biomes, caves with ores, light that flows from torches"}
+{"t": 160.0, "kind": "save", "file": "world.js", "lines": 155, "chars": 26759}
+{"t": 362.7, "kind": "note", "text": "The whole game is written: crafting, tools, animals, gloops that split, explosions. First start..."}
+{"t": 362.9, "kind": "save", "file": "game.js", "lines": 140, "chars": 46478}
+{"t": 362.9, "kind": "save", "file": "index.html", "lines": 19, "chars": 2803}
+{"t": 382.4, "kind": "note", "text": "It works on the first start: five biomes, sunset, cows. The arm looks like a plank of wood..."}
+{"t": 469.3, "kind": "note", "text": "Animals, bag and night work. Next: villages, chests with loot and a boss"}
+{"t": 469.6, "kind": "save", "file": "game.js", "lines": 143, "chars": 49190}
+{"t": 469.6, "kind": "save", "file": "world.js", "lines": 182, "chars": 31103}
+{"t": 517.5, "kind": "note", "text": "Villages work! But the lamps give no light at night. Bug hunt..."}
+{"t": 517.6, "kind": "save", "file": "game.js", "lines": 143, "chars": 49199}
+{"t": 549.2, "kind": "note", "text": "Bug: TWO King Gloops fell from the sky at once. Fixed. Lamps made three times brighter"}
+{"t": 549.4, "kind": "save", "file": "game.js", "lines": 143, "chars": 49272}
+{"t": 549.4, "kind": "save", "file": "world.js", "lines": 182, "chars": 31117}
+{"t": 592.5, "kind": "note", "text": "The village at night looks amazing. More sea, bigger BOOM, and now a real survival test"}
+{"t": 592.7, "kind": "save", "file": "game.js", "lines": 143, "chars": 49669}
+{"t": 592.7, "kind": "save", "file": "world.js", "lines": 182, "chars": 31117}
+{"t": 688.7, "kind": "note", "text": "Chopping, crafting, caves and the sea work. The village is empty... adding villagers, rain, thunder and PIG RIDING"}
+{"t": 689.1, "kind": "save", "file": "game.js", "lines": 152, "chars": 55307}
+{"t": 689.1, "kind": "save", "file": "world.js", "lines": 182, "chars": 31328}
+{"t": 721.3, "kind": "note", "text": "YOU CAN RIDE THE PIGS. Villagers with straw hats moved in"}
+{"t": 721.7, "kind": "save", "file": "game.js", "lines": 153, "chars": 55808}
+{"t": 721.7, "kind": "save", "file": "index.html", "lines": 19, "chars": 3418}
+{"t": 757.4, "kind": "note", "text": "Boss fight works from start to end. Weird bug: the yellow lamps glow CYAN (colours above 255 jump back to 0). Fixed"}
+{"t": 757.7, "kind": "save", "file": "world.js", "lines": 182, "chars": 31335}
+{"t": 848.4, "kind": "note", "text": "Mountains with sunrise. Last polish: the sea shows a strange grid, trees sparkle too much"}
+{"t": 848.6, "kind": "save", "file": "game.js", "lines": 153, "chars": 55956}
+{"t": 848.6, "kind": "save", "file": "world.js", "lines": 182, "chars": 31336}
+{"t": 869.5, "kind": "note", "text": "Found it: half of the sea was secretly ICE. Now it looks like ice"}
+{"t": 869.9, "kind": "save", "file": "game.js", "lines": 153, "chars": 56122}
+{"t": 869.9, "kind": "save", "file": "world.js", "lines": 182, "chars": 31386}
+{"t": 890.2, "kind": "note", "text": "Final test: two robot players press random buttons to break the game"}
+{"t": 951.7, "kind": "note", "text": "1400 random moves, zero crashes. Hands off the keyboard, waiting for the bell"}
+{"t": 1800.0, "kind": "STOP"}

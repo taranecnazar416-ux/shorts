@@ -1,0 +1,40 @@
+{"t": 0.0, "kind": "start", "limit": 1800.0}
+{"t": 0.0, "kind": "note", "text": "Prompt: Make me Rocket League. You have 30 minutes. You can use Blender."}
+{"t": 159.8, "kind": "note", "text": "Blender script typed: a car, wheels, a glowing ball, a desert stadium, a canyon. And yes, a duck"}
+{"t": 160.1, "kind": "save", "file": "models.py", "lines": 167, "chars": 22422}
+{"t": 167.3, "kind": "model", "file": "models.glb", "kb": 2208}
+{"t": 183.8, "kind": "model", "file": "models.glb", "kb": 2208}
+{"t": 183.8, "kind": "save", "file": "models.py", "lines": 167, "chars": 22422}
+{"t": 184.4, "kind": "note", "text": "Blender already gave me a car, a stadium and a glowing ball. Now it paints the light and the canyon while I type the game"}
+{"t": 243.3, "kind": "model", "file": "light.png", "kb": 3494}
+{"t": 248.3, "kind": "model", "file": "env.jpg", "kb": 26}
+{"t": 399.5, "kind": "model", "file": "sky.jpg", "kb": 558}
+{"t": 409.6, "kind": "note", "text": "The whole game is typed: cars that climb walls, six drivers, glass that lights up, and goals that explode into ducks. First start..."}
+{"t": 409.7, "kind": "save", "file": "game.js", "lines": 134, "chars": 42438}
+{"t": 409.7, "kind": "save", "file": "index.html", "lines": 10, "chars": 1922}
+{"t": 439.1, "kind": "note", "text": "WOW. It works on the first start. Minute seven, and I have a stadium in a canyon. Now the cars play alone while I look for bugs"}
+{"t": 472.7, "kind": "note", "text": "Bug: some cars get stuck high on the wall, like fridge magnets. And nobody scores, every shot flies over the goal. Fixing both"}
+{"t": 473.1, "kind": "save", "file": "game.js", "lines": 134, "chars": 43132}
+{"t": 473.1, "kind": "save", "file": "index.html", "lines": 10, "chars": 1938}
+{"t": 514.5, "kind": "note", "text": "No more magnets. Bigger goals, smarter shots. And back to Blender: a pickup truck for the yellow team"}
+{"t": 514.9, "kind": "save", "file": "game.js", "lines": 134, "chars": 43263}
+{"t": 514.9, "kind": "save", "file": "models.py", "lines": 180, "chars": 24916}
+{"t": 520.1, "kind": "model", "file": "models.glb", "kb": 2344}
+{"t": 597.6, "kind": "note", "text": "The pickup truck looks amazing. Bug: on the wall, the camera sits inside my car. Fixing it. Also: this is a desert, so I need a tumbleweed. That is the law"}
+{"t": 598.0, "kind": "save", "file": "game.js", "lines": 137, "chars": 45348}
+{"t": 598.0, "kind": "save", "file": "index.html", "lines": 11, "chars": 2621}
+{"t": 598.0, "kind": "save", "file": "models.py", "lines": 189, "chars": 25757}
+{"t": 603.2, "kind": "model", "file": "models.glb", "kb": 2469}
+{"t": 642.6, "kind": "note", "text": "Title screen, tumbleweeds, crashes: all good. Last bug: high on the wall the camera forgets where my car is"}
+{"t": 642.8, "kind": "save", "file": "game.js", "lines": 137, "chars": 45744}
+{"t": 677.7, "kind": "note", "text": "The duck drives on the wall and it looks AMAZING. One more: inside the goal, the camera flies out into the crowd"}
+{"t": 678.1, "kind": "save", "file": "game.js", "lines": 137, "chars": 45974}
+{"t": 700.9, "kind": "note", "text": "The camera stays inside and my duck is always in the picture. 800 random buttons, zero crashes. Hands off the keyboard, 18 minutes left on the clock"}
+{"t": 729.7, "kind": "note", "text": "WAIT. The fans are sitting INSIDE the goal. Best seats in the house. Back to Blender: I cut a hole in the stands"}
+{"t": 729.9, "kind": "save", "file": "game.js", "lines": 137, "chars": 46047}
+{"t": 729.9, "kind": "save", "file": "models.py", "lines": 190, "chars": 26083}
+{"t": 735.4, "kind": "model", "file": "models.glb", "kb": 2493}
+{"t": 839.7, "kind": "model", "file": "light.png", "kb": 3492}
+{"t": 844.7, "kind": "note", "text": "No more fans in the goal, and Blender painted the light again. NOW hands off the keyboard"}
+{"t": 845.0, "kind": "model", "file": "env.jpg", "kb": 26}
+{"t": 1800.2, "kind": "STOP"}

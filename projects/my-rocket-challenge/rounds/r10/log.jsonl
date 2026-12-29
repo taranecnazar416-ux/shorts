@@ -1,0 +1,18 @@
+{"t": 0.0, "kind": "start", "limit": 600.0}
+{"t": 0.0, "kind": "note", "text": "Prompt: Make me Rocket League. You have 10 minutes."}
+{"t": 74.4, "kind": "note", "text": "First version written: two cars, a ball, two goals and a crowd. Does it start?"}
+{"t": 74.6, "kind": "save", "file": "index.html", "lines": 64, "chars": 14621}
+{"t": 109.6, "kind": "note", "text": "It starts on the first try! Bug: my car is on fire before the match even starts. Next: teams of two, a goalkeeper, clouds, noise"}
+{"t": 109.6, "kind": "note", "text": "Teams of two, goalkeeper, clouds, city, ball trail and crowd noise are in. Now the cars play a test match alone"}
+{"t": 109.8, "kind": "save", "file": "index.html", "lines": 70, "chars": 16871}
+{"t": 134.9, "kind": "note", "text": "The car is STILL on fire. And my clouds are green, they look like broccoli. Fixing both, and adding crashes that explode"}
+{"t": 135.1, "kind": "save", "file": "index.html", "lines": 71, "chars": 17940}
+{"t": 159.5, "kind": "note", "text": "Best bug ever: when my car explodes, the camera goes UNDER the grass with it. Fixed. Next: engine sound and a goal replay"}
+{"t": 159.9, "kind": "save", "file": "index.html", "lines": 74, "chars": 19440}
+{"t": 194.8, "kind": "note", "text": "Zero to zero, so no replay to look at. I shoot the ball at the goal myself"}
+{"t": 195.2, "kind": "save", "file": "index.html", "lines": 74, "chars": 19802}
+{"t": 219.3, "kind": "note", "text": "Replay, winner and confetti work. Six minutes left, so I do the most important thing: a rubber duck on my roof"}
+{"t": 219.7, "kind": "save", "file": "index.html", "lines": 76, "chars": 20914}
+{"t": 249.5, "kind": "note", "text": "Ducks against traffic cones. This is now the best sport on Earth. Last test: a robot presses random buttons"}
+{"t": 253.1, "kind": "note", "text": "Zero crashes. Hands off the keyboard with more than five minutes left. The duck is proud"}
+{"t": 600.0, "kind": "STOP"}

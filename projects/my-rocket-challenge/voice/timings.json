@@ -1,0 +1,542 @@
+{
+ "1": [
+  [
+   0.15,
+   3.013,
+   "Guess how long an AI needed to make this car game."
+  ],
+  [
+   3.793,
+   4.541,
+   "Ten minutes."
+  ],
+  [
+   4.821,
+   5.848,
+   "Now guess this one."
+  ],
+  [
+   6.628,
+   7.462,
+   "Thirty minutes."
+  ],
+  [
+   7.742,
+   10.668,
+   "And this one? One hour. And no, I can't show it yet."
+  ],
+  [
+   10.948,
+   11.969,
+   "You are not ready."
+  ]
+ ],
+ "2": [
+  [
+   0.15,
+   3.004,
+   "Before we race, we need boost. Hit like. Plus fifty!"
+  ],
+  [
+   3.424,
+   4.668,
+   "Subscribe. Full tank!"
+  ],
+  [
+   5.088,
+   11.206,
+   "And here is the deal. If this video gets five hundred likes, I make part two. And you pick the game."
+  ]
+ ],
+ "3": [
+  [
+   0.15,
+   5.595,
+   "Race rules! One prompt. One real clock. And every round starts with an empty file."
+  ],
+  [
+   5.875,
+   9.329,
+   "When the clock hits zero, the door closes. No more fixing."
+  ],
+  [
+   9.609,
+   16.294,
+   "Oh, and in rounds two and three, Claude gets a new toy. Blender. The program for real 3D models."
+  ]
+ ],
+ "4": [
+  [
+   0.15,
+   2.168,
+   "Round one. Ten minutes. Only code."
+  ],
+  [
+   4.348,
+   8.7,
+   "One minute, fourteen seconds. I already have cars, a ball, and a stadium!"
+  ],
+  [
+   9.12,
+   12.981,
+   "But wait. The match didn't even start... and my car is on fire."
+  ],
+  [
+   13.261,
+   16.091,
+   "Claude fixes it. New test. And... still on fire."
+  ],
+  [
+   16.371,
+   19.004,
+   "Also, the clouds are green. That is broccoli."
+  ],
+  [
+   19.284,
+   22.779,
+   "And when my car explodes, the camera goes under the grass with it."
+  ],
+  [
+   23.759,
+   24.741,
+   "Rest in peace."
+  ],
+  [
+   25.021,
+   29.795,
+   "Then comes the most important part of the whole game. A rubber duck. On my roof."
+  ],
+  [
+   30.675,
+   36.032,
+   "The other team gets traffic cones. Ducks against cones. This is a real sport now."
+  ],
+  [
+   36.312,
+   42.49,
+   "Four minutes, thirteen seconds. Hands off. Claude had almost six minutes left. It just... stopped."
+  ]
+ ],
+ "5": [
+  [
+   0.15,
+   3.401,
+   "Test drive! I can boost. I can jump. And I can score!"
+  ],
+  [
+   5.221,
+   6.733,
+   "Okay, that feels really good."
+  ],
+  [
+   7.013,
+   9.322,
+   "But rocket cars can drive on walls, right?"
+  ],
+  [
+   10.842,
+   11.608,
+   "Bonk. No."
+  ],
+  [
+   11.888,
+   12.913,
+   "But they can fly!"
+  ],
+  [
+   14.533,
+   15.969,
+   "Mine flies like a fridge."
+  ],
+  [
+   16.249,
+   19.312,
+   "Ten minutes. Six out of ten. And the duck gets a ten."
+  ]
+ ],
+ "6": [
+  [
+   0.15,
+   4.086,
+   "Round two. Empty file. Thirty minutes. And now, Blender is allowed."
+  ],
+  [
+   4.366,
+   8.56,
+   "But Claude doesn't use a mouse. It types. And the models just... appear."
+  ],
+  [
+   9.94,
+   12.733,
+   "A car. A truck. A whole stadium. And yes. A duck."
+  ],
+  [
+   13.013,
+   16.923,
+   "While Blender paints the light, Claude types the game. At the same time."
+  ],
+  [
+   17.203,
+   18.702,
+   "Minute seven. First start."
+  ],
+  [
+   20.182,
+   20.695,
+   "Wow."
+  ],
+  [
+   21.475,
+   26.353,
+   "Yellow flag! This car drove up the wall, and stayed there. For twenty-seven seconds."
+  ],
+  [
+   26.633,
+   29.572,
+   "First I had a fridge. Now I have a fridge magnet."
+  ],
+  [
+   29.852,
+   34.145,
+   "Yellow flag! The fans are sitting INSIDE the goal. Best seats in the house."
+  ],
+  [
+   34.425,
+   37.934,
+   "So Claude goes back to Blender, and cuts a hole in the stands."
+  ],
+  [
+   38.214,
+   41.655,
+   "Then it adds tumbleweeds. Because it's a desert. That is the law."
+  ],
+  [
+   41.935,
+   45.475,
+   "Green flag! Hands off. With almost sixteen minutes left. Again!"
+  ]
+ ],
+ "7": [
+  [
+   0.15,
+   2.548,
+   "This is Dusty Ducks. Three against three."
+  ],
+  [
+   2.828,
+   4.467,
+   "And now I CAN drive on walls."
+  ],
+  [
+   5.847,
+   8.294,
+   "I can fly. And I can score... from the sky!"
+  ],
+  [
+   10.114,
+   13.023,
+   "The goal explodes. Into forty-six flying ducks."
+  ],
+  [
+   13.303,
+   15.723,
+   "But careful with the trucks. If one hits you..."
+  ],
+  [
+   17.043,
+   17.993,
+   "you are fireworks."
+  ],
+  [
+   18.273,
+   21.32,
+   "Thirty minutes. Eight out of ten. Because I know what's coming."
+  ]
+ ],
+ "8": [
+  [
+   0.15,
+   1.872,
+   "Round three. One. Full. Hour."
+  ],
+  [
+   2.152,
+   5.213,
+   "Claude opens Blender first. And types five cars."
+  ],
+  [
+   5.493,
+   9.901,
+   "This one is fast. This one is a toaster. And this one... is a hot dog."
+  ],
+  [
+   10.181,
+   14.439,
+   "This one is a monster. And this one? That's Claude's own car. Look at the star."
+  ],
+  [
+   14.719,
+   20.171,
+   "Then a stadium, on top of a skyscraper. In a neon city, with a shop for duck soap."
+  ],
+  [
+   20.451,
+   24.636,
+   "And then it types the game. For almost ten minutes. Without testing it once."
+  ],
+  [
+   24.916,
+   26.541,
+   "Minute sixteen. First start."
+  ],
+  [
+   28.021,
+   29.332,
+   "It works. Zero errors!"
+  ],
+  [
+   29.752,
+   32.499,
+   "Yellow flag! The giant screens are upside down."
+  ],
+  [
+   32.779,
+   36.191,
+   "Yellow flag! The wing is flying one meter next to my car."
+  ],
+  [
+   36.471,
+   39.245,
+   "And then Claude adds traffic to the city. And..."
+  ],
+  [
+   41.165,
+   42.372,
+   "the whole world is gone."
+  ],
+  [
+   42.652,
+   46.223,
+   "One line, in the wrong order. Claude fixes it, and keeps going."
+  ],
+  [
+   46.503,
+   50.427,
+   "A storm. A final boss. And a red button that says: DO NOT PRESS."
+  ],
+  [
+   50.707,
+   52.327,
+   "Hands off, at minute thirty-eight."
+  ]
+ ],
+ "9": [
+  [
+   0.15,
+   1.667,
+   "Remember the blur? It's time."
+  ],
+  [
+   1.947,
+   2.695,
+   "Ten minutes."
+  ],
+  [
+   3.475,
+   4.31,
+   "Thirty minutes."
+  ],
+  [
+   5.09,
+   5.826,
+   "One hour."
+  ],
+  [
+   9.706,
+   14.863,
+   "This is Nitro Quack. And yes, an AI typed all of this. In less than one hour."
+  ],
+  [
+   15.143,
+   19.388,
+   "The floor is wet, so it's a mirror. And the big screens show the match. Live!"
+  ],
+  [
+   19.808,
+   23.429,
+   "And I can drive up the wall, over the ceiling, and down the other side!"
+  ]
+ ],
+ "10": [
+  [
+   0.15,
+   1.454,
+   "Okay. Time to fly."
+  ],
+  [
+   3.934,
+   6.564,
+   "GOAL! Two hundred and thirteen kilometers per hour!"
+  ],
+  [
+   6.984,
+   11.695,
+   "And every car has its own goal explosion. So, if the toaster scores..."
+  ],
+  [
+   13.815,
+   16.459,
+   "a giant, smiling toast. I love this game."
+  ],
+  [
+   16.739,
+   19.253,
+   "One more! Perfect jump. Perfect hit! And..."
+  ],
+  [
+   21.873,
+   22.956,
+   "that's my own goal."
+  ]
+ ],
+ "11": [
+  [
+   0.15,
+   2.081,
+   "Pit stop! My car needs new wheels."
+  ],
+  [
+   2.361,
+   5.536,
+   "One like, one wheel. Subscribe, and you get the other three!"
+  ],
+  [
+   6.556,
+   8.695,
+   "Done! Fastest pit stop ever. Thank you!"
+  ]
+ ],
+ "12": [
+  [
+   0.15,
+   2.486,
+   "Now, the secret buttons. One. Giant ball!"
+  ],
+  [
+   3.906,
+   5.173,
+   "Two. Two thousand ducks!"
+  ],
+  [
+   6.793,
+   7.67,
+   "Three. Disco!"
+  ],
+  [
+   8.99,
+   9.982,
+   "Seven. A storm!"
+  ],
+  [
+   11.602,
+   13.375,
+   "And this one says: DO NOT PRESS."
+  ],
+  [
+   14.555,
+   15.359,
+   "I pressed it."
+  ]
+ ],
+ "13": [
+  [
+   0.15,
+   1.798,
+   "Last match. Me, against Claude."
+  ],
+  [
+   2.078,
+   4.76,
+   "Claude scores. I score. Two to two. Overtime!"
+  ],
+  [
+   5.18,
+   7.48,
+   "So I press the last button. Number eight."
+  ],
+  [
+   9.36,
+   11.457,
+   "Boss Claude?! Okay. That was a mistake."
+  ],
+  [
+   13.336,
+   14.815,
+   "But I still have the red one."
+  ],
+  [
+   18.095,
+   20.914,
+   "Boss down! Claude is now one hundred and ninety ducks!"
+  ],
+  [
+   21.334,
+   22.678,
+   "And the goal is empty..."
+  ],
+  [
+   24.898,
+   25.483,
+   "I win!"
+  ]
+ ],
+ "14": [
+  [
+   0.15,
+   4.128,
+   "Results! Ten minutes. Twenty thousand letters of code. Six out of ten."
+  ],
+  [
+   4.408,
+   7.887,
+   "Thirty minutes. Seventy-four thousand letters. Eight out of ten."
+  ],
+  [
+   8.167,
+   13.06,
+   "One hour. More than a hundred and fifty thousand letters. And a toast with a face."
+  ],
+  [
+   13.34,
+   13.938,
+   "Eleven."
+  ],
+  [
+   15.018,
+   15.772,
+   "Out of ten."
+  ],
+  [
+   16.052,
+   17.978,
+   "So. Did you guess it right? Be honest."
+  ]
+ ],
+ "15": [
+  [
+   0.15,
+   5.893,
+   "And remember the deal. Five hundred likes, and I make part two. You pick the game. Write it in the comments!"
+  ],
+  [
+   6.313,
+   11.106,
+   "Subscribe, so you don't miss it. And join the Discord. The link is in the description."
+  ],
+  [
+   11.386,
+   12.6,
+   "The duck is already there."
+  ]
+ ]
+}
