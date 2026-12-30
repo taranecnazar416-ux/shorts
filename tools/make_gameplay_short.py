@@ -6,6 +6,7 @@ Reads clips/*.mp4, writes videos/D.mp4 and gameplay/D.json (title, description, 
 clips/usage.json remembers which seconds were already used so every day shows different moments.
 """
 import glob, json, os, random, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
@@ -130,7 +131,7 @@ def main(D):
     qs.insert(r.choice([1, 2]), "¿YA ESTÁS SUSCRITO?")
 
     tmp = tempfile.mkdtemp()
-    parts = []
+    parts, cmds = [], []
     for i, ((clip, start), q) in enumerate(zip(windows, qs)):
         png = os.path.join(tmp, f"q{i}.png"); question_png(q, COLORS[i % len(COLORS)], png)
         out = os.path.join(tmp, f"p{i:02d}.mp4")
@@ -145,12 +146,15 @@ def main(D):
             f"[v1][q]overlay=0:'if(lt(t,0.18),-420+t/0.18*(420+150),150)'[v2];"
             f"[v2]fade=in:st=0:d=0.12:color=white,format=yuv420p[v]"
         )
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{seg:.3f}", "-i", clip,
+        cmds.append(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{seg:.3f}", "-i", clip,
                         "-loop", "1", "-t", f"{seg:.3f}", "-i", png, "-filter_complex", fc, "-map", "[v]", "-map", "0:a?",
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-r", "30",
-                        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-t", f"{seg:.3f}", out], check=True)
+                        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-t", f"{seg:.3f}", out])
         parts.append(out)
         usage.setdefault(os.path.basename(clip), []).append(round(start, 1))
+
+    with ThreadPoolExecutor(2) as ex:  # two segments at a time
+        list(ex.map(lambda c: subprocess.run(c, check=True), cmds))
 
     lst = os.path.join(tmp, "list.txt")
     open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
