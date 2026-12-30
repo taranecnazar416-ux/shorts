@@ -10,7 +10,7 @@ SAY = {"hook": ("N", .75, "In this town, every time you like or subscribe, one s
  "space": ("N", .95, "And the high school went to SPACE!"), "party": ("N", .7, "The kids were celebrating."), "kid1": ("K", .95, "No homework, forever!"),
  "bucket": ("N", .65, "The principal tried to save it, with one tiny bucket."), "steel": ("N", .7, "So the mayor built a new school out of solid steel. One hundred percent fireproof!"),
  "one": ("N", .4, "It got one like."), "news": ("N", .7, "But then the kids heard the bad news."), "house": ("P", .9, "Class is now at MY house! Every day! Even Sunday!"),
- "nooo": ("K", 1.3, "Nooooooooo!"), "last": ("N", .55, "And there's only one school left standing."), "thumb": ("N", .7, "So whatever you do, do NOT touch that like button.")}
+ "nooo": ("K", 1.0, "No! No! Nooooo!"), "last": ("N", .55, "And there's only one school left standing."), "thumb": ("N", .7, "So whatever you do, do NOT touch that like button.")}
 SHIFT = {"N": 0, "K": 6.5, "P": -3.5}          # semitones applied to the reference voice for each character
 arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("100", "one hundred").replace("%", " percent").replace("1 ", "one ").replace("2 ", "two ")).split()
@@ -52,15 +52,15 @@ def stretch(x, r, tmp):
     if abs(r - 1) < .01: return x
     sf.write(tmp, x, SR); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-af", f"atempo={r:.4f}", tmp + ".o.wav"], check=True); return sf.read(tmp + ".o.wav", dtype="float32")[0]
 def pick(ad, wd):
-    import glob
+    import glob, librosa
     from faster_whisper import WhisperModel
     wm = WhisperModel(wd, device="cpu", compute_type="int8", cpu_threads=4); T = json.load(open(f"{ad}/timing_ref.json")); out = np.zeros(int(T["duration"] * SR), np.float32); rep = []
     for li, l in enumerate(T["lines"]):
         lid = l["id"]; want = norm(" ".join(w[2] for w in l["words"])); best = None
         lim = (T["lines"][li + 1]["start"] if li + 1 < len(T["lines"]) else T["duration"]) - .03       # may run up to the next line
         for f in sorted(glob.glob(f"{ad}/takes/{lid}_*.wav")):
-            x, _ = sf.read(f, dtype="float32"); a = np.abs(x); nz = np.where(a > .03 * a.max())[0]; x = x[max(0, nz[0] - 480):nz[-1] + 1900]
-            seg, _ = wm.transcribe(f, language="en", word_timestamps=True, beam_size=5, initial_prompt=None); ws = [w for s in seg for w in s.words]; off = max(0, nz[0] - 480) / SR
+            x, _ = sf.read(f, dtype="float32"); full = librosa.resample(x, orig_sr=SR, target_sr=16000); a = np.abs(x); nz = np.where(a > .03 * a.max())[0]; x = x[max(0, nz[0] - 480):nz[-1] + 1900]
+            seg, _ = wm.transcribe(full, language="en", word_timestamps=True, beam_size=5, initial_prompt=None); ws = [w for s in seg for w in s.words]; off = max(0, nz[0] - 480) / SR
             toks, st = [], []
             for w in ws:
                 for k in norm(w.word): toks.append(k); st.append((max(0, w.start - off), w.end - off))
@@ -76,7 +76,9 @@ def pick(ad, wd):
         t0 = l["start"] - (float(np.clip(kerr, -.12, .12)) if li else 0); t0 = max(t0, rep_end if li else 0); i = int(t0 * SR); y = y[:len(out) - i]; out[i:i + len(y)] += y; rep_end = t0 + len(y) / SR
         if not err and lid != "nooo":
             for w, (a_, b_) in zip(l["words"], st if len(st) == len(l["words"]) else []): w[0], w[1] = round(t0 + a_ / r, 3), round(t0 + b_ / r, 3)
-        elif lid == "nooo": l["words"][0][:2] = [round(t0, 3), round(rep_end, 3)]
+        elif lid == "nooo": l["words"] = [[round(t0, 3), round(rep_end, 3), "No! No! NOOO!"]]
         l.update(start=round(t0, 3), end=round(rep_end, 3), voice=name); rep.append(f"  ==> {name} at {t0:.2f}-{rep_end:.2f} speed {r:.2f}")
-    print("\n".join(rep)); import librosa; sf.write(f"{ad}/voice.wav", librosa.resample(out, orig_sr=SR, target_sr=48000), 48000); json.dump(T, open(f"{ad}/timing.json", "w"), indent=1)
+    print("\n".join(rep)); sf.write(f"{ad}/dry.wav", librosa.resample(out, orig_sr=SR, target_sr=48000), 48000)
+    # short-form "in your face" voice: tight compression + presence
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{ad}/dry.wav", "-af", "highpass=f=85,acompressor=threshold=0.09:ratio=3.5:attack=4:release=70:makeup=1.7,equalizer=f=3800:t=q:w=1:g=3,highshelf=f=8500:g=2.5,alimiter=limit=0.9:level=false", "-c:a", "pcm_f32le", f"{ad}/voice.wav"], check=True); json.dump(T, open(f"{ad}/timing.json", "w"), indent=1)
 if __name__ == "__main__" and sys.argv[1] == "pick": pick(*sys.argv[2:4])

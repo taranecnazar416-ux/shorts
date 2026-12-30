@@ -67,7 +67,7 @@ def mute(a, b, v=0.): g[int(a * SR):int(b * SR)] = v
 if "--music" in sys.argv:
     m, sr = sf.read(sys.argv[sys.argv.index("--music") + 1], dtype="float32", always_2d=True); assert sr == SR; m = np.repeat(m[:, :1], 2, 1) if m.shape[1] == 1 else m
     m = np.tile(m, (int(np.ceil(N / len(m))), 1))[:N]; mus[:N] = m * (.1 / np.sqrt(np.mean(m ** 2))); mus[:int(.05 * SR)] *= np.linspace(0, 1, int(.05 * SR))[:, None]
-    mute(W("news", 6), W("news", 6) + .95, .1); MG, MD = .62, .45            # record-scratch gag; level; ducking under speech
+    mute(W("news", 6), W("news", 6) + .95, .1); MG, MD = .62, .55            # record-scratch gag; level; ducking under speech
 else:
     from phonk import make_phonk
     m, sr = make_phonk(41, bars=22, bpm=122); xi = np.arange(int(len(m) * SR / sr)) * sr / SR; m = np.stack([np.interp(xi, np.arange(len(m)), m[:, c]) for c in (0, 1)], 1)
@@ -77,7 +77,7 @@ else:
 k = int(.012 * SR); g = np.convolve(g, np.ones(k) / k, "same"); mus *= g[:, None]
 env = np.sqrt(np.convolve(vo ** 2, np.ones(4800) / 4800, "same")); duck = 1 - MD * np.clip(env / .1, 0, 1); dk2 = 1 - .62 * np.clip(env / .06, 0, 1)
 fade = np.minimum(1, (N - np.arange(N)) / (.04 * SR))
-mix = vo[:, None] * 1.25 + fx[:N] * .62 * dk2[:, None] + mus[:N] * MG * duck[:, None]
+mix = vo[:, None] * 1.6 + fx[:N] * .62 * dk2[:, None] + mus[:N] * MG * duck[:, None]
 mix = np.tanh(mix * 1.05) * fade[:, None]; sf.write(f"{d}/mix.wav", mix.astype(np.float32), SR)
 sf.write(f"{d}/bed.wav", (fx[:N] * .62 * dk2[:, None] + mus[:N] * MG * duck[:, None]).astype(np.float32), SR)
-r = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9); print("rms dB voice %.1f fx %.1f music %.1f mix peak %.2f" % (r(vo * 1.25), r(fx[:N] * .62), r(mus[:N] * MG), np.abs(mix).max()))
+r = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9); print("rms dB voice %.1f fx %.1f music %.1f mix peak %.2f" % (r(vo * 1.6), r(fx[:N] * .62), r(mus[:N] * MG), np.abs(mix).max()))
