@@ -24,3 +24,7 @@ python shots.py OUT/audio/timing.json OUT/frames         # Blender frames (resum
 python sound.py OUT/audio                                # synthesized effects + beat, mixed with the voice
 python compose.py OUT/audio OUT/frames ../../videos/like-burns-school.mp4
 ```
+
+Hyped voices + own music (v2), reusing the rendered frames: copy `timing.json` to `OUT/voices/timing_ref.json`, then
+`voice_viral.py takes OUT/voices MODELDIR`, `voice_viral.py pick OUT/voices WHISPERDIR`, `sound.py OUT/voices --music FILE.wav` (48 kHz) and `compose.py OUT/voices OUT/frames out.mp4`.
+Models: `onnx-community/chatterbox-ONNX` and `Systran/faster-whisper-small.en` from Hugging Face.
