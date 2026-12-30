@@ -164,30 +164,107 @@ def face_png(expr, skin, extra=""):
             for sx in (-1, 1): x = 256 + sx * 102; d.rounded_rectangle([x - 76, 138, x + 76, 272], 22, outline=(45, 45, 55), width=13)
             d.line([232, 190, 280, 190], fill=(45, 45, 55), width=13)
         if "m" in extra: d.polygon([(256, 268), (150, 322), (170, 334), (256, 312), (342, 334), (362, 322)], fill=(120, 120, 128))
+        if "s" in extra: im = simple_face(expr, skin)
         im.save(p)
     return p
+def simple_face(e, skin):
+    """main character: tall oval eyes, small mouth"""
+    S = 512; im = Image.new("RGB", (S, S), skin); d = ImageDraw.Draw(im); K = (62, 22, 26); T = (215, 88, 92)
+    wide = e in ("shock", "scream", "panic", "tears"); h = {"happy": 62, "smile": 62, "talk": 62}.get(e, 78 if wide else 62)
+    for sx in (-1, 1):
+        x = 256 + sx * 92; w = 31 if not wide else 35
+        d.rounded_rectangle([x - w, 205 - h, x + w, 205 + h], w, fill=K)
+        d.ellipse([x - w + 8, 205 - h + 12, x + w - 18, 205 - h + 52], fill=(255, 255, 255))
+        if wide: d.line([256 + sx * 52, 76, 256 + sx * 138, 104], fill=K, width=15)
+        else: d.line([256 + sx * 60, 112, 256 + sx * 132, 106], fill=K, width=13)
+    if e in ("neutral", "smile"): d.rounded_rectangle([222, 338, 290, 368], 14, fill=K)
+    if e == "happy": d.chord([186, 262, 326, 412], 0, 180, fill=K); d.chord([216, 350, 296, 410], 0, 180, fill=T)
+    if e == "talk": d.ellipse([206, 312, 306, 412], fill=K); d.ellipse([224, 366, 288, 408], fill=T)
+    if e == "shock": d.ellipse([230, 330, 282, 386], fill=K)
+    if e == "panic": d.line([(186, 366), (210, 346), (234, 366), (258, 346), (282, 366), (306, 346), (326, 362)], fill=K, width=17, joint="curve")
+    if e in ("scream", "tears"): d.rounded_rectangle([184, 300, 328, 452], 62, fill=K); d.ellipse([208, 388, 304, 448], fill=T)
+    if e == "tears":
+        for x in (142, 326): d.rounded_rectangle([x, 286, x + 42, 512], 18, fill=(90, 185, 255))
+    if e == "cool":
+        for x in (70, 270): d.rounded_rectangle([x, 140, x + 172, 262], 40, fill=(28, 24, 34)); d.polygon([(x + 34, 160), (x + 78, 160), (x + 46, 226)], fill=(100, 108, 130))
+        d.rectangle([40, 150, 472, 176], fill=(28, 24, 34)); d.arc([190, 290, 330, 392], 25, 130, fill=K, width=18)
+    return im
+def knit(color):
+    """sweater: ribbed wool bump"""
+    m = mat(color, .85, key=("knit", color)); nt = m.node_tree
+    if "Bump" not in nt.nodes:
+        tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); wv = nt.nodes.new("ShaderNodeTexWave"); bp = nt.nodes.new("ShaderNodeBump")
+        wv.inputs["Scale"].default_value = 2.6; wv.inputs["Distortion"].default_value = 1.2; wv.inputs["Detail"].default_value = 1; wv.inputs["Detail Scale"].default_value = 5; bp.inputs["Strength"].default_value = .45; bp.inputs["Distance"].default_value = .05
+        nt.links.new(tc.outputs["Object"], mp.inputs[0]); nt.links.new(mp.outputs[0], wv.inputs[0]); nt.links.new(wv.outputs[1], bp.inputs["Height"]); nt.links.new(bp.outputs[0], nt.nodes["Principled BSDF"].inputs["Normal"])
+    return m
+def messy_hair(parent, base, tip):
+    """low-poly swept hair: faceted cap + spikes (own design: swept to his left, two cowlicks, light tips)"""
+    r = random.Random(11); V, F, M = [], [], []; R = Vector((.84, .84, .8)); cz = .86; N = 11
+    rows = [(1.42, .0), (1.15, .5), (.72, .86), (.3, 1.02), (-.12, 1.03)]      # (elevation, radius)
+    ring = []
+    for ri, (el, rad) in enumerate(rows):
+        n = 1 if ri == 0 else N; ring.append(len(V))
+        for i in range(n):
+            a = 2 * math.pi * (i + .5 * (ri % 2)) / N; j = r.uniform(.95, 1.06); z = math.sin(el) if ri else 1.0
+            front = -math.sin(a) > .35; zz = max(z, .42) if front and ri >= 3 else z       # raise the hairline over the face
+            V.append((math.cos(a) * rad * R.x * j, math.sin(a) * rad * R.y * j, cz + zz * R.z * j))
+    for i in range(N): F.append((0, ring[1] + i, ring[1] + (i + 1) % N)); M.append(0)
+    for q in range(1, 4):
+        for i in range(N):
+            a, b, c, e = ring[q] + i, ring[q] + (i + 1) % N, ring[q + 1] + i, ring[q + 1] + (i + 1) % N
+            if (q % 2): F += [(a, c, b), (b, c, e)]
+            else: F += [(a, c, e), (a, e, b)]
+            M += [0, 0]
+    def spike(p, tipp, w, dirw, th=.16):           # p root, tip point, width along dirw
+        p, tipp, dw = Vector(p), Vector(tipp), Vector(dirw).normalized() * w / 2; out = (p - Vector((0, 0, cz))).normalized() * th; b = len(V); mid = p.lerp(tipp, .62); k = .5
+        V.extend([tuple(v) for v in (p - dw, p + dw, p + out, mid - dw * k, mid + dw * k, mid + out * .8, tipp)])
+        F.extend([(b, b + 3, b + 5, b + 2), (b + 2, b + 5, b + 4, b + 1), (b, b + 1, b + 4, b + 3), (b + 3, b + 6, b + 5), (b + 5, b + 6, b + 4), (b + 3, b + 4, b + 6)]); M.extend([0, 0, 0, 1, 1, 1])
+    for x, tx, tz, w in ((-.6, -.66, .74, .46), (-.32, -.2, .86, .46), (.0, .22, .80, .5), (.34, .55, .86, .46), (.6, .8, .66, .4)):   # fringe, swept sideways
+        spike((x, -.62 + .25 * abs(x) ** 2, 1.42), (tx, -.86 + .3 * abs(tx) ** 2, tz + .1), w, (1, 0, 0), .2)
+    for x in (-.5, 0, .5): spike((x, .74 - .3 * x * x, .75), (x * 1.15, .98, -.02), .56, (1, 0, 0))
+    for s in (-1, 1): spike((s * .78, -.3, 1.1), (s * .84, -.42, .32), .42, (0, 1, 0)); spike((s * .82, .15, 1.05), (s * 1.02, .2, .22), .5, (0, 1, 0)); spike((s * .62, .55, 1.0), (s * .86, .85, .15), .5, (1, -s, 0))
+    for x in (-.28, .28): spike((x, .8, 1.0), (x * 1.3, 1.12, .12), .52, (1, 0, 0))
+    for p, t in (((-.42, .1, 1.5), (-.95, .25, 1.82)), ((.45, .15, 1.5), (1.0, .3, 1.75)), ((0, .5, 1.45), (.1, 1.12, 1.62)), ((.12, -.12, 1.6), (.5, -.2, 2.2)), ((-.1, .1, 1.6), (-.28, .2, 2.08))): spike(p, t, .42, (0, 1, 0) if abs(p[0]) > .2 else (1, .3, 0), .2)
+    me = D.meshes.new("hair"); me.from_pydata(V, [], F); me.materials.append(mat(base, .5)); me.materials.append(mat(tip, .5)); me.polygons.foreach_set("material_index", M)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); return link(D.objects.new("hair", me), parent)
 
 class Char:
     """R6-style block person, 5.3 units tall, faces -Y."""
     def __init__(s, loc=(0, 0, 0), rot=0, skin="#ffcc88", shirt="#e8352e", pants="#2457c5", hair="#5a3214", hat=None, extra="", face="happy", scale=1., style="short"):
         s.skin, s.extra = skin, extra; s.root = empty(loc); s.root.rotation_euler.z = rot; s.root.scale = (scale,) * 3; s.base = Vector(loc)
-        S, T, P = mat(skin, .55), mat(shirt, .5), mat(pants, .5)
+        S, T, P = mat(skin, .55), (knit(shirt) if style == "main" else mat(shirt, .5)), mat(pants, .5)
         s.body = empty((0, 0, 2), s.root)
         s.torso = box((2, 1, 2), (0, 0, 1), T, s.body, .08)
         s.neck = empty((0, 0, 2.0), s.body)
-        s.head = box((1.36, 1.3, 1.3), (0, 0, .68), S, s.neck, .24, seg=3)
-        me = D.meshes.new("face"); w, h = .53, .53
-        me.from_pydata([(-w, 0, -h), (w, 0, -h), (w, 0, h), (-w, 0, h)], [], [(0, 1, 2, 3)])
-        uv = me.uv_layers.new(); 
-        for i, c in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[i].uv = c
-        me.materials.append(S); s.faceob = link(D.objects.new("face", me), s.neck); s.faceob.location = (0, -.656, .68)
+        main = style == "main"; w, h = .53, .53
+        if main:                                   # classic rounded-cylinder head
+            bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=.74, radius2=.74, depth=1.34)
+            rim = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-4]; bmesh.ops.bevel(bm, geom=rim, offset=.24, segments=5, affect="EDGES", profile=.5)
+            hm = D.meshes.new("head"); bm.to_mesh(hm); bm.free(); hm.materials.append(S)
+            for p in hm.polygons: p.use_smooth = True
+            s.head = link(D.objects.new("head", hm), s.neck); s.head.location = (0, 0, .69)
+        else: s.head = box((1.36, 1.3, 1.3), (0, 0, .68), S, s.neck, .24, seg=3)
+        me = D.meshes.new("face")
+        n = 16 if main else 1; xs = [-w + 2 * w * i / n for i in range(n + 1)]; h = .41 if main else h      # face follows the head's curve
+        yc = (lambda x: -math.sqrt(.746 ** 2 - x * x)) if main else (lambda x: -.656)
+        me.from_pydata([(x, yc(x), z) for x in xs for z in (-h, h)], [], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)])
+        uv = me.uv_layers.new(); v0 = .5 - h / 1.06 if main else 0
+        for i in range(n):
+            for j, c in enumerate([(i / n, v0), ((i + 1) / n, v0), ((i + 1) / n, 1 - v0), (i / n, 1 - v0)]): uv.data[i * 4 + j].uv = c
+        if main:
+            for p in me.polygons: p.use_smooth = True
+        me.materials.append(S); s.faceob = link(D.objects.new("face", me), s.neck); s.faceob.location = (0, 0, .68)
         s.faceob.material_slots[0].link = "OBJECT"; s.cur = None; s.face(face)
         s.arm, s.leg = [], []
         for sx in (-1, 1):
             a = empty((sx * 1.5, 0, 1.75), s.body); box((.96, .96, 1.1), (0, 0, -.3), T, a, .08); box((.94, .94, .92), (0, 0, -1.3), S, a, .08); s.arm.append(a)
             l = empty((sx * .5, 0, 0), s.body); box((.97, .97, 1.96), (0, 0, -1), P, l, .08); box((1.0, 1.1, .35), (0, -.05, -1.83), mat("#2b2b33"), l, .06); s.leg.append(l)
         H = mat(hair, .6)
-        if style != "none":
+        if main:                                   # sweater details: collar, chest + sleeve stripes, cuffs
+            messy_hair(s.neck, hair, "#ffe2a0"); cr, bl = knit("#fff4e0"), mat("#39a0e8", .8)
+            cyl(.62, .2, (0, 0, 1.98), cr, s.body, n=24); box((2.04, 1.04, .34), (0, 0, 1.12), bl, s.body, .06); box((2.05, 1.05, .2), (0, 0, .1), cr, s.body, .06)
+            for a in s.arm: box((1.0, 1.0, .2), (0, 0, -.1), bl, a, .05); box((1.03, 1.03, .24), (0, 0, -.76), cr, a, .06)
+        elif style != "none":
             box((1.5, 1.42, .42), (0, .02, 1.3), H, s.neck, .12); box((1.5, .4, .95), (0, .56, .95), H, s.neck, .12)
             for i, x in enumerate((-.5, 0, .5)): box((.46, .3, .34), (x, -.62, 1.24 - .06 * (i % 2)), H, s.neck, .08)
             if style == "long":

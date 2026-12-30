@@ -15,7 +15,8 @@ CUTS = [("hook", 0), ("sat", LN["sat"]["start"] - .06), ("elem", LN["elem"]["sta
         ("launch", LN["space"]["start"] - .05), ("space", W("space", 6) - .08), ("party", LN["party"]["start"] - .1), ("bucket", LN["bucket"]["start"] - .08),
         ("steel", LN["steel"]["start"] - .1), ("one", LN["one"]["start"] - .08), ("news", LN["news"]["start"] - .08), ("house", LN["house"]["start"] - .06),
         ("boss", W("house", 6) - .08), ("nooo", LN["nooo"]["start"] - .05), ("last", LN["last"]["start"] - .08), ("thumb", LN["thumb"]["start"] - .06), ("END", TM["duration"])]
-KIDS = [dict(skin="#ffcf96", shirt="#ff3b30", pants="#2457c5", hair="#5a3214", style="spiky"), dict(skin="#8d5a34", shirt="#ffd21f", pants="#1f8f4d", hair="#1d1410"),
+# KIDS[0] is the main character
+KIDS = [dict(skin="#ffe3bd", shirt="#f7ecd9", pants="#3a4668", hair="#e3a02c", style="main", extra="s"), dict(skin="#8d5a34", shirt="#ffd21f", pants="#1f8f4d", hair="#1d1410"),
         dict(skin="#ffdcb4", shirt="#ff5fb0", pants="#6a3fc4", hair="#f0b429", style="long"), dict(skin="#e0a56e", shirt="#22b8e6", pants="#32343f", hair="#2a1a10", hat="cap"), dict(skin="#ffcf96", shirt="#58c93a", pants="#7a4a22", hair="#c4491a")]
 def kid(i, loc, **k): return Char(loc, **{**KIDS[i], **k})
 def principal(loc, **k): return Char(loc, **{**dict(skin="#ffd2a6", shirt="#3a3f58", pants="#2a2d3d", hair="#9a9aa4", extra="gm", face="panic"), **k})
@@ -34,10 +35,11 @@ def hook(T, dur):
             if t < hit: k.pose((.1, .1), (math.pi * .8, .2) if i == 0 else (.1, .1), head=(-.35, 0, 0))
             else: k.jump(t, i * .3, .8)
         u = ease(t / hit); q = t - hit
+        ks[0].root.rotation_euler.z = lerp(.25, math.pi - .4, ease((t - .75) / .45))      # meets the camera, then turns to look
         aim(cam, (lerp(-9, 0, u), lerp(-37, -42, u) + (ease(q / 1.4) * 3 if q > 0 else 0), lerp(3.5, 7, u)), (0, -2, lerp(12.5, 8.2, u)), lerp(58, 52, u), lerp(.07, 0, u), .55 * math.exp(-q * 3) if q > 0 else .05, t)
     return up
 def sat(T, dur):
-    cam = reset(); town(2, houses=True); s = School((0, 6, 0), "TOWN SCHOOL", t0=-3.2); k = kid(3, (2.1, -21.0, .1), rot=-.25, face="cool")
+    cam = reset(); town(2, houses=True); s = School((0, 6, 0), "TOWN SCHOOL", t0=-3.2); k = kid(0, (2.1, -21.0, .1), rot=-.25, face="cool")
     c = empty((-2.35, -20.2, 0)); box((.35, .35, 5.2), (0, .15, 2.6), mat("#8a5a30"), c); box((5.2, .3, 3.1), (0, 0, 5), mat("#ffffff"), c, .08); box((4.9, .32, 2.8), (0, -.02, 5), mat("#e02c2c"), c, .06)
     text("CLOSED", 1.15, (0, -.24, 5.5), mat("#ffffff", emit=.3), c, maxw=4.3); text("IT'S SATURDAY", .62, (0, -.24, 4.35), mat("#ffe04a", emit=.4), c, maxw=4.3)
     st = box((.12, .12, 5.4), (0, -.3, -1.75), mat("#8a5a30"), k.arm[1], 0, org=(0, 0, -2.2)); ms = box((.55, .55, .7), (0, 0, -5.1), mat("#fff6e8", .8), st, .12)
@@ -54,7 +56,7 @@ def elem(T, dur):
 def middle(T, dur):
     cam = reset(); town(4); h1 = W("middle", 2) - T; h2 = h1 + .42; s = School((0, 0, 0), "MIDDLE SCHOOL", "#2f7de0", roof="#23407f", seed=12, t0=h1); b2 = Boom((-5, -3, 8), h2, 9, 34, 77)
     a, b, tr, tr2 = thumb(1.4), thumb(1.4), Trail(24, 2), Trail(24, 2, 5)
-    ks = [kid(4, (3.9, -18.5, .2), rot=math.pi + .35), kid(2, (-2.6, -18.5, .2), rot=math.pi - .35)]
+    ks = [kid(0, (3.9, -18.5, .2), rot=math.pi + .35), kid(2, (-2.6, -18.5, .2), rot=math.pi - .35)]
     def up(t):
         fly(a, tr, t, h1, (14, -16, 40), (3, -2, 12), h1 + .3); fly(b, tr2, t, h2, (-20, -14, 40), (-5, -3, 9), h2 + .1, 0, .3); s.update(t); b2.update(t, 5000)
         for i, k in enumerate(ks): k.jump(t, i * .4) if t > h1 else k.idle(t, i)
@@ -206,7 +208,7 @@ def last(T, dur):
     def up(t): s.flagwave(t); f.update(t); u = ease(t / dur); aim(cam, (lerp(-6, 0, u), lerp(-52, -44, u), lerp(3.5, 5, u)), (0, 0, lerp(9, 8.2, u)), 60)
     return up
 def thumbshot(T, dur):
-    cam = reset(("#ffc48a", "#5f7be6"), (4.4, "#ffdcb0", (.95, .1, .6)), .95); town(12, houses=False, stud=(-22, 22, -46, 10)); s = School((0, 0, 0), "YOUR SCHOOL", "#e2452f", seed=30); th = thumb(2.7); ks = [kid(0, (-4.2, -18, .1), rot=.2, face="panic"), kid(2, (4.2, -18, .1), rot=-.2, face="panic"), kid(1, (0, -19.2, .1), face="scream")]
+    cam = reset(("#ffc48a", "#5f7be6"), (4.4, "#ffdcb0", (.95, .1, .6)), .95); town(12, houses=False, stud=(-22, 22, -46, 10)); s = School((0, 0, 0), "YOUR SCHOOL", "#e2452f", seed=30); th = thumb(2.7); ks = [kid(1, (-4.2, -18, .1), rot=.2, face="panic"), kid(2, (4.2, -18, .1), rot=-.2, face="panic"), kid(0, (0, -19.2, .1), face="scream")]
     for x in (-27, 27): tree(x, 3, 1.5)
     td = W("thumb", 5) - T
     def up(t):
