@@ -1,11 +1,12 @@
 """Original sound: SFX + beat, all synthesized here (copyright-free), mixed under the voice.
-Usage: python sound.py AUDIODIR  (reads timing.json + voice.wav, writes mix.wav)"""
+Usage: python sound.py AUDIODIR [--music FILE.wav]  (reads timing.json + voice.wav, writes mix.wav)
+Effects follow the picture (timing_ref.json if the voice was replaced after rendering). --music replaces the synthesized beat."""
 import json, os, sys
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SR = 48000; rng = np.random.default_rng(7)
-d = sys.argv[1]; TM = json.load(open(f"{d}/timing.json")); LN = {l["id"]: l for l in TM["lines"]}; W = lambda l, i: LN[l]["words"][i][0]
+d = sys.argv[1]; TM = json.load(open(f"{d}/timing_ref.json" if os.path.exists(f"{d}/timing_ref.json") else f"{d}/timing.json")); LN = {l["id"]: l for l in TM["lines"]}; W = lambda l, i: LN[l]["words"][i][0]
 vo, _ = sf.read(f"{d}/voice.wav", dtype="float32"); N = len(vo); fx = np.zeros((N + SR * 4, 2), np.float32); mus = np.zeros((N + SR * 4, 2), np.float32)
 T = lambda s: np.arange(int(s * SR)) / SR
 def filt(x, kind, f): return sosfilt(butter(2, f, kind, fs=SR, output="sos"), x)
@@ -61,16 +62,22 @@ put(bell(330, 1.4, 3), W("house", 8) + .02, .3); put(whoosh(.4), S("nooo") - .4,
 put(boom(1.2), S("last") - .08, .4); put(crackle(S("thumb") - S("last")), S("last"), .16); l = TM["duration"] - S("thumb"); put(riser(l), S("thumb"), .5)
 for i in range(10): t0 = S("thumb") + l * (1 - (1 - i / 10) ** 1.0); put(bell(98, .3, 12), t0, .5); put(bell(92, .3, 12), t0 + .13, .35)
 # --- beat: the repo's own phonk generator, dropped out for the punchlines
-from phonk import make_phonk
-m, sr = make_phonk(41, bars=22, bpm=122); xi = np.arange(int(len(m) * SR / sr)) * sr / SR; m = np.stack([np.interp(xi, np.arange(len(m)), m[:, c]) for c in (0, 1)], 1)
-m = m[int(4 * 60 / 122 * SR) - int((W("hook", 9) - .1) % (4 * 60 / 122) * SR):]; L = min(len(m), N); mus[:L] = m[:L]
-g = np.ones(N + SR * 4); 
+g = np.ones(N + SR * 4)
 def mute(a, b, v=0.): g[int(a * SR):int(b * SR)] = v
-mute(sp - .02, S("party") - .1, .12); mute(W("one", 0) - .2, S("news") - .1); mute(W("news", 6), S("house") - .06); mute(S("nooo") - .05, S("last") - .08); mute(S("last"), N / SR, .25)
+if "--music" in sys.argv:
+    m, sr = sf.read(sys.argv[sys.argv.index("--music") + 1], dtype="float32", always_2d=True); assert sr == SR; m = np.repeat(m[:, :1], 2, 1) if m.shape[1] == 1 else m
+    m = np.tile(m, (int(np.ceil(N / len(m))), 1))[:N]; mus[:N] = m * (.1 / np.sqrt(np.mean(m ** 2))); mus[:int(.05 * SR)] *= np.linspace(0, 1, int(.05 * SR))[:, None]
+    mute(W("news", 6), W("news", 6) + .95, .1); MG, MD = .62, .45            # record-scratch gag; level; ducking under speech
+else:
+    from phonk import make_phonk
+    m, sr = make_phonk(41, bars=22, bpm=122); xi = np.arange(int(len(m) * SR / sr)) * sr / SR; m = np.stack([np.interp(xi, np.arange(len(m)), m[:, c]) for c in (0, 1)], 1)
+    m = m[int(4 * 60 / 122 * SR) - int((W("hook", 9) - .1) % (4 * 60 / 122) * SR):]; L = min(len(m), N); mus[:L] = m[:L]
+    mute(sp - .02, S("party") - .1, .12); mute(W("one", 0) - .2, S("news") - .1); mute(W("news", 6), S("house") - .06); mute(S("nooo") - .05, S("last") - .08); mute(S("last"), N / SR, .25)
+    MG, MD = .2, .6
 k = int(.012 * SR); g = np.convolve(g, np.ones(k) / k, "same"); mus *= g[:, None]
-env = np.sqrt(np.convolve(vo ** 2, np.ones(4800) / 4800, "same")); duck = 1 - .6 * np.clip(env / .1, 0, 1); dk2 = 1 - .62 * np.clip(env / .06, 0, 1)
+env = np.sqrt(np.convolve(vo ** 2, np.ones(4800) / 4800, "same")); duck = 1 - MD * np.clip(env / .1, 0, 1); dk2 = 1 - .62 * np.clip(env / .06, 0, 1)
 fade = np.minimum(1, (N - np.arange(N)) / (.04 * SR))
-mix = vo[:, None] * 1.25 + fx[:N] * .62 * dk2[:, None] + mus[:N] * .2 * duck[:, None]
+mix = vo[:, None] * 1.25 + fx[:N] * .62 * dk2[:, None] + mus[:N] * MG * duck[:, None]
 mix = np.tanh(mix * 1.05) * fade[:, None]; sf.write(f"{d}/mix.wav", mix.astype(np.float32), SR)
-sf.write(f"{d}/bed.wav", (fx[:N] * .62 * dk2[:, None] + mus[:N] * .2 * duck[:, None]).astype(np.float32), SR)
-r = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9); print("rms dB voice %.1f fx %.1f music %.1f mix peak %.2f" % (r(vo * 1.25), r(fx[:N] * .62), r(mus[:N] * .2), np.abs(mix).max()))
+sf.write(f"{d}/bed.wav", (fx[:N] * .62 * dk2[:, None] + mus[:N] * MG * duck[:, None]).astype(np.float32), SR)
+r = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9); print("rms dB voice %.1f fx %.1f music %.1f mix peak %.2f" % (r(vo * 1.25), r(fx[:N] * .62), r(mus[:N] * MG), np.abs(mix).max()))

@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H, FPS = 1080, 1920, 30
 HERE = os.path.dirname(os.path.abspath(__file__)); FONT = os.path.join(HERE, "..", "assets", "InterDisplay-Black.otf")
-ad, fd, out = sys.argv[1:4]; TM = json.load(open(f"{ad}/timing.json")); LN = {l["id"]: l for l in TM["lines"]}; w = lambda l, i: LN[l]["words"][i][0]
+ad, fd, out = sys.argv[1:4]; TM = json.load(open(f"{ad}/timing.json")); RF = json.load(open(f"{ad}/timing_ref.json")) if os.path.exists(f"{ad}/timing_ref.json") else TM; LN = {l["id"]: l for l in RF["lines"]}; w = lambda l, i: LN[l]["words"][i][0]
 F = lambda s: ImageFont.truetype(FONT, int(s))
 COL = {"kid1": (255, 120, 205), "nooo": (90, 205, 255), "house": (255, 92, 70)}
 HOT = {"burns": (255, 120, 30), "down!": (255, 120, 30), "like": (70, 170, 255), "like?": (70, 170, 255), "like.": (70, 170, 255), "likes?": (70, 170, 255), "subscribe,": (255, 60, 60), "SPACE!": (190, 130, 255), "fireproof!": (80, 235, 120), "NOT": (255, 60, 60), "steel.": (190, 215, 240)}
@@ -59,7 +59,7 @@ if "--test" in sys.argv:
     for i in map(int, sys.argv[k + 1].split(",")): frame(i).save(f"{sys.argv[k + 2]}/f{i:05d}.png")
     sys.exit()
 n = int(TM["duration"] * FPS); miss = [i for i in range(n) if not os.path.exists(f"{fd}/f{i:05d}.png")]; assert not miss, f"missing frames {miss[:9]}"
-p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", f"{ad}/mix.wav", "-af", "loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.8:level=false",
+p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", f"{ad}/mix.wav", "-map", "0:v", "-map", "1:a", "-af", "loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.8:level=false",
                       "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", str(n / FPS), "-movflags", "+faststart", out], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(4) as ex:
     for s in range(0, n, 32):
