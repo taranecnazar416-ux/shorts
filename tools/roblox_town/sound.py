@@ -68,7 +68,7 @@ g = np.ones(N + SR * 4);
 def mute(a, b, v=0.): g[int(a * SR):int(b * SR)] = v
 mute(sp - .02, S("party") - .1, .12); mute(W("one", 0) - .2, S("news") - .1); mute(W("news", 6), S("house") - .06); mute(S("nooo") - .05, S("last") - .08); mute(S("last"), N / SR, .25)
 k = int(.012 * SR); g = np.convolve(g, np.ones(k) / k, "same"); mus *= g[:, None]
-env = np.sqrt(np.convolve(vo ** 2, np.ones(4800) / 4800, "same")); duck = 1 - .5 * np.clip(env / .1, 0, 1); dk2 = 1 - .28 * np.clip(env / .1, 0, 1)
+env = np.sqrt(np.convolve(vo ** 2, np.ones(4800) / 4800, "same")); duck = 1 - .6 * np.clip(env / .1, 0, 1); dk2 = 1 - .62 * np.clip(env / .06, 0, 1)
 fade = np.minimum(1, (N - np.arange(N)) / (.04 * SR))
 mix = vo[:, None] * 1.25 + fx[:N] * .62 * dk2[:, None] + mus[:N] * .2 * duck[:, None]
 mix = np.tanh(mix * 1.05) * fade[:, None]; sf.write(f"{d}/mix.wav", mix.astype(np.float32), SR)

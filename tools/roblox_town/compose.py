@@ -59,8 +59,8 @@ if "--test" in sys.argv:
     for i in map(int, sys.argv[k + 1].split(",")): frame(i).save(f"{sys.argv[k + 2]}/f{i:05d}.png")
     sys.exit()
 n = int(TM["duration"] * FPS); miss = [i for i in range(n) if not os.path.exists(f"{fd}/f{i:05d}.png")]; assert not miss, f"missing frames {miss[:9]}"
-p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", f"{ad}/mix.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000",
-                      "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "12M", "-bufsize", "20M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", str(n / FPS), "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", f"{ad}/mix.wav", "-af", "loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.8:level=false",
+                      "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", str(n / FPS), "-movflags", "+faststart", out], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(4) as ex:
     for s in range(0, n, 32):
         for im in ex.map(frame, range(s, min(n, s + 32))): p.stdin.write(im.tobytes())
