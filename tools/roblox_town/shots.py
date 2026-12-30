@@ -128,11 +128,11 @@ def bucket(T, dur):
     def up(t):
         s.update(t)
         if t < tth:
-            x = 3.1 * math.cos(t * 3.1); dx = -math.sin(t * 3.1); p.root.location = (x, -16, 0); p.root.rotation_euler.z = math.pi / 2 * (1 if dx > 0 else -1) * .55; p.run(t, 0, 17, ((3.2, .5 + .3 * math.sin(t * 20)), (1.7, .5))); p.face("scream" if int(t * 4) % 2 else "panic")
+            x = 3.1 * math.cos(t * 3.1); dx = -math.sin(t * 3.1); p.root.location = (x, -16, 0); p.root.rotation_euler.z = math.pi / 2 * (1 if dx > 0 else -1) * .55; p.run(t, 0, 17, ((3.2, .5 + .3 * math.sin(t * 20)), (1.05 + .15 * math.sin(t * 17), .55))); p.face("scream" if int(t * 4) % 2 else "panic")
             for d in dr: d.location.z = -50
         else:
-            q = t - tth; x0 = 3.1 * math.cos(tth * 3.1); xx = lerp(x0, 1.2, ease(q / .15)); p.root.location = (xx, -16, 0); p.root.rotation_euler.z = math.pi * .8; a = lerp(.3, 1.9, ease(q / .16)); p.pose((.5, .3), (a, 0), .2, -.2); p.face("panic")
-            for i, d in enumerate(dr): v = q - .08; d.location = (xx - .3 * i + .3, -15 + v * 13, 3.8 + v * (9 + i) - 15 * v * v) if 0 < v < .85 else (0, 0, -50)
+            q = t - tth; x0 = 3.1 * math.cos(tth * 3.1); xx = lerp(x0, 1.9, ease(q / .15)); p.root.location = (xx, -16, 0); p.root.rotation_euler.z = -math.pi * .62; a = lerp(-.5, 1.75, ease(q / .16)); p.pose((.4, .5), (a, .1), .3, -.3, lean=(.12, 0, 0)); p.face("panic")
+            for i, d in enumerate(dr): v = q - .08; d.location = (xx - 1.6 - v * (5 + .5 * i), -15.5 + v * 7, 4.3 + v * (8 + .8 * i) - 15 * v * v) if 0 < v < .85 else (0, 0, -50)
         u = t / dur; aim(cam, (p.root.location.x * .35, lerp(-36, -33.5, u), 4.6), (p.root.location.x * .45, -8, 7.2), 50, .03 * math.sin(t * 3), .08, t)
     return up
 def _steel(loc=(0, 0, 0)): return School(loc, "STEEL SCHOOL", "#ccd6e4", "#e8edf4", "#77828f", seed=21, metal=True)
@@ -143,6 +143,7 @@ def steel(T, dur):
     pz = [(o, p, clamp(p.z / 14) * .85 + random.Random(i).uniform(0, .15)) for i, (o, p, _) in enumerate(s.parts)]
     def up(t):
         s.flagwave(t)
+        s.core.scale.z = max(.001, clamp((t - .6) / .8)); s.core.location.z = 3.1 * s.core.scale.z      # interior appears behind the walls
         for o, p, d in pz: u = clamp((t - d * 1.3) / .3); o.location = p + Vector((0, 0, 26 * (1 - u) ** 2)); 
         q = t - tf; b.location = (-2.6, -17, 30 * (1 - clamp((q + .22) / .22)) ** 1 if q < 0 else .35 * abs(math.sin(q * 16)) * math.exp(-q * 7)); talk = int(t * 9) % 2
         m.pose((.2, .3) if q < 0 else (1.4, 1.1), (math.pi * .62 + .15 * math.sin(t * 8), .5) if q < 0 else (.5, .6), head=(0, 0, .15 * math.sin(t * 4)), up=.12 * abs(math.sin(t * 7))); m.face("happy" if talk else "talk")
